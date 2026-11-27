@@ -5,21 +5,26 @@ import { useNavigate, useSearchParams } from 'react-router-dom';
 import { GlassButton, PageHeader, StatusChip, glass } from '@prq/ui';
 import { api, useApi } from '@prq/api';
 import { useThemePref } from './context';
+import { useLocaleSwitch, useTranslations, locales } from '@prq/i18n';
 
 interface Server { id: string; name: string; kind: string; webUrl: string; isDefault: boolean; capabilities: Record<string, boolean>; oauthConfigured: boolean }
 
-const CAPS: [string, string][] = [['login', 'Đăng nhập'], ['api', 'API'], ['webhook', 'Webhook'], ['review', 'Review'], ['inlineComments', 'Bình luận inline'], ['draftPullRequests', 'Draft PR']];
-const ERRORS: Record<string, string> = { state_invalid: 'Phiên đăng nhập đã hết hạn, hãy thử lại.', access_denied: 'Bạn đã từ chối cấp quyền trên máy chủ Git.', identity_in_use: 'Tài khoản GitHub này đã liên kết với người dùng khác.' };
+const CAPS = ['login', 'api', 'webhook', 'review', 'inlineComments', 'draftPullRequests'];
 
 /** ACC-01 /login (server picker + GitHub) and ACC-03 /login/manager (also shows the password form directly). */
 export function LoginPage({ manager }: { manager: boolean }) {
   const [params] = useSearchParams();
+  const t = useTranslations('login');
+  const tShell = useTranslations('shell');
+  const tErr = useTranslations('errors');
+  const { locale, setLocale } = useLocaleSwitch();
+  const errorKey = params.get('error');
   const returnUrl = params.get('returnUrl') ?? '/';
   const servers = useApi<Server[]>('/v1/auth/servers');
   const [serverId, setServerId] = useState('');
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
-  const [error, setError] = useState<string | null>(params.get('error') ? ERRORS[params.get('error')!] ?? 'Đăng nhập không thành công.' : null);
+  const [error, setError] = useState<string | null>(errorKey ? (t.has(`errors.${errorKey}` as any) ? t(`errors.${errorKey}` as any) : t('failed')) : null);
   const [busy, setBusy] = useState(false);
   const navigate = useNavigate();
   const { mode } = useThemePref();
@@ -31,49 +36,52 @@ export function LoginPage({ manager }: { manager: boolean }) {
   const submit = async (e: FormEvent) => {
     e.preventDefault(); setBusy(true); setError(null);
     try { await api.post('/v1/auth/manager/login', { username, password }); navigate(returnUrl, { replace: true }); window.location.reload(); }
-    catch (err: any) { setError(err.message); } finally { setBusy(false); }
+    catch (err: any) { setError(tErr.has(`messages.${err.code}` as any) ? tErr(`messages.${err.code}` as any) : err.message); } finally { setBusy(false); }
   };
 
   return (
     <Box sx={{ minHeight: '100vh', bgcolor: 'background.default', p: { xs: 1.75, sm: 3 } }} data-screen={manager ? 'ACC-03' : 'ACC-01'}>
       <Box sx={{ maxWidth: 880, mx: 'auto' }}>
         <Box sx={(t) => ({ ...glass(t), borderRadius: 1, px: 2, py: 1.25, mb: 2, display: 'flex', justifyContent: 'space-between' })}>
-          <Typography variant="subtitle1" color="primary">PR Quality · Chưa đăng nhập</Typography>
-          <Typography variant="body2" color="text.secondary">{mode === 'light' ? 'Sáng' : 'Tối'}</Typography>
+          <Typography variant="subtitle1" color="primary">{t('notSignedIn')}</Typography>
+          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+            <Button size="small" data-testid="locale-switch" onClick={() => setLocale(locales[(locales.indexOf(locale) + 1) % locales.length])}>{locale === 'vi' ? 'English' : 'Tiếng Việt'}</Button>
+            <Typography variant="body2" color="text.secondary">{mode === 'light' ? tShell('light') : tShell('dark')}</Typography>
+          </Box>
         </Box>
-        <PageHeader title={manager ? 'Đăng nhập quản lý' : 'Đăng nhập PR Quality'} subtitle={manager ? undefined : 'Dùng tài khoản GitHub trên máy chủ mà tổ chức của bạn sử dụng.'} />
+        <PageHeader title={manager ? t('managerTitle') : t('title')} subtitle={manager ? undefined : t('subtitle')} />
         {error && <Alert severity="error" sx={{ mb: 2, borderRadius: 1 }}>{error}</Alert>}
         <Card sx={{ p: { xs: 1.75, sm: 2.25 }, mb: 2 }}>
           <Typography variant="h3" component="h2" sx={{ mb: 1.5 }}>GitHub</Typography>
           <FormControl fullWidth size="small" sx={{ mb: 1 }}>
-            <InputLabel id="server-label">Máy chủ GitHub</InputLabel>
-            <Select labelId="server-label" label="Máy chủ GitHub" value={serverId} onChange={(e) => setServerId(e.target.value)} data-testid="server-select">
+            <InputLabel id="server-label">{t('server')}</InputLabel>
+            <Select labelId="server-label" label={t('server')} value={serverId} onChange={(e) => setServerId(e.target.value)} data-testid="server-select">
               {(servers.data ?? []).map((s) => <MenuItem key={s.id} value={s.id}>{s.name}</MenuItem>)}
             </Select>
           </FormControl>
-          <Typography variant="body2" color="text.secondary" sx={{ mb: 1 }}>Máy chủ nội bộ do quản trị cấu hình, ví dụ git.example.org · tính năng chưa hỗ trợ được ghi rõ</Typography>
+          <Typography variant="body2" color="text.secondary" sx={{ mb: 1 }}>{t('serverHint')}</Typography>
           {server && (
-            <Stack direction="row" spacing={0.75} useFlexGap flexWrap="wrap" sx={{ mb: 1.5 }} aria-label="Tính năng khả dụng trên máy chủ">
-              {CAPS.map(([k, label]) => <StatusChip key={k} tone={server.capabilities[k] ? 'success' : 'neutral'} label={`${label}: ${server.capabilities[k] ? 'có' : 'chưa hỗ trợ'}`} />)}
+            <Stack direction="row" spacing={0.75} useFlexGap flexWrap="wrap" sx={{ mb: 1.5 }} aria-label={t('capabilities')}>
+              {CAPS.map((k) => <StatusChip key={k} tone={server.capabilities[k] ? 'success' : 'neutral'} label={t(server.capabilities[k] ? 'capYes' : 'capNo', { label: t(`cap.${k}` as any) })} />)}
             </Stack>
           )}
-          {server && !canLogin && <Alert severity="info" sx={{ mb: 1.5, borderRadius: 1 }}>Máy chủ này chưa bật đăng nhập (thiếu cấu hình OAuth). Liên hệ quản trị hoặc chọn máy chủ khác.</Alert>}
-          <GlassButton onClick={github} disabled={!canLogin} startIcon={<GitHub />} data-testid="github-login">Tiếp tục với GitHub</GlassButton>
+          {server && !canLogin && <Alert severity="info" sx={{ mb: 1.5, borderRadius: 1 }}>{t('loginDisabled')}</Alert>}
+          <GlassButton onClick={github} disabled={!canLogin} startIcon={<GitHub />} data-testid="github-login">{t('continueGitHub')}</GlassButton>
         </Card>
         {manager ? (
-          <Card component="form" onSubmit={submit} sx={{ p: { xs: 1.75, sm: 2.25 } }} aria-label="Đăng nhập bằng tài khoản quản lý">
-            <Typography variant="h3" component="h2" sx={{ mb: 1.5 }}>Hoặc dùng tài khoản quản lý</Typography>
+          <Card component="form" onSubmit={submit} sx={{ p: { xs: 1.75, sm: 2.25 } }} aria-label={t('orManager')}>
+            <Typography variant="h3" component="h2" sx={{ mb: 1.5 }}>{t('orManager')}</Typography>
             <Stack spacing={1.25}>
-              <TextField label="Email hoặc tên tài khoản quản lý" autoComplete="username" value={username} onChange={(e) => setUsername(e.target.value)} required inputProps={{ 'data-testid': 'manager-username' }} />
-              <TextField label="Mật khẩu" type="password" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} required inputProps={{ 'data-testid': 'manager-password' }} />
-              <Box><GlassButton type="submit" disabled={busy} data-testid="manager-submit">Đăng nhập bằng mật khẩu</GlassButton></Box>
-              <Typography variant="caption" color="text.secondary">Mật khẩu chỉ dành cho tài khoản quản lý đã được cấp. Để xem repository, cần liên kết GitHub sau khi đăng nhập.</Typography>
+              <TextField label={t('username')} autoComplete="username" value={username} onChange={(e) => setUsername(e.target.value)} required inputProps={{ 'data-testid': 'manager-username' }} />
+              <TextField label={t('password')} type="password" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} required inputProps={{ 'data-testid': 'manager-password' }} />
+              <Box><GlassButton type="submit" disabled={busy} data-testid="manager-submit">{t('passwordSubmit')}</GlassButton></Box>
+              <Typography variant="caption" color="text.secondary">{t('passwordNote')}</Typography>
             </Stack>
           </Card>
         ) : (
           <Stack direction="row" spacing={1} alignItems="center">
-            <Chip label="Tài khoản quản lý?" variant="outlined" />
-            <Button href="/login/manager" onClick={(e) => { e.preventDefault(); navigate(`/login/manager${returnUrl !== '/' ? `?returnUrl=${encodeURIComponent(returnUrl)}` : ''}`); }}>Đăng nhập quản lý</Button>
+            <Chip label={t('managerQuestion')} variant="outlined" />
+            <Button href="/login/manager" onClick={(e) => { e.preventDefault(); navigate(`/login/manager${returnUrl !== '/' ? `?returnUrl=${encodeURIComponent(returnUrl)}` : ''}`); }}>{t('managerLink')}</Button>
           </Stack>
         )}
       </Box>

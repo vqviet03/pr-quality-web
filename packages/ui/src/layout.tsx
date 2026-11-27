@@ -3,6 +3,7 @@ import ArrowForward from '@mui/icons-material/ArrowForward';
 import OpenInNew from '@mui/icons-material/OpenInNew';
 import { forwardRef, type ReactNode } from 'react';
 import { glass } from './theme';
+import { currentLocale, useTranslations } from '@prq/i18n';
 
 /** Title card (Figma "Tiêu đề"): pastel primary surface with heading, subtitle and actions. */
 export function PageHeader({ title, subtitle, actions, meta, code }: { title: ReactNode; subtitle?: ReactNode; actions?: ReactNode; meta?: ReactNode; code?: string }) {
@@ -66,10 +67,11 @@ export const GlassButton = forwardRef<HTMLButtonElement, ButtonProps & { arrow?:
 });
 
 export function ExternalLink({ href, children }: { href?: string | null; children: ReactNode }) {
+  const t = useTranslations('ui');
   if (!href) return <Typography component="span" color="text.secondary">{children}</Typography>;
   return (
     <Link href={href} target="_blank" rel="noopener noreferrer" underline="hover" sx={{ fontWeight: 600, display: 'inline-flex', alignItems: 'center', gap: 0.5 }}>
-      {children}<OpenInNew sx={{ fontSize: 16 }} aria-label="mở trong tab mới" />
+      {children}<OpenInNew sx={{ fontSize: 16 }} aria-label={t('openInNewTab')} />
     </Link>
   );
 }
@@ -92,12 +94,12 @@ export function useIsMobile() {
   return useMediaQuery(theme.breakpoints.down('sm'));
 }
 
-/** Formats an instant in the user's time zone (settings) with an explicit GMT offset. */
+/** Formats an instant in the user's time zone (settings) and UI locale, with an explicit GMT offset. */
 export function formatTime(value: string | number | Date | null | undefined, timeZone?: string) {
   if (!value) return '—';
   const d = new Date(value);
   const tz = timeZone || Intl.DateTimeFormat().resolvedOptions().timeZone;
-  const parts = new Intl.DateTimeFormat('vi-VN', { timeZone: tz, day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit', hour12: false }).format(d);
+  const parts = new Intl.DateTimeFormat(currentLocale() === 'vi' ? 'vi-VN' : 'en-GB', { timeZone: tz, day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit', hour12: false }).format(d);
   const offset = new Intl.DateTimeFormat('en-US', { timeZone: tz, timeZoneName: 'shortOffset' }).formatToParts(d).find((p) => p.type === 'timeZoneName')?.value ?? '';
   return `${parts} ${offset}`;
 }

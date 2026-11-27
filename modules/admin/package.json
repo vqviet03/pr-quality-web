@@ -5,5 +5,5 @@
   "type": "module",
   "main": "src/index.tsx",
   "types": "src/index.tsx",
-  "dependencies": { "@prq/ui": "0.1.0", "@prq/api": "0.1.0", "react-router-dom": "6.30.6" }
+  "dependencies": { "@prq/ui": "0.1.0", "@prq/api": "0.1.0", "@prq/i18n": "0.1.0", "react-router-dom": "6.30.6" }
 }

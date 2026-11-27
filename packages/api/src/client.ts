@@ -14,7 +14,7 @@ async function request<T>(method: string, url: string, body?: unknown, signal?: 
     });
   } catch (e) {
     if ((e as Error).name === 'AbortError') throw e;
-    throw new ApiError(0, 'network', 'Không kết nối được máy chủ. Kiểm tra mạng rồi thử lại.');
+    throw new ApiError(0, 'network', 'Network error'); // localized by code in the UI (errors.messages.network)
   }
   const text = await res.text();
   const json = text ? JSON.parse(text) : {};

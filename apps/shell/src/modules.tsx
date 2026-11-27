@@ -1,18 +1,19 @@
 import { Alert, AlertTitle, Box, Button } from '@mui/material';
 import { Component, lazy, Suspense, type ComponentType, type ReactNode } from 'react';
 import { LoadingState } from '@prq/ui';
+import { useTranslations } from '@prq/i18n';
 
 /**
  * Module registry. Each module is a workspace package exposing its own <Routes>; the shell keeps the layout
  * and isolates load/render failures per module (STA-09). VITE_MODULES limits which modules run in a dev session.
  */
 type Loader = () => Promise<{ default: ComponentType }>;
-export const registry: Record<string, { label: string; load: Loader }> = {
-  hub: { label: 'Tổng quan', load: () => import('@prq/hub') },
-  projects: { label: 'Dự án', load: () => import('@prq/projects') },
-  quality: { label: 'Chất lượng PR', load: () => import('@prq/quality') },
-  runs: { label: 'Lượt chạy', load: () => import('@prq/runs') },
-  admin: { label: 'Quản trị', load: () => import('@prq/admin') },
+export const registry: Record<string, { navKey: string; load: Loader }> = {
+  hub: { navKey: 'overview', load: () => import('@prq/hub') },
+  projects: { navKey: 'projects', load: () => import('@prq/projects') },
+  quality: { navKey: 'quality', load: () => import('@prq/quality') },
+  runs: { navKey: 'runs', load: () => import('@prq/runs') },
+  admin: { navKey: 'admin', load: () => import('@prq/admin') },
 };
 
 const enabled = (import.meta.env.VITE_MODULES as string | undefined)?.split(',').map((s) => s.trim()).filter(Boolean);
@@ -23,31 +24,36 @@ function lazyModule(id: string) {
   return cache.get(id)!;
 }
 
-class ModuleBoundary extends Component<{ id: string; children: ReactNode }, { error: Error | null; attempt: number }> {
+function ModuleError({ name, onRetry }: { name: string; onRetry: () => void }) {
+  const t = useTranslations('shell.module');
+  return (
+    <Alert severity="error" data-screen="STA-09" sx={{ borderRadius: 1 }} action={<Button color="inherit" onClick={onRetry}>{t('reload')}</Button>}>
+      <AlertTitle>{t('failedTitle', { name })}</AlertTitle>
+      {t('failedBody')}
+    </Alert>
+  );
+}
+
+class ModuleBoundary extends Component<{ id: string; name: string; children: ReactNode }, { error: Error | null; attempt: number }> {
   state = { error: null as Error | null, attempt: 0 };
   static getDerivedStateFromError(error: Error) { return { error }; }
   componentDidCatch(error: Error) { console.error(`Module ${this.props.id} failed`, error); }
   retry = () => { cache.delete(this.props.id); this.setState((s) => ({ error: null, attempt: s.attempt + 1 })); };
   render() {
-    if (this.state.error) {
-      return (
-        <Alert severity="error" data-screen="STA-09" sx={{ borderRadius: 1 }} action={<Button color="inherit" onClick={this.retry}>Tải lại module</Button>}>
-          <AlertTitle>Không tải được module {registry[this.props.id]?.label}</AlertTitle>
-          Phần còn lại của Portal vẫn hoạt động. Thử tải lại; nếu vẫn lỗi, phiên bản module có thể đang được cập nhật.
-        </Alert>
-      );
-    }
+    if (this.state.error) return <ModuleError name={this.props.name} onRetry={this.retry} />;
     return <Box key={this.state.attempt}>{this.props.children}</Box>;
   }
 }
 
 export function ModuleOutlet({ id }: { id: string }) {
+  const t = useTranslations('shell');
+  const name = t(`nav.${registry[id].navKey}` as any);
   if (enabled && !enabled.includes(id))
-    return <Alert severity="info" sx={{ borderRadius: 1 }}>Module “{registry[id].label}” không chạy trong phiên dev này (VITE_MODULES={enabled.join(',')}).</Alert>;
+    return <Alert severity="info" sx={{ borderRadius: 1 }}>{t('module.disabled', { name, list: enabled.join(',') })}</Alert>;
   const Mod = lazyModule(id);
   return (
-    <ModuleBoundary id={id}>
-      <Suspense fallback={<LoadingState label={`Đang tải module ${registry[id].label}…`} />}><Mod /></Suspense>
+    <ModuleBoundary id={id} name={name}>
+      <Suspense fallback={<LoadingState label={t('module.loading', { name })} />}><Mod /></Suspense>
     </ModuleBoundary>
   );
 }

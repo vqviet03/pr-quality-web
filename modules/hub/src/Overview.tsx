@@ -2,6 +2,7 @@ import { Box, Typography } from '@mui/material';
 import { Link as RouterLink, useNavigate } from 'react-router-dom';
 import { ErrorState, GlassButton, LoadingState, PageHeader, RowItem, RunStatusChip, Section, StatusChip, formatTime, shortSha } from '@prq/ui';
 import { useApi, useMe, useTz } from '@prq/api';
+import { useTranslations } from '@prq/i18n';
 
 interface Overview {
   projects: number; openPulls: number; activeReviews: number; openHighFindings: number; waitingQuota: number;
@@ -21,33 +22,34 @@ function Stat({ label, value, tone }: { label: string; value: number; tone?: 'er
 /** HUB-01 · / */
 export function Overview() {
   const me = useMe();
+  const t = useTranslations('hub.overview');
   const tz = useTz();
   const navigate = useNavigate();
   const data = useApi<Overview>(me.data?.orgId ? '/v1/overview' : null, { refetchInterval: 15_000 });
   if (me.data && !me.data.orgId)
-    return <><PageHeader code="HUB-01" title="Chào mừng" subtitle="Tài khoản chưa thuộc tổ chức nào. Mở đường dẫn lời mời mà quản trị gửi cho bạn để tham gia." /></>;
+    return <><PageHeader code="HUB-01" title={t('welcome')} subtitle={t('noOrg')} /></>;
   return (
     <>
-      <PageHeader code="HUB-01" title="Tổng quan" subtitle={`Xin chào ${me.data?.displayName ?? ''}. Theo dõi PR, lượt review và kiểm chứng trong workspace.`}
-        actions={<><GlassButton component={RouterLink as any} to="/quality">Xem PR cần review</GlassButton><GlassButton component={RouterLink as any} to="/ask" arrow={false}>Hỏi đáp dự án</GlassButton></>} />
-      {!me.data?.gitLinked && <ErrorState error={{ code: 'git_identity_required', message: 'Liên kết tài khoản GitHub để xem PR, phát hiện và bằng chứng của repository.' }} action={<GlassButton size="small" component={RouterLink as any} to="/account/github">Liên kết</GlassButton>} />}
+      <PageHeader code="HUB-01" title={t('title')} subtitle={t('subtitle', { name: me.data?.displayName ?? '' })}
+        actions={<><GlassButton component={RouterLink as any} to="/quality">{t('toReview')}</GlassButton><GlassButton component={RouterLink as any} to="/ask" arrow={false}>{t('ask')}</GlassButton></>} />
+      {!me.data?.gitLinked && <ErrorState error={{ code: 'git_identity_required', message: t('linkGit') }} action={<GlassButton size="small" component={RouterLink as any} to="/account/github">{t('link')}</GlassButton>} />}
       {data.error && <ErrorState error={data.error} onRetry={() => data.refetch()} />}
       {data.isLoading ? <LoadingState /> : data.data && (
         <>
           <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr 1fr', md: 'repeat(5, 1fr)' }, gap: 1.5, mb: 2 }}>
-            <Stat label="Dự án có quyền xem" value={data.data.projects} />
-            <Stat label="PR đang mở" value={data.data.openPulls} />
-            <Stat label="Lượt review đang chạy" value={data.data.activeReviews} />
-            <Stat label="Phát hiện mức cao còn mở" value={data.data.openHighFindings} tone="error" />
-            <Stat label="Chờ hạn mức AI" value={data.data.waitingQuota} tone="warn" />
+            <Stat label={t('projects')} value={data.data.projects} />
+            <Stat label={t('openPulls')} value={data.data.openPulls} />
+            <Stat label={t('activeReviews')} value={data.data.activeReviews} />
+            <Stat label={t('highFindings')} value={data.data.openHighFindings} tone="error" />
+            <Stat label={t('waitingQuota')} value={data.data.waitingQuota} tone="warn" />
           </Box>
-          <Section title="PR cập nhật gần đây">
-            {data.data.recentPulls.length === 0 ? <Typography color="text.secondary">Chưa có PR nào.</Typography> :
-              data.data.recentPulls.map((p) => <RowItem key={p.id} onClick={() => navigate(`/quality/${p.id}`)} primary={`#${p.number} · ${p.title}`} secondary={`${p.repo} · cập nhật ${formatTime(p.updatedAt, tz)}`} trailing={<StatusChip tone="info" label="Mở" />} />)}
+          <Section title={t('recentPulls')}>
+            {data.data.recentPulls.length === 0 ? <Typography color="text.secondary">{t('noPulls')}</Typography> :
+              data.data.recentPulls.map((p) => <RowItem key={p.id} onClick={() => navigate(`/quality/${p.id}`)} primary={`#${p.number} · ${p.title}`} secondary={t('updated', { repo: p.repo, time: formatTime(p.updatedAt, tz) })} trailing={<StatusChip tone="info" label={t('open')} />} />)}
           </Section>
-          <Section title="Lượt chạy gần đây" actions={<GlassButton size="small" component={RouterLink as any} to="/runs">Tất cả lượt chạy</GlassButton>}>
-            {data.data.recentRuns.length === 0 ? <Typography color="text.secondary">Chưa có lượt chạy.</Typography> :
-              data.data.recentRuns.map((r) => <RowItem key={r.id} onClick={() => navigate(`/runs/${r.id}`)} primary={`${r.prNumber ? `#${r.prNumber} · ` : ''}phiên bản ${r.versionLabel}`} secondary={`commit ${shortSha(r.headSha)} · ${formatTime(r.createdAt, tz)}`} trailing={<RunStatusChip value={r.status} />} />)}
+          <Section title={t('recentRuns')} actions={<GlassButton size="small" component={RouterLink as any} to="/runs">{t('allRuns')}</GlassButton>}>
+            {data.data.recentRuns.length === 0 ? <Typography color="text.secondary">{t('noRuns')}</Typography> :
+              data.data.recentRuns.map((r) => <RowItem key={r.id} onClick={() => navigate(`/runs/${r.id}`)} primary={`${r.prNumber ? `#${r.prNumber} · ` : ''}${t('runVersion', { version: r.versionLabel })}`} secondary={t('runMeta', { sha: shortSha(r.headSha), time: formatTime(r.createdAt, tz) })} trailing={<RunStatusChip value={r.status} />} />)}
           </Section>
         </>
       )}

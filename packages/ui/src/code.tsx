@@ -1,6 +1,7 @@
 import { Box, Button, Chip, Link, Stack, ToggleButton, ToggleButtonGroup, Typography } from '@mui/material';
 import { Fragment, useMemo, useRef, useState, type ReactNode } from 'react';
 import { useIsMobile } from './layout';
+import { useTranslations } from '@prq/i18n';
 
 export interface DiffLine { kind: 'context' | 'add' | 'del'; oldLine?: number | null; newLine?: number | null; text: string }
 
@@ -32,6 +33,7 @@ const codeSx = (t: any) => ({
 });
 
 function Row({ line, language, highlightLine, side }: { line: DiffLine; language: string; highlightLine?: number | null; side?: 'old' | 'new' }) {
+  const t = useTranslations('ui.diff');
   const n = side === 'old' ? line.oldLine : side === 'new' ? line.newLine : (line.newLine ?? line.oldLine);
   const mark = line.kind === 'add' ? '+' : line.kind === 'del' ? '−' : ' ';
   const target = highlightLine != null && line.newLine === highlightLine && line.kind !== 'del';
@@ -42,17 +44,19 @@ function Row({ line, language, highlightLine, side }: { line: DiffLine; language
       outline: target ? '1px solid #ffd58a' : 'none',
     }}>
       <Box component="span" sx={{ textAlign: 'right', pr: 1, color: '#8fa3b8', userSelect: 'none' }}>{n ?? ''}</Box>
-      <Box component="span" aria-label={line.kind === 'add' ? 'dòng thêm' : line.kind === 'del' ? 'dòng xóa' : undefined} sx={{ color: line.kind === 'add' ? '#7ee787' : '#ffa198', userSelect: 'none' }}>{mark}</Box>
+      <Box component="span" aria-label={line.kind === 'add' ? t('added') : line.kind === 'del' ? t('removed') : undefined} sx={{ color: line.kind === 'add' ? '#7ee787' : '#ffa198', userSelect: 'none' }}>{mark}</Box>
       <Box component="span" sx={{ whiteSpace: 'pre', pr: 2 }}>{highlight(line.text, language)}</Box>
     </Box>
   );
 }
 
 /** IDE-like diff: file header, line numbers, +/- rows; split before/after on desktop, unified on mobile. */
-export function DiffView({ path, language = 'text', lines, highlightLine, webUrl, beforeLabel = 'Trước', afterLabel = 'Sau', context = 4, defaultMode }: {
+export function DiffView({ path, language = 'text', lines, highlightLine, webUrl, beforeLabel, afterLabel, context = 4, defaultMode }: {
   path: string; language?: string; lines: DiffLine[]; highlightLine?: number | null; webUrl?: string | null; beforeLabel?: string; afterLabel?: string; context?: number; defaultMode?: 'split' | 'unified';
 }) {
   const mobile = useIsMobile();
+  const t = useTranslations('ui.diff');
+  beforeLabel ??= t('before'); afterLabel ??= t('after');
   const [mode, setMode] = useState<'split' | 'unified'>(defaultMode ?? (mobile ? 'unified' : 'split'));
   const [expanded, setExpanded] = useState(false);
   const visible = useMemo(() => {
@@ -72,13 +76,13 @@ export function DiffView({ path, language = 'text', lines, highlightLine, webUrl
         <Chip size="small" label={`−${dels}`} sx={{ color: 'error.main' }} variant="outlined" />
         <Box sx={{ flex: 1 }} />
         {!mobile && (
-          <ToggleButtonGroup size="small" exclusive value={mode} onChange={(_, v) => v && setMode(v)} aria-label="Chế độ xem diff">
-            <ToggleButton value="split">Trước/Sau</ToggleButton>
-            <ToggleButton value="unified">Gộp</ToggleButton>
+          <ToggleButtonGroup size="small" exclusive value={mode} onChange={(_, v) => v && setMode(v)} aria-label={t('mode')}>
+            <ToggleButton value="split">{t('split')}</ToggleButton>
+            <ToggleButton value="unified">{t('unified')}</ToggleButton>
           </ToggleButtonGroup>
         )}
-        <Button size="small" onClick={() => setExpanded((e) => !e)}>{expanded ? 'Thu gọn' : 'Xem cả file'}</Button>
-        {webUrl && <Link href={webUrl} target="_blank" rel="noopener noreferrer" sx={{ fontWeight: 600 }}>Mở trên Git</Link>}
+        <Button size="small" onClick={() => setExpanded((e) => !e)}>{expanded ? t('collapse') : t('expand')}</Button>
+        {webUrl && <Link href={webUrl} target="_blank" rel="noopener noreferrer" sx={{ fontWeight: 600 }}>{t('openGit')}</Link>}
       </Stack>
       {effective === 'unified' ? (
         <Box role="table" aria-label={`Diff ${path}`} sx={codeSx}>{visible.map((l, i) => <Row key={i} line={l} language={language} highlightLine={highlightLine} />)}</Box>
@@ -103,7 +107,8 @@ export interface LogLine { id?: number | string; source: string; level: string; 
 const levelColor: Record<string, string> = { error: '#ffa198', warn: '#ffd58a', debug: '#c8a8ff', info: '#e6eef8' };
 
 /** Logs by source (Browser, stdout, stderr, HTTP) with jumps to the next warning, error or leftover debug line. */
-export function LogView({ lines, empty = 'Chưa có log cho lượt chạy này.', height = 360 }: { lines: LogLine[]; empty?: string; height?: number }) {
+export function LogView({ lines, empty, height = 360 }: { lines: LogLine[]; empty?: string; height?: number }) {
+  const t = useTranslations('ui.log');
   const [source, setSource] = useState<string>('all');
   const ref = useRef<HTMLDivElement>(null);
   const [cursor, setCursor] = useState<Record<string, number>>({});
@@ -121,15 +126,15 @@ export function LogView({ lines, empty = 'Chưa có log cho lượt chạy này.
   return (
     <Box>
       <Stack direction="row" spacing={1} useFlexGap flexWrap="wrap" sx={{ mb: 1 }}>
-        <ToggleButtonGroup size="small" exclusive value={source} onChange={(_, v) => v && setSource(v)} aria-label="Nguồn log">
-          <ToggleButton value="all">Tất cả</ToggleButton>
-          {sources.map((s) => <ToggleButton key={s} value={s}>{({ browser: 'Browser', stdout: 'stdout', stderr: 'stderr', http: 'HTTP', system: 'Hệ thống' } as Record<string, string>)[s] ?? s}</ToggleButton>)}
+        <ToggleButtonGroup size="small" exclusive value={source} onChange={(_, v) => v && setSource(v)} aria-label={t('source')}>
+          <ToggleButton value="all">{t('all')}</ToggleButton>
+          {sources.map((s) => <ToggleButton key={s} value={s}>{t.has(`sources.${s}` as any) ? t(`sources.${s}` as any) : s}</ToggleButton>)}
         </ToggleButtonGroup>
-        <Button size="small" color="error" disabled={!count('error')} onClick={() => jump('error')}>Lỗi tiếp ({count('error')})</Button>
-        <Button size="small" color="warning" disabled={!count('warn')} onClick={() => jump('warn')}>Cảnh báo ({count('warn')})</Button>
-        <Button size="small" disabled={!count('debug')} onClick={() => jump('debug')}>Log debug dư thừa ({count('debug')})</Button>
+        <Button size="small" color="error" disabled={!count('error')} onClick={() => jump('error')}>{t('nextError', { count: count('error') })}</Button>
+        <Button size="small" color="warning" disabled={!count('warn')} onClick={() => jump('warn')}>{t('warnings', { count: count('warn') })}</Button>
+        <Button size="small" disabled={!count('debug')} onClick={() => jump('debug')}>{t('debug', { count: count('debug') })}</Button>
       </Stack>
-      {shown.length === 0 ? <Typography variant="body2" color="text.secondary">{empty}</Typography> : (
+      {shown.length === 0 ? <Typography variant="body2" color="text.secondary">{empty ?? t('empty')}</Typography> : (
         <Box ref={ref} sx={[codeSx, { maxHeight: height, p: 1 }]} role="log" aria-live="off">
           {shown.map((l, i) => (
             <Box key={l.id ?? i} data-index={i} data-level={l.level} tabIndex={-1} sx={{ display: 'flex', gap: 1, color: levelColor[l.level] ?? '#e6eef8', '&:focus': { outline: '1px solid #ffd58a' } }}>

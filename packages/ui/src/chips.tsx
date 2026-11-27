@@ -9,6 +9,7 @@ import History from '@mui/icons-material/History';
 import RemoveCircleOutline from '@mui/icons-material/RemoveCircleOutline';
 import Autorenew from '@mui/icons-material/Autorenew';
 import type { ReactElement } from 'react';
+import { useTranslations } from '@prq/i18n';
 
 export type Tone = 'success' | 'error' | 'warn' | 'info' | 'neutral';
 
@@ -29,48 +30,44 @@ export function StatusChip({ tone, label, icon, size = 'small', ...rest }: { ton
   );
 }
 
-const severity: Record<string, { tone: Tone; label: string }> = {
-  critical: { tone: 'error', label: 'Nghiêm trọng' }, high: { tone: 'error', label: 'Mức cao' }, medium: { tone: 'warn', label: 'Trung bình' },
-  low: { tone: 'info', label: 'Thấp' }, info: { tone: 'neutral', label: 'Thông tin' },
-};
-export const severityLabel = (s: string) => severity[s]?.label ?? s;
+const severity: Record<string, Tone> = { critical: 'error', high: 'error', medium: 'warn', low: 'info', info: 'neutral' };
 export function SeverityChip({ value }: { value: string }) {
-  const s = severity[value] ?? { tone: 'neutral' as Tone, label: value };
-  return <StatusChip tone={s.tone} label={s.label} data-severity={value} />;
+  const t = useTranslations('status.severity');
+  return <StatusChip tone={severity[value] ?? 'neutral'} label={t.has(value) ? t(value) : value} data-severity={value} />;
 }
 
-const criterion: Record<string, { tone: Tone; label: string; icon?: ReactElement }> = {
-  passed: { tone: 'success', label: 'Đạt' }, failed: { tone: 'error', label: 'Không đạt' }, unverified: { tone: 'neutral', label: 'Chưa kiểm chứng', icon: <HelpOutline /> },
-  needs_clarification: { tone: 'warn', label: 'Cần làm rõ', icon: <HelpOutline /> }, stale: { tone: 'neutral', label: 'Lỗi thời', icon: <History /> },
+const criterion: Record<string, { tone: Tone; icon?: ReactElement }> = {
+  passed: { tone: 'success' }, failed: { tone: 'error' }, unverified: { tone: 'neutral', icon: <HelpOutline /> },
+  needs_clarification: { tone: 'warn', icon: <HelpOutline /> }, stale: { tone: 'neutral', icon: <History /> },
 };
 export function CriterionChip({ value }: { value: string }) {
-  const c = criterion[value] ?? { tone: 'neutral' as Tone, label: value };
-  return <StatusChip tone={c.tone} label={c.label} icon={c.icon} data-status={value} />;
+  const t = useTranslations('status.criterion');
+  const c = criterion[value] ?? { tone: 'neutral' as Tone };
+  return <StatusChip tone={c.tone} label={t.has(value) ? t(value) : value} icon={c.icon} data-status={value} />;
 }
 
-const verification: Record<string, { tone: Tone; label: string }> = {
-  verified: { tone: 'success', label: 'Đã kiểm chứng' }, unverified: { tone: 'neutral', label: 'Chưa kiểm chứng' }, needs_clarification: { tone: 'warn', label: 'Cần làm rõ' },
-};
+const verification: Record<string, Tone> = { verified: 'success', unverified: 'neutral', needs_clarification: 'warn' };
 export function VerificationChip({ value }: { value: string }) {
-  const v = verification[value] ?? { tone: 'neutral' as Tone, label: value };
-  return <StatusChip tone={v.tone} label={v.label} variant="outlined" />;
+  const t = useTranslations('status.verification');
+  return <StatusChip tone={verification[value] ?? 'neutral'} label={t.has(value) ? t(value) : value} variant="outlined" />;
 }
 
-const runStatus: Record<string, { tone: Tone; label: string; icon?: ReactElement }> = {
-  Queued: { tone: 'neutral', label: 'Đang chờ', icon: <Schedule /> }, Preparing: { tone: 'info', label: 'Chuẩn bị', icon: <Autorenew /> },
-  Running: { tone: 'info', label: 'Đang chạy', icon: <Autorenew /> }, Passed: { tone: 'success', label: 'Đạt' }, Failed: { tone: 'error', label: 'Không đạt' },
-  Error: { tone: 'error', label: 'Lỗi' }, Cancelled: { tone: 'neutral', label: 'Đã hủy' }, Interrupted: { tone: 'warn', label: 'Gián đoạn' },
-  Reading: { tone: 'info', label: 'Đọc yêu cầu', icon: <Autorenew /> }, Reviewing: { tone: 'info', label: 'Đang review', icon: <Autorenew /> },
-  WaitingCi: { tone: 'info', label: 'Chờ CI', icon: <Schedule /> }, Verifying: { tone: 'info', label: 'Đang kiểm chứng', icon: <Autorenew /> },
-  WaitingQuota: { tone: 'warn', label: 'Chờ hạn mức AI', icon: <Schedule /> }, Publishing: { tone: 'info', label: 'Đang đăng', icon: <Autorenew /> },
-  Completed: { tone: 'success', label: 'Hoàn tất' }, Stale: { tone: 'neutral', label: 'Lỗi thời', icon: <History /> },
-  Starting: { tone: 'info', label: 'Đang khởi động', icon: <Autorenew /> }, Ready: { tone: 'success', label: 'Sẵn sàng' }, Restarting: { tone: 'info', label: 'Khởi động lại', icon: <Autorenew /> }, Ended: { tone: 'neutral', label: 'Đã kết thúc' },
-  passed: { tone: 'success', label: 'Đạt' }, failed: { tone: 'error', label: 'Không đạt' }, error: { tone: 'error', label: 'Lỗi' }, running: { tone: 'info', label: 'Đang chạy', icon: <Autorenew /> },
-  queued: { tone: 'info', label: 'Đã xếp hàng' }, skipped: { tone: 'neutral', label: 'Bỏ qua' },
-  proposed: { tone: 'info', label: 'Đề xuất' }, done: { tone: 'success', label: 'Xong' }, observed: { tone: 'success', label: 'Quan sát từ mã' },
-  Proposed: { tone: 'neutral', label: 'Đề xuất' }, ScopeApproved: { tone: 'info', label: 'Đã duyệt phạm vi' }, Drafted: { tone: 'info', label: 'Có bản nháp' }, Verified: { tone: 'success', label: 'Đã kiểm thử' }, VerifyFailed: { tone: 'error', label: 'Kiểm thử không đạt' }, ReadyToPublish: { tone: 'info', label: 'Chờ ghi Git' }, Published: { tone: 'success', label: 'Đã ghi Git' }, NeedsRecheck: { tone: 'warn', label: 'Cần kiểm tra lại' },
+const runStatus: Record<string, { tone: Tone; icon?: ReactElement }> = {
+  Queued: { tone: 'neutral', icon: <Schedule /> }, Preparing: { tone: 'info', icon: <Autorenew /> },
+  Running: { tone: 'info', icon: <Autorenew /> }, Passed: { tone: 'success' }, Failed: { tone: 'error' },
+  Error: { tone: 'error' }, Cancelled: { tone: 'neutral' }, Interrupted: { tone: 'warn' },
+  Reading: { tone: 'info', icon: <Autorenew /> }, Reviewing: { tone: 'info', icon: <Autorenew /> },
+  WaitingCi: { tone: 'info', icon: <Schedule /> }, Verifying: { tone: 'info', icon: <Autorenew /> },
+  WaitingQuota: { tone: 'warn', icon: <Schedule /> }, Publishing: { tone: 'info', icon: <Autorenew /> },
+  Completed: { tone: 'success' }, Stale: { tone: 'neutral', icon: <History /> },
+  Starting: { tone: 'info', icon: <Autorenew /> }, Ready: { tone: 'success' }, Restarting: { tone: 'info', icon: <Autorenew /> }, Ended: { tone: 'neutral' },
+  passed: { tone: 'success' }, failed: { tone: 'error' }, error: { tone: 'error' }, running: { tone: 'info', icon: <Autorenew /> },
+  queued: { tone: 'info' }, skipped: { tone: 'neutral' },
+  proposed: { tone: 'info' }, done: { tone: 'success' }, observed: { tone: 'success' },
+  Proposed: { tone: 'neutral' }, ScopeApproved: { tone: 'info' }, Drafted: { tone: 'info' }, Verified: { tone: 'success' }, VerifyFailed: { tone: 'error' }, ReadyToPublish: { tone: 'info' }, Published: { tone: 'success' }, NeedsRecheck: { tone: 'warn' },
 };
 export function RunStatusChip({ value }: { value: string }) {
-  const r = runStatus[value] ?? { tone: 'neutral' as Tone, label: value };
-  return <StatusChip tone={r.tone} label={r.label} icon={r.icon} data-status={value} />;
+  const t = useTranslations('status.run');
+  const r = runStatus[value] ?? { tone: 'neutral' as Tone };
+  return <StatusChip tone={r.tone} label={t.has(value) ? t(value) : value} icon={r.icon} data-status={value} />;
 }
