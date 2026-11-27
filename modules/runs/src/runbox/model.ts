@@ -23,11 +23,8 @@ export function chatFrom(events: RunboxEvent[]): { messages: ChatMsg[]; typing: 
   return { messages: msgs, typing };
 }
 
-export const activityLabel: Record<string, string> = {
-  'agent.read_file': 'Đọc file', 'agent.create_patch': 'Tạo bản vá', 'agent.write_test': 'Ghi test', 'agent.apply_mock': 'Tạo mock', 'agent.edit_fixture': 'Chỉnh fixture',
-  'agent.create_request': 'Tạo request mẫu', 'change.applied': 'Áp dụng thay đổi', 'change.reverted': 'Hoàn tác', 'scenario.rerun_started': 'Chạy lại kịch bản',
-  'scenario.started': 'Bắt đầu kịch bản', 'scenario.finished': 'Kết quả kịch bản', 'user.change_created': 'Bạn tạo thay đổi',
-};
+/** Message key for an event type (use-intl keys cannot contain dots). */
+export const typeKey = (type: string) => type.replace(/\./g, '_');
 
 export function envSummary(events: RunboxEvent[]) {
   const env = events.filter((e) => e.channel === 'env' && e.type.startsWith('env.') && e.type !== 'env.output');
