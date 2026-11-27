@@ -1,0 +1,17 @@
+{
+  "name": "pr-quality-web",
+  "private": true,
+  "workspaces": ["packages/*", "modules/*", "apps/*"],
+  "scripts": {
+    "dev": "npm run dev -w @prq/shell",
+    "dev:module": "node scripts/dev-module.mjs",
+    "build": "npm run typecheck && npm run build -w @prq/shell",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "preview": "npm run preview -w @prq/shell",
+    "e2e": "playwright test --trace off"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.63.0",
+    "typescript": "5.9.3"
+  }
+}

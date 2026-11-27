@@ -1,0 +1,105 @@
+import { Box, Button, type ButtonProps, Card, Link, Stack, Typography, useMediaQuery, useTheme } from '@mui/material';
+import ArrowForward from '@mui/icons-material/ArrowForward';
+import OpenInNew from '@mui/icons-material/OpenInNew';
+import { forwardRef, type ReactNode } from 'react';
+import { glass } from './theme';
+
+/** Title card (Figma "Tiêu đề"): pastel primary surface with heading, subtitle and actions. */
+export function PageHeader({ title, subtitle, actions, meta, code }: { title: ReactNode; subtitle?: ReactNode; actions?: ReactNode; meta?: ReactNode; code?: string }) {
+  return (
+    <Box component="section" data-screen={code} sx={(t) => ({ bgcolor: t.palette.prq.primary, color: t.palette.prq.ink, borderRadius: 1, p: { xs: 1.75, sm: 2.5 }, mb: 2 })}>
+      <Typography variant="h1" component="h1" sx={{ overflowWrap: 'anywhere' }}>{title}</Typography>
+      {subtitle && <Typography variant="body1" sx={{ mt: 0.75, color: 'text.secondary' }}>{subtitle}</Typography>}
+      {meta && <Box sx={{ mt: 1 }}>{meta}</Box>}
+      {actions && <Stack direction="row" spacing={1} useFlexGap flexWrap="wrap" sx={{ mt: 1.5 }}>{actions}</Stack>}
+    </Box>
+  );
+}
+
+/** Content card (Figma "Bộ lọc", "Kết quả", "Biểu mẫu"). */
+export function Section({ title, actions, children, dense, id, sx }: { title?: ReactNode; actions?: ReactNode; children: ReactNode; dense?: boolean; id?: string; sx?: object }) {
+  return (
+    <Card component="section" id={id} aria-label={typeof title === 'string' ? title : undefined} sx={{ p: dense ? 1.5 : { xs: 1.75, sm: 2.25 }, mb: 2, ...sx }}>
+      {(title || actions) && (
+        <Stack direction="row" alignItems="center" justifyContent="space-between" spacing={1} useFlexGap flexWrap="wrap" sx={{ mb: 1.5 }}>
+          {title && <Typography variant="h3" component="h2">{title}</Typography>}
+          {actions && <Stack direction="row" spacing={1} useFlexGap flexWrap="wrap">{actions}</Stack>}
+        </Stack>
+      )}
+      {children}
+    </Card>
+  );
+}
+
+/** List row with text and a trailing chip; stacks the chip under the text on mobile (Figma rows). */
+export function RowItem({ primary, secondary, trailing, onClick, href, selected, dataId }: { primary: ReactNode; secondary?: ReactNode; trailing?: ReactNode; onClick?: () => void; href?: string; selected?: boolean; dataId?: string }) {
+  const clickable = Boolean(onClick || href);
+  return (
+    <Box
+      component={href ? 'a' : clickable ? 'button' : 'div'}
+      href={href}
+      onClick={onClick}
+      data-id={dataId}
+      sx={(t) => ({
+        display: 'flex', flexDirection: { xs: 'column', sm: 'row' }, alignItems: { xs: 'flex-start', sm: 'center' }, gap: 1, width: '100%', textAlign: 'left',
+        border: `1px solid ${t.palette.prq.line}`, borderRadius: 1, p: 1.5, mb: 1, bgcolor: selected ? t.palette.prq.primary : 'background.paper', color: 'text.primary',
+        textDecoration: 'none', font: 'inherit', cursor: clickable ? 'pointer' : 'default',
+        '&:hover': clickable ? { borderColor: t.palette.prq.primaryInk } : undefined,
+      })}
+    >
+      <Box sx={{ flex: 1, minWidth: 0 }}>
+        <Typography variant="subtitle1" sx={{ overflowWrap: 'anywhere' }}>{primary}</Typography>
+        {secondary && <Typography variant="body2" color="text.secondary" component="div" sx={{ overflowWrap: 'anywhere' }}>{secondary}</Typography>}
+      </Box>
+      {trailing && <Stack direction="row" spacing={0.75} useFlexGap flexWrap="wrap" sx={{ flexShrink: 0 }}>{trailing}</Stack>}
+    </Box>
+  );
+}
+
+/** Primary action in Liquid Glass style (Figma "MUI / Button · Liquid Glass"). */
+export const GlassButton = forwardRef<HTMLButtonElement, ButtonProps & { arrow?: boolean; to?: string }>(function GlassButton({ arrow = true, sx, children, ...rest }, ref) {
+  return (
+    <Button ref={ref} endIcon={arrow ? <ArrowForward /> : undefined} sx={[(t) => ({ ...glass(t), color: t.palette.prq.primaryInk, px: 2, '&:hover': { backgroundColor: t.palette.prq.primary } }), ...(Array.isArray(sx) ? sx : [sx])]} {...rest}>
+      {children}
+    </Button>
+  );
+});
+
+export function ExternalLink({ href, children }: { href?: string | null; children: ReactNode }) {
+  if (!href) return <Typography component="span" color="text.secondary">{children}</Typography>;
+  return (
+    <Link href={href} target="_blank" rel="noopener noreferrer" underline="hover" sx={{ fontWeight: 600, display: 'inline-flex', alignItems: 'center', gap: 0.5 }}>
+      {children}<OpenInNew sx={{ fontSize: 16 }} aria-label="mở trong tab mới" />
+    </Link>
+  );
+}
+
+export function KeyValue({ items }: { items: [ReactNode, ReactNode][] }) {
+  return (
+    <Box component="dl" sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: 'minmax(140px, 220px) 1fr' }, columnGap: 2, rowGap: { xs: 0.25, sm: 1 }, m: 0 }}>
+      {items.map(([k, v], i) => (
+        <Box key={i} sx={{ display: 'contents' }}>
+          <Typography component="dt" variant="body2" color="text.secondary" sx={{ mt: { xs: i ? 1 : 0, sm: 0 } }}>{k}</Typography>
+          <Typography component="dd" variant="body1" sx={{ m: 0, overflowWrap: 'anywhere' }}>{v}</Typography>
+        </Box>
+      ))}
+    </Box>
+  );
+}
+
+export function useIsMobile() {
+  const theme = useTheme();
+  return useMediaQuery(theme.breakpoints.down('sm'));
+}
+
+/** Formats an instant in the user's time zone (settings) with an explicit GMT offset. */
+export function formatTime(value: string | number | Date | null | undefined, timeZone?: string) {
+  if (!value) return '—';
+  const d = new Date(value);
+  const tz = timeZone || Intl.DateTimeFormat().resolvedOptions().timeZone;
+  const parts = new Intl.DateTimeFormat('vi-VN', { timeZone: tz, day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit', hour12: false }).format(d);
+  const offset = new Intl.DateTimeFormat('en-US', { timeZone: tz, timeZoneName: 'shortOffset' }).formatToParts(d).find((p) => p.type === 'timeZoneName')?.value ?? '';
+  return `${parts} ${offset}`;
+}
+
+export const shortSha = (sha?: string | null) => (sha ? sha.slice(0, 7) : '—');

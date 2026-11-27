@@ -1,0 +1,45 @@
+import { expect, test } from '@playwright/test';
+import { login, noHorizontalScroll, reviewedPr } from './helpers';
+
+test('login page offers server picker + GitHub only; manager page shows password form directly', async ({ page }) => {
+  await page.goto('/login');
+  await expect(page.getByTestId('server-select')).toBeVisible();
+  await expect(page.getByTestId('github-login')).toBeVisible();
+  await expect(page.getByTestId('manager-password')).toHaveCount(0);
+  await page.goto('/login/manager');
+  await expect(page.getByTestId('github-login')).toBeVisible();
+  await expect(page.getByTestId('manager-password')).toBeVisible();
+  await noHorizontalScroll(page);
+});
+
+test('manager password login reaches admin but needs a Git link for repositories', async ({ page }) => {
+  await page.goto('/login/manager');
+  await page.getByTestId('manager-username').fill('quanly');
+  await page.getByTestId('manager-password').fill(process.env.PRQ_MANAGER_PASSWORD ?? 'Quanly-dev-2026!');
+  await page.getByTestId('manager-submit').click();
+  await page.waitForURL((u) => u.pathname === '/');
+  await expect(page.getByText('Chưa liên kết GitHub')).toBeVisible();
+  await page.goto('/admin/organizations');
+  await expect(page.getByRole('heading', { name: 'Tổ chức và thành viên' })).toBeVisible();
+});
+
+test('deep links: owner opens PR, outsider sees ACL-03 without PR content', async ({ page }) => {
+  const { pr } = await reviewedPr();
+  await login(page, 'khoa-le');
+  await page.goto(`/quality/${pr.id}`);
+  await expect(page.locator('[data-screen="ACL-03"]')).toBeVisible();
+  await expect(page.getByText('Nhóm câu hỏi')).toHaveCount(0);
+  await page.goto('/admin');
+  await expect(page.locator('[data-screen="STA-04"]')).toBeVisible();
+  await noHorizontalScroll(page);
+});
+
+test('unauthenticated deep link returns to the page after login', async ({ page }) => {
+  const { pr } = await reviewedPr();
+  await page.goto(`/quality/${pr.id}/requirements`);
+  await page.waitForURL(/\/login\?returnUrl=/);
+  await page.getByTestId('github-login').click();
+  await page.locator('a[data-login="an-pham"]').click();
+  await page.waitForURL(new RegExp(`/quality/${pr.id}/requirements`));
+  await expect(page.locator('[data-code="R-2"]')).toContainText('Không đạt');
+});
