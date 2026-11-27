@@ -11,6 +11,7 @@ apps/shell          App shell (React 18 + Vite + MUI 6): layout, header, sidebar
                     /login, /login/manager, cô lập lỗi tải module (STA-09)
 packages/ui         Theme từ token Figma (sáng/tối, Roboto 14/12 px, bo góc 14, Liquid Glass có chọn lọc),
                     chip trạng thái (màu + nhãn + icon), DiffView kiểu IDE, LogView, trạng thái tải/trống/lỗi
+packages/i18n       Đa ngôn ngữ vi/en: use-intl (lõi của next-intl, cùng API useTranslations/ICU), messages/{vi,en}.json
 packages/api        fetch client (cookie phiên + header chống CSRF), react-query hooks, SSE Runbox có phát lại
 modules/hub         HUB-01…05, ACC-02, ACC-04   (/, /search, /notifications, /ask, /account, /invite/:token)
 modules/projects    GIT-01…06                  (/projects/…, Bản đồ dự án)
@@ -25,6 +26,16 @@ modules/admin       ADM-01…08, STA-04          (/admin/…)
 - Giờ hiển thị theo múi giờ trong Cài đặt cá nhân, kèm offset GMT.
 
 **Module Federation (giả định):** bản đầu build một bundle với code-splitting theo module, deploy cùng nhau. Ranh giới `registry` trong `apps/shell/src/modules.tsx` là điểm thay bằng remote có manifest phiên bản khi cần deploy module độc lập — chưa triển khai.
+
+## Đa ngôn ngữ (vi / en)
+
+Mọi nhãn, tiêu đề, thông báo lỗi và trạng thái đi qua `useTranslations` — không có chuỗi cứng trong component. App dùng Vite nên dùng `use-intl`, chính là lõi của `next-intl` (cùng `IntlProvider`, `useTranslations`, `useFormatter`, cú pháp ICU); khi chuyển sang Next.js chỉ cần đổi import sang `next-intl`.
+
+- Ngôn ngữ mặc định theo trình duyệt (`vi*` → tiếng Việt, còn lại → tiếng Anh); nút `VI/EN` trên header đổi ngôn ngữ và nhớ trong `localStorage` (`prq.locale`), `<html lang>` cập nhật theo.
+- Messages theo namespace: `shell`, `login`, `hub`, `projects`, `quality`, `fix`, `runs`, `runbox`, `admin`, cùng `common`, `status`, `errors`, `ui`. Khóa không được chứa dấu `.` (dùng `_`), dấu `{}` hiển thị phải thoát `'{'…'}'`.
+- Thêm chuỗi: viết `{"key": ["Tiếng Việt", "English"]}` vào một tệp JSON rồi `python3 scripts/add-messages.py <namespace> <file>` — ghi đồng thời cả hai ngôn ngữ.
+- Kiểm tra: `python3 scripts/check-i18n.py modules apps packages` liệt kê chuỗi tiếng Việt còn cứng trong mã (phải rỗng); hai tệp messages luôn có cùng bộ khóa.
+- Nội dung do backend/AI sinh ra (lý do quyết định, mô tả phát hiện, tên PR…) là dữ liệu và giữ nguyên ngôn ngữ gốc.
 
 ## Chạy local
 
@@ -48,7 +59,7 @@ Tài khoản demo (máy chủ Git giả lập, chỉ ở môi trường dev): đ
 npm run e2e
 ```
 
-Bao phủ: hai màn đăng nhập (form mật khẩu hiện trực tiếp ở /login/manager), deep link bị từ chối (ACL-03, STA-04), quay lại trang sau đăng nhập, danh sách → chi tiết PR → yêu cầu/phát hiện/diff/bằng chứng với URL giữ tab qua reload/Back, Runbox (preview thao tác được và không bị cắt ở 390 px, chat → mock → khởi động lại v2, HTTP, Terminal, dừng phiên), luồng sửa 3 bước đến khi ghi Git một lần. Kết quả lần chạy gần nhất: 13 đạt, 1 bỏ qua có chủ đích (ca ghi Git chỉ chạy trên desktop).
+Bao phủ: hai màn đăng nhập (form mật khẩu hiện trực tiếp ở /login/manager), deep link bị từ chối (ACL-03, STA-04), quay lại trang sau đăng nhập, danh sách → chi tiết PR → yêu cầu/phát hiện/diff/bằng chứng với URL giữ tab qua reload/Back, Runbox (preview thao tác được và không bị cắt ở 390 px, chat → mock → khởi động lại v2, HTTP, Terminal, dừng phiên), luồng sửa 3 bước đến khi ghi Git một lần, đa ngôn ngữ (trình duyệt tiếng Anh mở bằng tiếng Anh, nút đổi ngôn ngữ được ghi nhớ qua reload). Bộ test chạy với `locale: vi-VN`. Kết quả lần chạy gần nhất: 17 đạt, 1 bỏ qua có chủ đích (ca ghi Git chỉ chạy trên desktop).
 
 ## Ghi chú vận hành
 

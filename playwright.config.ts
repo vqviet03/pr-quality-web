@@ -11,7 +11,8 @@ export default defineConfig({
   fullyParallel: false,
   workers: 1,
   globalSetup: './tests/e2e/global-setup.ts',
-  use: { baseURL: process.env.PRQ_WEB ?? 'http://localhost:5173', screenshot: 'only-on-failure' },
+  // Tests assert Vietnamese copy; i18n.spec.ts switches to English explicitly.
+  use: { baseURL: process.env.PRQ_WEB ?? 'http://localhost:5173', screenshot: 'only-on-failure', locale: 'vi-VN' },
   projects: [
     { name: 'desktop', use: { viewport: { width: 1280, height: 900 } } },
     { name: 'mobile-390', use: { ...devices['iPhone 13'], browserName: 'chromium', viewport: { width: 390, height: 844 } } },
