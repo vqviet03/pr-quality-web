@@ -61,6 +61,10 @@ npm run e2e
 
 Bao phủ: hai màn đăng nhập (form mật khẩu hiện trực tiếp ở /login/manager), deep link bị từ chối (ACL-03, STA-04), quay lại trang sau đăng nhập, danh sách → chi tiết PR → yêu cầu/phát hiện/diff/bằng chứng với URL giữ tab qua reload/Back, Runbox (preview thao tác được và không bị cắt ở 390 px, chat → mock → khởi động lại v2, HTTP, Terminal, dừng phiên), luồng sửa 3 bước đến khi ghi Git một lần, đa ngôn ngữ (trình duyệt tiếng Anh mở bằng tiếng Anh, nút đổi ngôn ngữ được ghi nhớ qua reload). Bộ test chạy với `locale: vi-VN`. Kết quả lần chạy gần nhất: 17 đạt, 1 bỏ qua có chủ đích (ca ghi Git chỉ chạy trên desktop).
 
+## Deploy
+
+Portal được build vào image của `pr-quality-api` và phục vụ cùng origin với API. Mỗi lần `main` của repo này build xanh, job `trigger-deploy` gửi `repository_dispatch` để `pr-quality-api` deploy lại (cần secret `DEPLOY_DISPATCH_TOKEN`). Chi tiết: `docs/deploy-vm.md` trong repo API.
+
 ## Ghi chú vận hành
 
 - Production: phục vụ `apps/shell/dist` cùng origin với API (API hỗ trợ `App:StaticRoot`) để cookie phiên `SameSite=Lax`, SSE và preview Runbox (iframe cùng origin) hoạt động.
