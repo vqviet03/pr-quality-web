@@ -83,3 +83,19 @@ test('staff pick AI models per task with presets and see the monthly estimate', 
   await claude.getByRole('button', { name: /Lưu Claude/ }).click();
   await expect(page.getByText('Đã lưu.')).toBeVisible();
 });
+
+test('staff set how much code a review may send besides the diff', async ({ page }) => {
+  await login(page, 'minh-tran');
+  await page.goto('/admin/providers');
+  const section = page.getByRole('region', { name: 'Ngữ cảnh khi review' });
+  await expect(section.locator('#ctx-tokens')).toHaveValue('20000');
+  await section.locator('#ctx-tokens').fill('15000');
+  await section.getByRole('button', { name: 'Lưu cài đặt ngữ cảnh' }).click();
+  await expect(section.getByText('Đã lưu.')).toBeVisible();
+  await page.reload();
+  await expect(page.getByRole('region', { name: 'Ngữ cảnh khi review' }).locator('#ctx-tokens')).toHaveValue('15000');
+  await page.getByRole('region', { name: 'Ngữ cảnh khi review' }).locator('#ctx-tokens').fill('20000');
+  await page.getByRole('region', { name: 'Ngữ cảnh khi review' }).getByRole('button', { name: 'Lưu cài đặt ngữ cảnh' }).click();
+  await expect(page.getByRole('region', { name: 'Ngữ cảnh khi review' }).getByText('Đã lưu.')).toBeVisible();
+  await noHorizontalScroll(page);
+});

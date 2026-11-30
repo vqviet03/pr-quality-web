@@ -60,6 +60,34 @@ function ModelPicker({ value, models, label, onChange }: { value: string; models
   );
 }
 
+/** How much repository code a review may send besides the diff, and how often the reviewer may read more itself. */
+function ReviewContextSettings() {
+  const t = useTranslations('admin.providers.context');
+  const q = useApi<{ reviewContextTokens: number; reviewToolCalls: number; defaults: { reviewContextTokens: number; reviewToolCalls: number } }>('/v1/admin/ai/settings');
+  const save = useAction<any>('put', '/v1/admin/ai/settings', ['/v1/admin/ai/settings']);
+  const [v, setV] = useState<{ reviewContextTokens: number; reviewToolCalls: number } | null>(null);
+  useEffect(() => { if (q.data) setV({ reviewContextTokens: q.data.reviewContextTokens, reviewToolCalls: q.data.reviewToolCalls }); }, [q.data]);
+  if (q.isLoading || !v) return null;
+  if (q.error) return <ErrorState error={q.error} />;
+  return (
+    <Section title={t('title')}>
+      <Stack spacing={1.5}>
+        <Typography variant="body2" color="text.secondary">{t('help')}</Typography>
+        <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1}>
+          <TextField id="ctx-tokens" size="small" type="number" label={t('tokens')} value={v.reviewContextTokens} inputProps={{ min: 0, max: 200000, step: 1000 }}
+            onChange={(e) => setV({ ...v, reviewContextTokens: Number(e.target.value) })} helperText={t('tokensHelp', { value: q.data!.defaults.reviewContextTokens })} />
+          <TextField id="ctx-tools" size="small" type="number" label={t('tools')} value={v.reviewToolCalls} inputProps={{ min: 0, max: 12 }}
+            onChange={(e) => setV({ ...v, reviewToolCalls: Number(e.target.value) })} helperText={t('toolsHelp', { value: q.data!.defaults.reviewToolCalls })} />
+        </Stack>
+        <Typography variant="caption" color="text.secondary">{t('cache')}</Typography>
+        <Box><GlassButton disabled={save.isPending} onClick={() => save.mutate(v)}>{t('save')}</GlassButton></Box>
+        {save.isSuccess && <Alert severity="success" sx={{ borderRadius: 1 }}>{t('saved')}</Alert>}
+        {save.error && <ErrorState error={save.error} />}
+      </Stack>
+    </Section>
+  );
+}
+
 /** ADM-03 · /admin/providers — models per task, presets with a monthly estimate, prices, data allowed, fallback order. */
 export function Providers() {
   const t = useTranslations('admin.providers');
@@ -177,6 +205,7 @@ export function Providers() {
       }}>{t('add')}</Button>
       {save.isSuccess && <Alert severity="success" sx={{ borderRadius: 1, mt: 1 }}>{t('saved')}</Alert>}
       {save.error && <ErrorState error={save.error} />}
+      <ReviewContextSettings />
       <Section title={t('rolesTitle')}>
         {q.data.roles.map((r: any) => <Typography key={r.name} variant="body2" sx={{ mb: 0.5 }}><b>{t(`role.${r.name}`)}</b> ({r.promptVersion}){t('roleLine', { data: r.dataClasses.join(', '), tools: r.tools.join(', '), tokens: r.maxTokens, calls: r.maxToolCalls, seconds: r.timeoutSeconds })}</Typography>)}
       </Section>

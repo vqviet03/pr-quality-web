@@ -1223,7 +1223,18 @@
       "fallbackInput": "Giá dự phòng input $/1M",
       "fallbackOutput": "Giá dự phòng output $/1M",
       "secretHelp": "Nhập giá trị key trong Quản trị → Bí mật.",
-      "saved": "Đã lưu. Các lượt gọi AI tiếp theo dùng cấu hình mới."
+      "saved": "Đã lưu. Các lượt gọi AI tiếp theo dùng cấu hình mới.",
+      "context": {
+        "title": "Ngữ cảnh khi review",
+        "help": "Ngoài diff, mỗi lượt review gửi kèm code liên quan do hệ thống tự chọn (không dùng AI): test của hàm bị sửa, định nghĩa hàm mà code mới gọi, nơi gọi hàm bị sửa, đoạn code tương tự. AI có thể tự đọc thêm vài lần nếu thiếu.",
+        "tokens": "Trần ngữ cảnh (token)",
+        "tokensHelp": "Mặc định {value}. 0 = chỉ gửi diff.",
+        "tools": "Số lần AI được đọc thêm",
+        "toolsHelp": "Mặc định {value}. 0 = tắt.",
+        "cache": "Phần tóm tắt repository và các lượt đọc thêm được cache phía Anthropic, nên đọc lại chỉ tốn khoảng 5–10% giá.",
+        "save": "Lưu cài đặt ngữ cảnh",
+        "saved": "Đã lưu. Lượt review tiếp theo dùng cài đặt mới."
+      }
     },
     "usage": {
       "title": "Sử dụng và ngân sách",

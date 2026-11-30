@@ -1223,7 +1223,18 @@
       "fallbackInput": "Fallback input $/1M",
       "fallbackOutput": "Fallback output $/1M",
       "secretHelp": "Enter the key value in Admin → Secrets.",
-      "saved": "Saved. The next AI calls use the new settings."
+      "saved": "Saved. The next AI calls use the new settings.",
+      "context": {
+        "title": "Review context",
+        "help": "Besides the diff, each review sends related code chosen automatically (without AI): tests of the changed functions, definitions of what new code calls, callers of changed functions, similar code. The AI may read a little more itself when something is missing.",
+        "tokens": "Context budget (tokens)",
+        "tokensHelp": "Default {value}. 0 = diff only.",
+        "tools": "Extra reads the AI may make",
+        "toolsHelp": "Default {value}. 0 = off.",
+        "cache": "The repository summary and earlier turns are cached by Anthropic, so reading them again costs about 5–10% of the normal price.",
+        "save": "Save context settings",
+        "saved": "Saved. The next review uses these settings."
+      }
     },
     "usage": {
       "title": "Usage and budget",
