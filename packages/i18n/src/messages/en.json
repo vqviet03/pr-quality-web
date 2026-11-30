@@ -56,7 +56,9 @@
       "VerifyFailed": "Checks failed",
       "ReadyToPublish": "Ready to publish",
       "Published": "Published",
-      "NeedsRecheck": "Needs recheck"
+      "NeedsRecheck": "Needs recheck",
+      "Proposing": "AI proposing",
+      "ProposalFailed": "Proposal failed"
     }
   },
   "errors": {
@@ -263,7 +265,8 @@
       "history": "Q&A history",
       "noHistory": "No questions yet.",
       "you": "You",
-      "agent": "Agent"
+      "agent": "Agent",
+      "answerFailed": "Could not answer: {error}"
     },
     "account": {
       "title": "Personal settings",
@@ -666,7 +669,11 @@
       "publishDenied": "Current Git write access and the publish-approval permission are required to push a fix.",
       "publishSteps": "Three separate steps: (1) approve the scope, (2) re-run required checks and compare before/after evidence, (3) confirm the exact fix before writing to Git.",
       "solutionLine": "Solution {label} · {title}",
-      "publishConditions": "View Git write conditions"
+      "publishConditions": "View Git write conditions",
+      "proposingTitle": "Proposing a fix…",
+      "proposingNote": "The AI is reading the code and drafting a fix. This page updates when it is done; no need to reload.",
+      "proposalFailed": "Could not propose a fix: {error}",
+      "answerFailed": "Could not answer: {error}"
     },
     "evidence": {
       "byCriterion": "By criterion",

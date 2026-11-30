@@ -56,7 +56,9 @@
       "VerifyFailed": "Kiểm thử không đạt",
       "ReadyToPublish": "Chờ ghi Git",
       "Published": "Đã ghi Git",
-      "NeedsRecheck": "Cần kiểm tra lại"
+      "NeedsRecheck": "Cần kiểm tra lại",
+      "Proposing": "AI đang đề xuất",
+      "ProposalFailed": "Đề xuất lỗi"
     }
   },
   "errors": {
@@ -263,7 +265,8 @@
       "history": "Lịch sử hỏi đáp",
       "noHistory": "Chưa có câu hỏi.",
       "you": "Bạn",
-      "agent": "Agent"
+      "agent": "Agent",
+      "answerFailed": "Không trả lời được: {error}"
     },
     "account": {
       "title": "Cài đặt cá nhân",
@@ -666,7 +669,11 @@
       "publishDenied": "Cần quyền ghi Git hiện hành và quyền duyệt ghi Git để đưa bản sửa lên repository.",
       "publishSteps": "Ba bước riêng: (1) duyệt phạm vi, (2) chạy lại kiểm tra bắt buộc và xem bằng chứng trước/sau, (3) xác nhận đúng bản sửa trước khi ghi Git.",
       "solutionLine": "Giải pháp {label} · {title}",
-      "publishConditions": "Xem điều kiện ghi Git"
+      "publishConditions": "Xem điều kiện ghi Git",
+      "proposingTitle": "Đang đề xuất phương án…",
+      "proposingNote": "AI đang đọc mã và soạn bản sửa. Trang tự cập nhật khi xong, bạn không cần tải lại.",
+      "proposalFailed": "Không tạo được phương án: {error}",
+      "answerFailed": "Không trả lời được: {error}"
     },
     "evidence": {
       "byCriterion": "Theo tiêu chí",
