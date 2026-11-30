@@ -79,7 +79,7 @@
       "unauthenticated": "Phiên đăng nhập đã hết hạn hoặc chưa đăng nhập.",
       "invalid_credentials": "Tài khoản hoặc mật khẩu không đúng.",
       "account_locked": "Tạm khóa sau nhiều lần sai mật khẩu. Thử lại sau ít phút.",
-      "no_organization": "Tài khoản chưa thuộc tổ chức nào. Hãy dùng lời mời để tham gia.",
+      "no_organization": "Tài khoản chưa thuộc tổ chức. Máy chủ Git này không tự thêm thành viên; liên hệ quản trị để được mời.",
       "session_ended": "Phiên Runbox đã kết thúc. Mở phiên mới để tiếp tục.",
       "base_changed": "Nhánh đã có commit mới. Bản nháp được giữ lại; cần kiểm tra lại trước khi ghi Git.",
       "patch_mismatch": "Bản nháp đã thay đổi kể từ khi bạn xem. Tải lại và xác nhận lại.",
@@ -206,7 +206,7 @@
     },
     "overview": {
       "welcome": "Chào mừng",
-      "noOrg": "Tài khoản chưa thuộc tổ chức nào. Mở đường dẫn lời mời mà quản trị gửi cho bạn để tham gia.",
+      "noOrg": "Tài khoản chưa thuộc tổ chức. Máy chủ Git bạn đăng nhập không tự thêm thành viên — liên hệ quản trị để được mời, hoặc đăng nhập bằng máy chủ Git của công ty.",
       "title": "Tổng quan",
       "subtitle": "Xin chào {name}. Theo dõi PR, lượt review và kiểm chứng trong workspace.",
       "toReview": "Xem PR cần review",
@@ -1105,7 +1105,11 @@
       "email": "Email",
       "tempPassword": "Mật khẩu tạm (≥ 12 ký tự)",
       "issue": "Cấp tài khoản",
-      "issued": "Đã cấp"
+      "issued": "Đã cấp",
+      "defaultRole": "Vai trò mặc định của nhân viên mới",
+      "defaultRoleHint": "Nhân viên đăng nhập lần đầu bằng Git được tự thêm vào tổ chức với vai trò này. Quyền trên từng repository vẫn theo quyền Git của họ.",
+      "saveSettings": "Lưu",
+      "settingsSaved": "Đã lưu"
     },
     "roles": {
       "title": "Vai trò và quyền",
@@ -1255,7 +1259,9 @@
       "appToken": "Secret ref: token ứng dụng",
       "addBtn": "Thêm máy chủ",
       "requirements": "Yêu cầu tương thích",
-      "added": "Đã thêm. Bấm “Kiểm tra khả năng” để xác nhận trước khi người dùng đăng nhập."
+      "added": "Đã thêm. Bấm “Kiểm tra khả năng” để xác nhận trước khi người dùng đăng nhập.",
+      "autoJoin": "Tự thêm nhân viên khi đăng nhập",
+      "autoJoinHint": "Bật cho máy chủ Git của công ty: ai đăng nhập được là nhân viên, không cần lời mời."
     }
   }
 }
