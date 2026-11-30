@@ -9,7 +9,7 @@ export function HistoryPage() {
   const { data: pr } = usePr();
   const tz = useTz();
   const t = useTranslations('quality.history');
-  const q = useApi<any>(`/v1/pulls/${pr.pr.id}/history`, { refetchInterval: 5000 });
+  const q = useApi<any>(`/v1/pulls/${pr.pr.id}/history`);
   if (q.isLoading) return <LoadingState />;
   if (q.error) return <ErrorState error={q.error} />;
   return (

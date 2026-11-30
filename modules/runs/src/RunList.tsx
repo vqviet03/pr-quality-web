@@ -14,7 +14,7 @@ export function RunList() {
   const navigate = useNavigate();
   const status = params.get('status') ?? ''; const repo = params.get('repo') ?? ''; const page = params.get('page') ?? '1';
   const projects = useApi<any[]>('/v1/projects');
-  const list = useApi<any>(`/v1/runs?page=${page}${status ? `&status=${status}` : ''}${repo ? `&repoId=${repo}` : ''}`, { refetchInterval: 5000 });
+  const list = useApi<any>(`/v1/runs?page=${page}${status ? `&status=${status}` : ''}${repo ? `&repoId=${repo}` : ''}`);
   const runbox = useApi<any[]>('/v1/runbox');
   const set = (k: string, v: string) => { const p = new URLSearchParams(params); v ? p.set(k, v) : p.delete(k); if (k !== 'page') p.delete('page'); setParams(p); };
   const active = (runbox.data ?? []).filter((s) => s.status !== 'Ended');

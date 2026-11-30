@@ -969,7 +969,8 @@
       "note": "Thay đổi áp dụng trong bản nháp của phiên. Có thể xem diff, thử lại hoặc hoàn tác.",
       "field": "Nhắn với agent",
       "placeholder": "Nhập yêu cầu sửa thử, thêm test hoặc mock…",
-      "send": "Gửi"
+      "send": "Gửi",
+      "replyFailed": "Không trả lời được. Thử lại sau ít phút; nếu vẫn lỗi, kiểm tra Quản trị → Nhà cung cấp AI."
     },
     "web": {
       "label": "Trình duyệt kiểm thử",

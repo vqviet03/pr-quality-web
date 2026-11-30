@@ -7,7 +7,7 @@ import { useTranslations } from '@prq/i18n';
 import { usePr } from './PrLayout';
 
 function useSolution(id?: string | null) {
-  return useApi<any>(id ? `/v1/solutions/${id}` : null, { refetchInterval: (q) => (q.state.data?.drafts?.[0]?.verificationStatus === 'running' ? 3000 : false) });
+  return useApi<any>(id ? `/v1/solutions/${id}` : null);
 }
 
 function FixSteps({ s }: { s: any }) {

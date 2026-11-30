@@ -13,7 +13,7 @@ export function RunDetail() {
   const navigate = useNavigate();
   const t = useTranslations('runs.detail');
   const ts = useTranslations('status.run');
-  const q = useApi<any>(`/v1/runs/${id}`, { refetchInterval: (s) => (running(s.state.data?.run.status) || s.state.data?.run.status === 'Interrupted' ? 2500 : false) });
+  const q = useApi<any>(`/v1/runs/${id}`);
   const retry = useAction<any, any>('post', `/v1/runs/${id}/retry`, ['/v1/runs']);
   if (q.isLoading) return <LoadingState />;
   if (q.error) return <><PageHeader code="RUN-03" title={t('title')} /><ErrorState error={q.error} /></>;
@@ -61,7 +61,7 @@ export function RunDetail() {
 export function RunLogs() {
   const { id } = useParams();
   const t = useTranslations('runs.detail');
-  const q = useApi<any>(`/v1/runs/${id}/logs`, { refetchInterval: 3000 });
+  const q = useApi<any>(`/v1/runs/${id}/logs`);
   if (q.isLoading) return <LoadingState />;
   if (q.error) return <ErrorState error={q.error} />;
   return (

@@ -43,7 +43,7 @@ export function MapPage() {
   const [params, setParams] = useSearchParams();
   const tab = params.get('section') ?? 'structure';
   const detail = useApi<any>(`/v1/projects/${id}`);
-  const map = useApi<any>(`/v1/projects/${id}/map`, { refetchInterval: (q) => (q.state.data?.pending && q.state.data.pending.status !== 'Failed' ? 3000 : false) });
+  const map = useApi<any>(`/v1/projects/${id}/map`);
   const refresh = useAction<{ branch?: string }>('post', `/v1/projects/${id}/map/refresh`, [`/v1/projects/${id}/map`]);
   if (map.isLoading || detail.isLoading) return <LoadingState />;
   if (map.error) return <><PageHeader code="GIT-06" title={t('title')} /><ErrorState error={map.error} /></>;
