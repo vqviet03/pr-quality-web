@@ -1078,7 +1078,8 @@
       "artifacts": "Lưu bằng chứng",
       "audit": "Nhật ký",
       "health": "Tình trạng",
-      "label": "Quản trị"
+      "label": "Quản trị",
+      "secrets": "Khóa bí mật"
     },
     "denied": {
       "title": "Không có quyền truy cập",
@@ -1131,7 +1132,8 @@
         "usage_view": "Xem chi phí",
         "audit_view": "Xem audit",
         "retention_manage": "Chính sách lưu",
-        "ops_health": "Vận hành"
+        "ops_health": "Vận hành",
+        "secrets_manage": "Quản lý khóa bí mật"
       }
     },
     "providers": {
@@ -1262,6 +1264,33 @@
       "added": "Đã thêm. Bấm “Kiểm tra khả năng” để xác nhận trước khi người dùng đăng nhập.",
       "autoJoin": "Tự thêm nhân viên khi đăng nhập",
       "autoJoinHint": "Bật cho máy chủ Git của công ty: ai đăng nhập được là nhân viên, không cần lời mời."
+    },
+    "secrets": {
+      "title": "Khóa bí mật",
+      "subtitle": "API key của AI, OAuth client secret và webhook secret của máy chủ Git. Giá trị được mã hóa khi lưu và không bao giờ hiển thị lại. Giá trị đặt ở đây được ưu tiên hơn biến môi trường.",
+      "list": "Khóa đang dùng",
+      "empty": "Chưa có khóa nào được tham chiếu.",
+      "unused": "Không nơi nào tham chiếu",
+      "setOn": "đặt {time}",
+      "source": {
+        "portal": "Đặt trên portal",
+        "configuration": "Từ biến môi trường",
+        "missing": "Chưa đặt"
+      },
+      "set": "Đặt giá trị",
+      "replace": "Thay giá trị",
+      "remove": "Xóa",
+      "value": "Giá trị mới",
+      "save": "Lưu",
+      "add": "Thêm khóa",
+      "addHint": "Tên khóa phải trùng với tên tham chiếu trong cấu hình máy chủ Git hoặc nhà cung cấp AI. Chỉ gồm chữ thường, số và dấu gạch ngang.",
+      "name": "Tên khóa",
+      "use": {
+        "git_oauth": "OAuth secret của {name}",
+        "git_webhook": "Webhook secret của {name}",
+        "git_app_token": "Token bot của {name}",
+        "ai_api_key": "API key của {name}"
+      }
     }
   }
 }
