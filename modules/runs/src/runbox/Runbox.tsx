@@ -19,7 +19,7 @@ export function Runbox() {
   const mobile = useIsMobile();
   const navigate = useNavigate();
   const t = useTranslations('runbox');
-  const q = useApi<any>(`/v1/runbox/${id}`, { refetchInterval: 10_000 });
+  const q = useApi<any>(`/v1/runbox/${id}`);
   const ended = q.data?.session.status === 'Ended';
   const { events, connection, lostAt } = useRunboxEvents(id, Boolean(q.data) && !ended);
   const changes = useApi<any[]>(`/v1/runbox/${id}/changes`);

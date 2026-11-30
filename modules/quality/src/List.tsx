@@ -23,7 +23,7 @@ export function PullList() {
   const projects = useApi<any[]>('/v1/projects');
   const query = new URLSearchParams(Object.fromEntries(['q', 'state', 'author', 'severity', 'review', 'sort', 'dir', 'page'].filter((k) => params.get(k)).map((k) => [k, params.get(k)!])));
   if (params.get('repo')) query.set('repoId', params.get('repo')!);
-  const list = useApi<any>(`/v1/pulls?${query.toString()}`, { refetchInterval: 15_000 });
+  const list = useApi<any>(`/v1/pulls?${query.toString()}`);
   const filtersActive = ['q', 'repo', 'state', 'author', 'severity', 'review'].some((k) => params.get(k));
   return (
     <>

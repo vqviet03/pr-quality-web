@@ -10,7 +10,7 @@ export function RequirementsPage() {
   const t = useTranslations('quality.requirements');
   const tp = useTranslations('quality.pr');
   const tc = useTranslations('common');
-  const q = useApi<any>(`/v1/pulls/${d.pr.id}/requirements`, { refetchInterval: 5000 });
+  const q = useApi<any>(`/v1/pulls/${d.pr.id}/requirements`);
   if (q.isLoading) return <LoadingState />;
   if (q.error) return <ErrorState error={q.error} />;
   if (!q.data.run) return <EmptyState title={t('empty')} description={t('emptyBody')} />;

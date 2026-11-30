@@ -62,6 +62,7 @@ export function ChatPanel({ events, onSend, disabled, onOpenChange, sessionLabel
         {messages.map((m) => (
           <Box key={m.id} sx={(t) => ({ border: `1px solid ${t.palette.prq.line}`, borderRadius: 1, p: 1, mb: 1, bgcolor: m.role === 'user' ? 'background.default' : 'background.paper' })}>
             <Typography variant="caption" color="text.secondary">{m.role === 'user' ? t('you') : `${t('agent')}${m.changeId ? t('pending') : ''}`}{!m.done ? t('answering') : ''}</Typography>
+            {m.error && <Typography variant="caption" color="error" sx={{ display: 'block' }}>{t('replyFailed')}</Typography>}
             <Typography variant="body2" sx={{ whiteSpace: 'pre-wrap' }}>{m.text}</Typography>
             {m.changeId && <Stack direction="row" spacing={1} sx={{ mt: 0.75 }}><Button size="small" onClick={() => onOpenChange(m.changeId!)}>{t('viewDiff', { code: m.changeCode ?? '' })}</Button></Stack>}
           </Box>

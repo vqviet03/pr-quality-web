@@ -25,7 +25,7 @@ export function Overview() {
   const t = useTranslations('hub.overview');
   const tz = useTz();
   const navigate = useNavigate();
-  const data = useApi<Overview>(me.data?.orgId ? '/v1/overview' : null, { refetchInterval: 15_000 });
+  const data = useApi<Overview>(me.data?.orgId ? '/v1/overview' : null);
   if (me.data && !me.data.orgId)
     return <><PageHeader code="HUB-01" title={t('welcome')} subtitle={t('noOrg')} /></>;
   return (

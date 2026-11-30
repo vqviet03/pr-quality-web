@@ -24,7 +24,7 @@ export function PrLayout() {
   const navigate = useNavigate();
   const t = useTranslations('quality.pr');
   const ts = useTranslations('status.run');
-  const q = useApi<PrData>(`/v1/pulls/${id}`, { refetchInterval: (s) => (s.state.data?.latestRun && !['Completed', 'Failed', 'Stale', 'Cancelled'].includes(s.state.data.latestRun.status) ? 4000 : 30_000) });
+  const q = useApi<PrData>(`/v1/pulls/${id}`);
   if (q.isLoading) return <LoadingState label={t('loading')} />;
   if (q.error) {
     const unlinked = q.error.code === 'git_identity_required';
