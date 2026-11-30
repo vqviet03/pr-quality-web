@@ -43,3 +43,18 @@ test('unauthenticated deep link returns to the page after login', async ({ page 
   await page.waitForURL(new RegExp(`/quality/${pr.id}/requirements`));
   await expect(page.locator('[data-code="R-2"]')).toContainText('Không đạt');
 });
+
+test('staff set a secret in the portal; the value is never shown back', async ({ page }) => {
+  await login(page, 'minh-tran');
+  await page.goto('/admin/secrets');
+  await expect(page.getByRole('heading', { name: 'Khóa bí mật' })).toBeVisible();
+  const row = page.locator('code', { hasText: 'fakegit-webhook' });
+  await expect(row).toBeVisible();
+  await page.locator('#secret-new-name').fill('demo-e2e-key');
+  await page.locator('#secret-new-value').fill('super-secret-value-9876');
+  await page.getByRole('button', { name: 'Lưu' }).last().click();
+  await expect(page.locator('code', { hasText: 'demo-e2e-key' })).toBeVisible();
+  await expect(page.getByText('…9876')).toBeVisible();
+  await expect(page.getByText('super-secret-value-9876')).toHaveCount(0);
+  await noHorizontalScroll(page);
+});

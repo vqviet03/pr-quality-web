@@ -1078,7 +1078,8 @@
       "artifacts": "Evidence retention",
       "audit": "Audit log",
       "health": "Health",
-      "label": "Administration"
+      "label": "Administration",
+      "secrets": "Secrets"
     },
     "denied": {
       "title": "Access denied",
@@ -1131,7 +1132,8 @@
         "usage_view": "View costs",
         "audit_view": "View audit",
         "retention_manage": "Retention policy",
-        "ops_health": "Operations"
+        "ops_health": "Operations",
+        "secrets_manage": "Manage secrets"
       }
     },
     "providers": {
@@ -1262,6 +1264,33 @@
       "added": "Added. Click “Check capabilities” to confirm before users sign in.",
       "autoJoin": "Add employees on sign-in",
       "autoJoinHint": "Turn on for the company Git server: anyone who can sign in is an employee and needs no invitation."
+    },
+    "secrets": {
+      "title": "Secrets",
+      "subtitle": "AI API keys, OAuth client secrets and Git webhook secrets. Values are encrypted at rest and never shown again. A value set here takes precedence over environment variables.",
+      "list": "Secrets in use",
+      "empty": "No secrets are referenced yet.",
+      "unused": "Not referenced anywhere",
+      "setOn": "set {time}",
+      "source": {
+        "portal": "Set in portal",
+        "configuration": "From environment",
+        "missing": "Not set"
+      },
+      "set": "Set value",
+      "replace": "Replace value",
+      "remove": "Remove",
+      "value": "New value",
+      "save": "Save",
+      "add": "Add secret",
+      "addHint": "The name must match the reference in a Git server or AI provider configuration. Lowercase letters, digits and hyphens only.",
+      "name": "Secret name",
+      "use": {
+        "git_oauth": "OAuth secret of {name}",
+        "git_webhook": "Webhook secret of {name}",
+        "git_app_token": "Bot token of {name}",
+        "ai_api_key": "API key of {name}"
+      }
     }
   }
 }
