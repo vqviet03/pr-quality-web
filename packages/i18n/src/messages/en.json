@@ -1146,12 +1146,11 @@
     },
     "providers": {
       "title": "AI providers",
-      "subtitle": "Claude is the initial provider. Each agent role only sends allowed data classes; fallback only goes to providers allowed the same data. API keys live in the secret store, not the database.",
+      "subtitle": "Choose a model for each task and see the estimated monthly cost. Changes apply at once, no redeploy. Each role only sends allowed data; fallback only goes to providers allowed the same data. API keys live in the secret store (Admin → Secrets).",
       "recentError": "Recent error",
       "fixture": "Internal fixture",
       "defaultModel": "Default model",
       "priority": "Priority (lower first)",
-      "taskModels": "Model per role (JSON, e.g. '{'\"reviewer\":\"claude-opus-5-5\"'}')",
       "dataAllowed": "Data allowed to send",
       "class": {
         "pr_text": "PR text",
@@ -1161,8 +1160,8 @@
         "chat": "Chat"
       },
       "secret": "Secret name holding the API key",
-      "inputPrice": "Input price $/1M tokens",
-      "outputPrice": "Output price $/1M tokens",
+      "inputPrice": "Input $/1M",
+      "outputPrice": "Output $/1M",
       "enable": "Enabled",
       "lastError": "Last error: {error}",
       "lastSuccess": "Last success: {time}",
@@ -1170,7 +1169,54 @@
       "add": "Add provider",
       "newName": "New provider",
       "rolesTitle": "Agent roles and limits",
-      "roleLine": " · data: {data} · tools: {tools} · ≤{tokens} tokens, ≤{calls} tool calls, ≤{seconds}s"
+      "roleLine": " · data: {data} · tools: {tools} · ≤{tokens} tokens, ≤{calls} tool calls, ≤{seconds}s",
+      "presetTitle": "Quick choice",
+      "preset": {
+        "economy": {
+          "name": "Economy",
+          "desc": "Haiku for everything"
+        },
+        "balanced": {
+          "name": "Balanced",
+          "desc": "Sonnet for review and fixes"
+        },
+        "quality": {
+          "name": "Quality",
+          "desc": "Opus for review and fixes"
+        }
+      },
+      "perMonth": "~{cost}/month",
+      "customMix": "Using a custom mix.",
+      "task": "Task",
+      "model": "Model",
+      "estimate": "Estimate/month",
+      "total": "Estimated total per month",
+      "role": {
+        "pr_reader": "Read PR requirements",
+        "reviewer": "Review code",
+        "verification_planner": "Plan verification",
+        "explainer": "Questions and explanations",
+        "fix_proposer": "Propose fixes, Runbox chat",
+        "project_mapper": "Project map"
+      },
+      "tier": {
+        "economy": "cheapest",
+        "balanced": "balanced",
+        "quality": "high quality",
+        "top": "most capable"
+      },
+      "pricePair": "${input} / ${output} per 1M tokens",
+      "customModel": "Model not in the list: cost uses the fallback price under Advanced.",
+      "estimateDemo": "Estimated from a demo usage profile (about 100 PRs and 500 questions a month) because the organization has too little usage yet. Later it uses the last 30 days of real usage.",
+      "estimateOwn": "Estimated from the organization's real usage in the last 30 days, including cache reads.",
+      "advanced": "Advanced: prices, API key, data sent",
+      "pricesHelp": "Anthropic list prices ($/1M tokens). Change them if your company has its own prices; cost reports and budget limits use these.",
+      "cacheReadPrice": "Cache read $/1M",
+      "listPrice": "Use list price",
+      "fallbackInput": "Fallback input $/1M",
+      "fallbackOutput": "Fallback output $/1M",
+      "secretHelp": "Enter the key value in Admin → Secrets.",
+      "saved": "Saved. The next AI calls use the new settings."
     },
     "usage": {
       "title": "Usage and budget",

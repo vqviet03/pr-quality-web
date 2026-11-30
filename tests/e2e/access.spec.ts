@@ -58,3 +58,28 @@ test('staff set a secret in the portal; the value is never shown back', async ({
   await expect(page.getByText('super-secret-value-9876')).toHaveCount(0);
   await noHorizontalScroll(page);
 });
+
+test('staff pick AI models per task with presets and see the monthly estimate', async ({ page }) => {
+  await login(page, 'minh-tran');
+  await page.goto('/admin/providers');
+  await expect(page.getByRole('heading', { name: 'Nhà cung cấp AI' })).toBeVisible();
+  const claude = page.getByRole('region', { name: 'Claude (Anthropic)' });
+  await expect(claude.getByText('Review code')).toBeVisible();
+  await claude.getByRole('button', { name: /Tiết kiệm/ }).click();
+  await expect(claude.getByRole('button', { name: /Tiết kiệm/ })).toHaveAttribute('aria-pressed', 'true');
+  const total = claude.getByRole('row', { name: /Tổng ước tính/ });
+  const economy = await total.innerText();
+  await claude.getByRole('button', { name: /Chất lượng/ }).click();
+  await expect(claude.getByRole('button', { name: /Chất lượng/ })).toHaveAttribute('aria-pressed', 'true');
+  await expect(total).not.toHaveText(economy);
+  await expect(claude.locator('input[value="claude-opus-5-5"]').first()).toBeVisible();
+  await claude.getByRole('button', { name: /Lưu Claude/ }).click();
+  await expect(page.getByText('Đã lưu.')).toBeVisible();
+  await page.reload();
+  await expect(claude.getByRole('button', { name: /Chất lượng/ })).toHaveAttribute('aria-pressed', 'true');
+  await noHorizontalScroll(page);
+  // Back to the default for the other tests.
+  await claude.getByRole('button', { name: /Tiết kiệm/ }).click();
+  await claude.getByRole('button', { name: /Lưu Claude/ }).click();
+  await expect(page.getByText('Đã lưu.')).toBeVisible();
+});

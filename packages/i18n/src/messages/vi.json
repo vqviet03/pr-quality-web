@@ -1146,12 +1146,11 @@
     },
     "providers": {
       "title": "Nhà cung cấp AI",
-      "subtitle": "Claude là nhà cung cấp ban đầu. Mỗi vai trò agent chỉ gửi loại dữ liệu được phép; fallback chỉ tới provider nhận cùng loại dữ liệu. API key nằm trong kho bí mật, không lưu trong DB.",
+      "subtitle": "Chọn model cho từng loại việc và xem chi phí ước tính mỗi tháng. Thay đổi có hiệu lực ngay, không cần deploy lại. Mỗi vai trò chỉ gửi loại dữ liệu được phép; fallback chỉ tới provider nhận cùng loại dữ liệu. API key nằm trong kho bí mật (Quản trị → Bí mật).",
       "recentError": "Lỗi gần đây",
       "fixture": "Fixture nội bộ",
       "defaultModel": "Model mặc định",
       "priority": "Ưu tiên (nhỏ = trước)",
-      "taskModels": "Model theo vai trò (JSON, vd '{'\"reviewer\":\"claude-opus-5-5\"'}')",
       "dataAllowed": "Dữ liệu được phép gửi",
       "class": {
         "pr_text": "Mô tả PR",
@@ -1161,8 +1160,8 @@
         "chat": "Chat"
       },
       "secret": "Tên secret chứa API key",
-      "inputPrice": "Giá input $/1M token",
-      "outputPrice": "Giá output $/1M token",
+      "inputPrice": "Giá input $/1M",
+      "outputPrice": "Giá output $/1M",
       "enable": "Bật",
       "lastError": "Lỗi gần nhất: {error}",
       "lastSuccess": "Thành công gần nhất: {time}",
@@ -1170,7 +1169,54 @@
       "add": "Thêm nhà cung cấp",
       "newName": "Provider mới",
       "rolesTitle": "Vai trò agent và giới hạn",
-      "roleLine": " · dữ liệu: {data} · công cụ: {tools} · ≤{tokens} token, ≤{calls} lần gọi công cụ, ≤{seconds}s"
+      "roleLine": " · dữ liệu: {data} · công cụ: {tools} · ≤{tokens} token, ≤{calls} lần gọi công cụ, ≤{seconds}s",
+      "presetTitle": "Chọn nhanh",
+      "preset": {
+        "economy": {
+          "name": "Tiết kiệm",
+          "desc": "Haiku cho mọi việc"
+        },
+        "balanced": {
+          "name": "Cân bằng",
+          "desc": "Sonnet cho review và sửa lỗi"
+        },
+        "quality": {
+          "name": "Chất lượng",
+          "desc": "Opus cho review và sửa lỗi"
+        }
+      },
+      "perMonth": "~{cost}/tháng",
+      "customMix": "Đang dùng cấu hình riêng.",
+      "task": "Loại việc",
+      "model": "Model",
+      "estimate": "Ước tính/tháng",
+      "total": "Tổng ước tính mỗi tháng",
+      "role": {
+        "pr_reader": "Đọc yêu cầu PR",
+        "reviewer": "Review code",
+        "verification_planner": "Lập kế hoạch kiểm chứng",
+        "explainer": "Hỏi đáp và giải thích",
+        "fix_proposer": "Đề xuất bản sửa, chat Runbox",
+        "project_mapper": "Bản đồ dự án"
+      },
+      "tier": {
+        "economy": "rẻ nhất",
+        "balanced": "cân bằng",
+        "quality": "chất lượng cao",
+        "top": "mạnh nhất"
+      },
+      "pricePair": "${input} / ${output} mỗi 1M token",
+      "customModel": "Model ngoài danh sách: chi phí tính theo giá dự phòng trong phần Nâng cao.",
+      "estimateDemo": "Ước tính theo mức dùng demo (khoảng 100 PR, 500 câu hỏi mỗi tháng) vì tổ chức chưa đủ dữ liệu. Sau khi dùng một thời gian, ước tính theo mức dùng thật 30 ngày gần nhất.",
+      "estimateOwn": "Ước tính theo mức dùng thật 30 ngày gần nhất của tổ chức, tính cả token đọc từ cache.",
+      "advanced": "Nâng cao: giá, API key, dữ liệu được gửi",
+      "pricesHelp": "Giá theo bảng giá của Anthropic ($/1M token). Sửa nếu công ty có giá riêng; báo cáo chi phí và hạn mức ngân sách dùng giá này.",
+      "cacheReadPrice": "Giá đọc cache $/1M",
+      "listPrice": "Dùng giá niêm yết",
+      "fallbackInput": "Giá dự phòng input $/1M",
+      "fallbackOutput": "Giá dự phòng output $/1M",
+      "secretHelp": "Nhập giá trị key trong Quản trị → Bí mật.",
+      "saved": "Đã lưu. Các lượt gọi AI tiếp theo dùng cấu hình mới."
     },
     "usage": {
       "title": "Sử dụng và ngân sách",
