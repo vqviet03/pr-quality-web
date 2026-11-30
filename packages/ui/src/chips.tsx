@@ -55,6 +55,7 @@ export function VerificationChip({ value }: { value: string }) {
 const runStatus: Record<string, { tone: Tone; icon?: ReactElement }> = {
   Queued: { tone: 'neutral', icon: <Schedule /> }, Preparing: { tone: 'info', icon: <Autorenew /> },
   Running: { tone: 'info', icon: <Autorenew /> }, Passed: { tone: 'success' }, Failed: { tone: 'error' },
+  Proposing: { tone: 'info', icon: <Autorenew /> }, ProposalFailed: { tone: 'error' },
   Error: { tone: 'error' }, Cancelled: { tone: 'neutral' }, Interrupted: { tone: 'warn' },
   Reading: { tone: 'info', icon: <Autorenew /> }, Reviewing: { tone: 'info', icon: <Autorenew /> },
   WaitingCi: { tone: 'info', icon: <Schedule /> }, Verifying: { tone: 'info', icon: <Autorenew /> },

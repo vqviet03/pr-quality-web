@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useSyncExternalStore } from 'react';
 import { useQueryClient, type QueryClient } from '@tanstack/react-query';
 import { api } from './client';
 
@@ -16,6 +16,17 @@ const LISTS: Record<string, string[]> = {
 };
 
 type Change = { entity: string; ids: string[] };
+
+/** Text being written for this user (AI answers), keyed by the reply id; filled from the stream's delta events. */
+const liveText = new Map<string, string>();
+const listeners = new Set<() => void>();
+const appendText = (key: string, text: string) => { liveText.set(key, (liveText.get(key) ?? '') + text); listeners.forEach((l) => l()); };
+const subscribe = (l: () => void) => { listeners.add(l); return () => { listeners.delete(l); }; };
+
+/** The part of an answer streamed so far (empty until the first piece arrives). */
+export function useLiveText(key: string | null | undefined) {
+  return useSyncExternalStore(subscribe, () => (key ? liveText.get(key) ?? '' : ''));
+}
 
 function refresh(qc: QueryClient, changes: Change[]) {
   const ids = changes.flatMap((c) => c.ids);
@@ -52,6 +63,7 @@ export function useLiveUpdates(enabled: boolean) {
         if (opened) qc.invalidateQueries({ refetchType: 'active' });
         opened = true;
       });
+      es.addEventListener('delta', (e) => { const d = JSON.parse((e as MessageEvent).data); appendText(d.key, d.text); });
       es.addEventListener('change', (e) => {
         buffered.push(...(JSON.parse((e as MessageEvent).data).changes as Change[]));
         clearTimeout(flush);

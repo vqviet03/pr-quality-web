@@ -2,10 +2,10 @@ import { Box, Button, FormControl, InputLabel, Link, MenuItem, Select, Stack, Te
 import { useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { ErrorState, PageHeader, Section, StatusChip, formatTime } from '@prq/ui';
-import { api, ApiError, useApi, useTz } from '@prq/api';
+import { api, ApiError, useApi, useLiveText, useTz } from '@prq/api';
 import { useTranslations } from '@prq/i18n';
 
-interface Answer { answer: string; kind: string; sources: { path: string; line: number; sha?: string }[]; repoWebUrl?: string }
+interface Source { path: string; line: number; sha?: string }
 
 /** HUB-04 · /ask — answers cite sources and separate conclusions from hypotheses. */
 export function AskPage() {
@@ -17,11 +17,15 @@ export function AskPage() {
   const t = useTranslations('hub.ask');
   const [text, setText] = useState('');
   const [busy, setBusy] = useState(false);
-  const [answer, setAnswer] = useState<Answer | null>(null);
+  const [currentId, setCurrentId] = useState<string | null>(null);
+  const current = (history.data ?? []).find((m) => m.id === currentId);
+  const live = useLiveText(current?.status === 'answering' || (currentId && !current) ? currentId : null);
+  const sources: Source[] = current?.status === 'done' ? JSON.parse(current.sources || '[]') : [];
   const [error, setError] = useState<ApiError | null>(null);
   const ask = async () => {
     setBusy(true); setError(null);
-    try { setAnswer(await api.post<Answer>('/v1/ask', { text, repoId: repoId || null })); setText(''); history.refetch(); }
+    // Returns at once; the answer streams in and the history refreshes when it is saved.
+    try { const r = await api.post<{ messageId: string }>('/v1/ask', { text, repoId: repoId || null }); setCurrentId(r.messageId); setText(''); history.refetch(); }
     catch (e) { setError(e as ApiError); } finally { setBusy(false); }
   };
   return (
@@ -41,13 +45,17 @@ export function AskPage() {
         </Stack>
       </Section>
       {error && <ErrorState error={error} />}
-      {answer && (
-        <Section title={t('answer')} actions={<StatusChip tone={answer.kind === 'conclusion' ? 'success' : 'warn'} label={answer.kind === 'conclusion' ? t('conclusion') : t('hypothesis')} />}>
-          <Typography sx={{ whiteSpace: 'pre-wrap' }}>{answer.answer}</Typography>
-          {answer.sources.length > 0 && (
+      {currentId && (
+        <Section title={t('answer')} actions={current?.status === 'done' && <StatusChip tone={current.kind === 'conclusion' ? 'success' : 'warn'} label={current.kind === 'conclusion' ? t('conclusion') : t('hypothesis')} />}>
+          {current?.status === 'failed'
+            ? <Typography color="error">{t('answerFailed', { error: current.text })}</Typography>
+            : current?.status === 'done'
+              ? <Typography sx={{ whiteSpace: 'pre-wrap' }}>{current.text}</Typography>
+              : <><Typography sx={{ whiteSpace: 'pre-wrap' }}>{live}</Typography><Typography variant="caption" color="text.secondary">{t('answering')}</Typography></>}
+          {sources.length > 0 && (
             <Box component="ul" sx={{ pl: 2.5, mt: 1, mb: 0 }}>
-              {answer.sources.map((s, i) => (
-                <li key={i}>{answer.repoWebUrl && s.sha ? <Link href={`${answer.repoWebUrl}/blob/${s.sha}/${s.path}#L${s.line}`} target="_blank" rel="noopener">{s.path}:{s.line}</Link> : <code>{s.path}:{s.line}</code>}{s.sha && <Typography component="span" variant="caption" color="text.secondary"> @ {s.sha.slice(0, 7)}</Typography>}</li>
+              {sources.map((s, i) => (
+                <li key={i}>{current.repoWebUrl && s.sha ? <Link href={`${current.repoWebUrl}/blob/${s.sha}/${s.path}#L${s.line}`} target="_blank" rel="noopener">{s.path}:{s.line}</Link> : <code>{s.path}:{s.line}</code>}{s.sha && <Typography component="span" variant="caption" color="text.secondary"> @ {s.sha.slice(0, 7)}</Typography>}</li>
               ))}
             </Box>
           )}
@@ -58,7 +66,7 @@ export function AskPage() {
         {(history.data ?? []).map((m) => (
           <Box key={m.id} sx={{ mb: 1.25 }}>
             <Typography variant="caption" color="text.secondary">{m.role === 'user' ? t('you') : t('agent')} · {formatTime(m.createdAt, tz)}</Typography>
-            <Typography sx={{ whiteSpace: 'pre-wrap' }}>{m.text}</Typography>
+            <Typography sx={{ whiteSpace: 'pre-wrap' }} color={m.status === 'failed' ? 'error' : undefined}>{m.status === 'answering' ? t('answering') : m.text}</Typography>
           </Box>
         ))}
       </Section>
