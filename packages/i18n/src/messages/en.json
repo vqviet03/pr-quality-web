@@ -79,7 +79,7 @@
       "unauthenticated": "Your session expired or you are not signed in.",
       "invalid_credentials": "Wrong username or password.",
       "account_locked": "Temporarily locked after too many failed attempts. Try again in a few minutes.",
-      "no_organization": "Your account does not belong to an organization yet. Use an invitation to join.",
+      "no_organization": "Your account is not in the organization. This Git server does not add members automatically; ask an administrator for an invitation.",
       "session_ended": "The Runbox session has ended. Open a new session to continue.",
       "base_changed": "The branch has a new commit. The draft is kept; re-check it before writing to Git.",
       "patch_mismatch": "The draft changed since you viewed it. Reload and confirm again.",
@@ -206,7 +206,7 @@
     },
     "overview": {
       "welcome": "Welcome",
-      "noOrg": "Your account does not belong to an organization yet. Open the invitation link an admin sent you.",
+      "noOrg": "Your account is not in the organization. The Git server you signed in with does not add members automatically — ask an administrator for an invitation, or sign in with the company Git server.",
       "title": "Overview",
       "subtitle": "Hello {name}. Follow pull requests, reviews and verification in your workspace.",
       "toReview": "PRs to review",
@@ -1105,7 +1105,11 @@
       "email": "Email",
       "tempPassword": "Temporary password (≥ 12 characters)",
       "issue": "Issue account",
-      "issued": "Issued"
+      "issued": "Issued",
+      "defaultRole": "Default role for new employees",
+      "defaultRoleHint": "Employees signing in with Git for the first time join the organization with this role. Repository access still follows their Git permissions.",
+      "saveSettings": "Save",
+      "settingsSaved": "Saved"
     },
     "roles": {
       "title": "Roles and permissions",
@@ -1255,7 +1259,9 @@
       "appToken": "Secret ref: app token",
       "addBtn": "Add server",
       "requirements": "Compatibility requirements",
-      "added": "Added. Click “Check capabilities” to confirm before users sign in."
+      "added": "Added. Click “Check capabilities” to confirm before users sign in.",
+      "autoJoin": "Add employees on sign-in",
+      "autoJoinHint": "Turn on for the company Git server: anyone who can sign in is an employee and needs no invitation."
     }
   }
 }

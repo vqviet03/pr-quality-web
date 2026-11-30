@@ -17,6 +17,7 @@ export function Organizations() {
   const invite = useAction<any, any>('post', '/v1/admin/invitations', ['/v1/admin/organization']);
   const manager = useAction<any>('post', '/v1/admin/manager-accounts', ['/v1/admin/organization']);
   const disable = useAction<string>('post', (id) => `/v1/admin/manager-accounts/${id}/disable`, ['/v1/admin/organization']);
+  const settings = useAction<{ defaultRole: string }>('patch', '/v1/admin/organization', ['/v1/admin/organization']);
   const [inv, setInv] = useState({ invitee: '', role: 'member' });
   const [acc, setAcc] = useState({ username: '', password: '', displayName: '', email: '', role: 'admin' });
   if (org.isLoading) return <LoadingState />;
@@ -25,6 +26,16 @@ export function Organizations() {
   return (
     <>
       <PageHeader code="ADM-01" title={t('title')} subtitle={t('subtitle', { name: d.name, members: d.members.length, jobs: d.maxConcurrentJobs })} />
+      <Section title={t('defaultRole')}>
+        <Typography variant="body2" color="text.secondary" sx={{ mb: 1 }}>{t('defaultRoleHint')}</Typography>
+        <Stack direction="row" spacing={1} alignItems="center">
+          <FormControl size="small" sx={{ minWidth: 180 }}><InputLabel id="default-role">{tc('role')}</InputLabel>
+            <Select labelId="default-role" label={tc('role')} value={d.defaultRole ?? 'member'} disabled={settings.isPending}
+              onChange={(e) => settings.mutate({ defaultRole: e.target.value })}>{ROLES.filter((r) => r !== 'owner').map((r) => <MenuItem key={r} value={r}>{r}</MenuItem>)}</Select></FormControl>
+          {settings.isSuccess && <StatusChip tone="success" label={t('settingsSaved')} />}
+        </Stack>
+        {settings.error && <ErrorState error={settings.error} />}
+      </Section>
       <Section title={t('members')}>
         {d.members.map((m: any) => (
           <RowItem key={m.userId} primary={m.displayName} secondary={`${m.gitLogins.length ? m.gitLogins.map((l: string) => `@${l}`).join(', ') : t('noGit')}${m.manager ? `${t('manager', { username: m.manager.username })}${m.manager.disabled ? t('locked') : ''}` : ''}${t('joined', { time: formatTime(m.joinedAt, tz) })}`}
