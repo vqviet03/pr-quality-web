@@ -410,7 +410,11 @@
       "notConfigured": "Chưa cấu hình",
       "postPolicy": "Chính sách đăng review",
       "inline": "Bình luận inline",
-      "autoReview": "Bật review tự động"
+      "autoReview": "Bật review tự động",
+      "codeIndexReady": "Chỉ mục code: {files} file · {sha}",
+      "codeIndexRunning": "Đang lập chỉ mục code",
+      "codeIndexFailed": "Lập chỉ mục code lỗi",
+      "codeIndexHint": "Chỉ mục nhánh chính dùng để phát hiện code lặp, không dùng AI. Mỗi lần push chỉ xử lý file đổi."
     },
     "triggers": {
       "title": "Cấu hình trigger",
@@ -592,7 +596,8 @@
         "fixing": "Đang sửa",
         "resolved": "Đã xử lý",
         "dismissed": "Bỏ qua"
-      }
+      },
+      "duplication": "Code lặp"
     },
     "finding": {
       "tabs": "Chi tiết phát hiện",
@@ -673,7 +678,9 @@
       "proposingTitle": "Đang đề xuất phương án…",
       "proposingNote": "AI đang đọc mã và soạn bản sửa. Trang tự cập nhật khi xong, bạn không cần tải lại.",
       "proposalFailed": "Không tạo được phương án: {error}",
-      "answerFailed": "Không trả lời được: {error}"
+      "answerFailed": "Không trả lời được: {error}",
+      "duplication": "Code lặp · phát hiện tự động",
+      "duplicationHint": "So khớp dấu vân tay code với repository, không dùng AI."
     },
     "evidence": {
       "byCriterion": "Theo tiêu chí",

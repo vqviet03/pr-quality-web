@@ -27,3 +27,11 @@ test('PR list → detail → requirements, findings, code diff and evidence', as
   await noHorizontalScroll(page);
   void pr;
 });
+
+test('repository page shows the code index used for copied-code findings', async ({ page }) => {
+  await reviewedPr();
+  await login(page, 'minh-tran');
+  await page.goto('/projects/0f4f2c1e-0000-4000-8000-0000000000b1');
+  await expect(page.getByTestId('code-index')).toContainText('Chỉ mục code');
+  await noHorizontalScroll(page);
+});

@@ -410,7 +410,11 @@
       "notConfigured": "Not configured",
       "postPolicy": "Review posting policy",
       "inline": "Inline comments",
-      "autoReview": "Automatic review"
+      "autoReview": "Automatic review",
+      "codeIndexReady": "Code index: {files} files · {sha}",
+      "codeIndexRunning": "Indexing code",
+      "codeIndexFailed": "Code indexing failed",
+      "codeIndexHint": "Index of the default branch, used to find copied code without AI. Each push processes only the changed files."
     },
     "triggers": {
       "title": "Trigger settings",
@@ -592,7 +596,8 @@
         "fixing": "Fixing",
         "resolved": "Resolved",
         "dismissed": "Dismissed"
-      }
+      },
+      "duplication": "Copied code"
     },
     "finding": {
       "tabs": "Finding details",
@@ -673,7 +678,9 @@
       "proposingTitle": "Proposing a fix…",
       "proposingNote": "The AI is reading the code and drafting a fix. This page updates when it is done; no need to reload.",
       "proposalFailed": "Could not propose a fix: {error}",
-      "answerFailed": "Could not answer: {error}"
+      "answerFailed": "Could not answer: {error}",
+      "duplication": "Copied code · found automatically",
+      "duplicationHint": "Matched against the repository's code fingerprints, without AI."
     },
     "evidence": {
       "byCriterion": "By criterion",
