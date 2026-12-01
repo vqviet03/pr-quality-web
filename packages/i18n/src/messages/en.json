@@ -107,7 +107,10 @@
       "before": "Before",
       "after": "After",
       "added": "added line",
-      "removed": "removed line"
+      "removed": "removed line",
+      "lines": "lines {from}–{to}",
+      "openFinding": "Open finding",
+      "flagged": "{count} flagged blocks"
     },
     "log": {
       "all": "All",
@@ -587,7 +590,9 @@
         "requirements": "Requirements",
         "findings": "Findings",
         "evidence": "Evidence",
-        "history": "History"
+        "history": "History",
+        "changes": "Changes",
+        "solutions": "Solutions"
       },
       "findingsTab": "Findings ({count})"
     },
@@ -704,7 +709,6 @@
       "openRunbox": "Open Runbox",
       "opening": "Opening…",
       "runboxDenied": "Runbox: Git write required",
-      "approveScope": "Approve scope",
       "progress": "Progress & evidence",
       "others": "Other options",
       "othersNote": "Only the recommended option is shown by default. Request another option to compare; each option gets its own label.",
@@ -735,7 +739,12 @@
       "proposalFailed": "Could not propose a fix: {error}",
       "answerFailed": "Could not answer: {error}",
       "duplication": "Copied code · found automatically",
-      "duplicationHint": "Matched against the repository's code fingerprints, without AI."
+      "duplicationHint": "Matched against the repository's code fingerprints, without AI.",
+      "aiSuggestion": "AI suggestion",
+      "byUser": "Requested by {name}",
+      "acceptedBy": "Accepted: {name}",
+      "comments": "{count} comments",
+      "openThread": "Open solution and discussion"
     },
     "evidence": {
       "byCriterion": "By criterion",
@@ -767,13 +776,29 @@
       "current": "Current",
       "old": "Old",
       "triggers": "Triggers and skip reasons"
+    },
+    "changes": {
+      "title": "Pull request changes",
+      "note": "Code blocks the AI found problems in are outlined, with the explanation right below.",
+      "elsewhere": "Findings in files outside the diff",
+      "none": "This pull request changes no files.",
+      "annotatedAt": "Marked from the review at commit {sha}"
+    },
+    "solutions": {
+      "title": "Pull request solutions",
+      "note": "Every developer who can read the repository can follow and discuss the solutions.",
+      "empty": "No solutions yet. Open a finding for the AI to propose one.",
+      "comments": "{count} comments",
+      "accepted": "Accepted: {name}",
+      "activity": "Activity {time}"
     }
   },
   "fix": {
     "steps": {
       "scope": "Approve scope",
-      "verify": "Re-test + evidence",
-      "publish": "Confirm Git write"
+      "verify": "Check",
+      "publish": "Write to Git",
+      "accept": "Accept"
     },
     "subtitle": "{code} · {title} · Solution {label}",
     "base": "base {sha}",
@@ -792,30 +817,16 @@
       "upToDate": "The draft matches the current commit"
     },
     "chooseSolution": "Pick a solution from the finding's Solutions tab.",
-    "scope": {
-      "title": "Approve fix scope",
-      "denied": "Requires Git write access and the scope-approval permission.",
-      "section": "Agent scope",
-      "note": "The agent may only create or apply the fix in an isolated workspace, within the paths below. Nothing is written to Git in this step.",
-      "paths": "Allowed paths (globs, comma separated)",
-      "iterations": "Maximum retries",
-      "draftChanges": "Changes in the draft",
-      "acceptance": "Acceptance conditions",
-      "approve": "Approve scope"
-    },
     "progress": {
       "title": "Fix progress",
-      "step1": "Step 1 · Scope",
-      "approved": "Approved {paths} · up to {count} retries · {time}",
-      "notApproved": "Not approved",
-      "approve": "Approve scope",
       "drafts": "Drafts",
       "openRunbox": "Open Runbox",
       "viewDiff": "View diff & evidence",
       "origin": {
         "agent": "by agent",
         "runbox": "from Runbox",
-        "rebase": "rebuilt on new commit"
+        "rebase": "rebuilt on new commit",
+        "edit": "edited by hand"
       },
       "draftMeta": "base {sha} · hash {hash} · {time}",
       "sessions": "Runbox sessions for this solution",
@@ -829,8 +840,21 @@
       "none": "none",
       "compare": "Compare before/after",
       "version": "Version {version}",
-      "step3": "Step 3 · Git write",
-      "confirm": "Confirm Git action"
+      "step3": "Step 3 · Write to Git",
+      "confirm": "Confirm Git action",
+      "accept": "Step 1 · Accept",
+      "notAccepted": "Nobody has accepted it yet: this is an AI suggestion.",
+      "acceptedBy": "{name} accepted · {time}",
+      "acceptBtn": "Accept solution",
+      "acceptDenied": "Git write access is needed to accept.",
+      "author": "Created by {name}",
+      "code": "Solution code",
+      "editCode": "Edit code",
+      "editNote": "Edit the file contents after the fix. Saving creates a new draft; earlier approvals are invalidated.",
+      "save": "Save as new draft",
+      "cancel": "Cancel",
+      "noRequired": "The repository has no required scenarios: once accepted it can be written to Git.",
+      "scopeRepo": "Scope: repository {repo} only. Files outside the repository or in .git cannot be changed."
     },
     "diff": {
       "title": "Review diff and tests",
@@ -858,9 +882,9 @@
       "action": "Action",
       "locked": "Locked: {reason}",
       "option": {
-        "commit": "Add a commit to this PR",
+        "commit": "Add a commit to the current branch",
         "amend": "Amend the last commit",
-        "draft_pr": "Open a new draft PR"
+        "new_branch_pr": "Create a new branch and PR"
       },
       "boundTo": "Approval bound to",
       "repository": "Repository",
@@ -873,7 +897,21 @@
       "confirm": "I reviewed the diff and evidence and confirm writing exactly this fix",
       "recheck": "Re-check",
       "writing": "Writing…",
-      "write": "Write to Git"
+      "write": "Write to Git",
+      "texts": "Git texts (written by AI, editable)",
+      "branch": "New branch name",
+      "commitMessage": "Commit message",
+      "prTitle": "PR title",
+      "prBody": "PR description",
+      "markerNote": "A reconciliation line is appended so an interrupted write is never done twice."
+    },
+    "thread": {
+      "title": "Discussion",
+      "empty": "No discussion yet. Everyone who can read the repository can read and reply.",
+      "placeholder": "Write a comment…",
+      "send": "Send",
+      "ai": "AI suggestion",
+      "you": "You"
     }
   },
   "runs": {

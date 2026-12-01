@@ -116,7 +116,8 @@ function SolutionsTab({ d }: { d: any }) {
   const navigate = useNavigate();
   const [all, setAll] = useState(false);
   const [instruction, setInstruction] = useState('');
-  const q = useApi<any[]>(`/v1/findings/${d.finding.id}/solutions${all ? '?all=true' : ''}`);
+  const q = useApi<any[]>(`/v1/findings/${d.finding.id}/solutions`);
+  void all;
   const propose = useAction<any, any>('post', `/v1/findings/${d.finding.id}/solutions`, [`/v1/findings/${d.finding.id}/solutions`]);
   const [opening, setOpening] = useState<string | null>(null);
   const [error, setError] = useState<ApiError | null>(null);
@@ -132,15 +133,15 @@ function SolutionsTab({ d }: { d: any }) {
     <>
       {error && <ErrorState error={error} />}
       {q.data!.map((s) => (
-        <Section key={s.id} title={t('solution', { label: s.label, title: s.title || t('proposingTitle') })} actions={<Stack direction="row" spacing={0.5}>{s.recommended && <StatusChip tone="success" label={t('recommended')} />}<RunStatusChip value={s.status} />{s.stale && <StatusChip tone="warn" label={t('recheck')} />}</Stack>}>
+        <Section key={s.id} title={t('solution', { label: s.label, title: s.title || t('proposingTitle') })} actions={<Stack direction="row" spacing={0.5} useFlexGap flexWrap="wrap">{s.recommended && <StatusChip tone="success" label={t('recommended')} />}<StatusChip tone={s.author.kind === 'ai' ? 'info' : 'neutral'} label={s.author.kind === 'ai' ? t('aiSuggestion') : t('byUser', { name: s.author.name })} />{s.accepted && <StatusChip tone="success" label={t('acceptedBy', { name: s.accepted.name })} />}<RunStatusChip value={s.status} />{s.stale && <StatusChip tone="warn" label={t('recheck')} />}</Stack>}>
           {s.status === 'Proposing' && <Typography color="text.secondary" sx={{ mb: 1 }}>{t('proposingNote')}</Typography>}
           {s.status === 'ProposalFailed' ? <Typography color="error" sx={{ mb: 1 }}>{t('proposalFailed', { error: s.rationale })}</Typography> : <Typography sx={{ mb: 1 }}>{s.rationale}</Typography>}
           <KeyValue items={[[t('scope'), s.scope.join(', ') || '—'], [t('acceptance'), s.acceptance.join('; ')], [t('draft'), s.draft ? t('draftValue', { version: s.draft.version, hash: s.draft.patchHash.slice(0, 12) }) : t('noDraft')]]} />
           {s.draft?.files.map((f: any) => <Box key={f.path} sx={{ mt: 1.5 }}><DiffView path={f.path} language={f.language} lines={f.diff} beforeLabel={t('before', { sha: shortSha(s.baseSha) })} afterLabel={t('after', { sha: s.label })} /></Box>)}
           <Stack direction="row" spacing={1} useFlexGap flexWrap="wrap" sx={{ mt: 1 }}>
             {canOperate ? <GlassButton disabled={!s.draft || opening === s.id} onClick={() => openRunbox(s)}>{opening === s.id ? t('opening') : t('openRunbox')}</GlassButton> : <StatusChip tone="neutral" label={t('runboxDenied')} />}
-            {pr.access.actions.includes('approve_scope') && <GlassButton arrow={false} onClick={() => navigate(`/quality/${pr.pr.id}/fixes/new?solution=${s.id}`)}>{t('approveScope')}</GlassButton>}
-            <Button component={RouterLink} to={`/quality/${pr.pr.id}/fixes/${s.id}`}>{t('progress')}</Button>
+            <GlassButton arrow={false} data-testid={`open-solution-${s.label}`} onClick={() => navigate(`/quality/${pr.pr.id}/fixes/${s.id}`)}>{t('openThread')}</GlassButton>
+            <Typography variant="caption" color="text.secondary" sx={{ alignSelf: 'center' }}>{t('comments', { count: s.comments })}</Typography>
           </Stack>
         </Section>
       ))}

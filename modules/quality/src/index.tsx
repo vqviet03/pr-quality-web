@@ -8,7 +8,9 @@ import { FindingsPage } from './Findings';
 import { FindingDetail } from './FindingDetail';
 import { EvidencePage, ArtifactViewer } from './Evidence';
 import { HistoryPage } from './History';
-import { FixScope, FixProgress, FixDiff, FixPublish, FixRecheck } from './Fixes';
+import { FixProgress, FixDiff, FixPublish, FixRecheck, FixLegacyScope } from './Fixes';
+import { ChangesPage } from './Changes';
+import { SolutionsPage } from './Solutions';
 
 /** Quality module: PR list and detail, requirements, findings, evidence, history and the fix/approval flow. */
 export default function QualityModule() {
@@ -21,10 +23,12 @@ export default function QualityModule() {
         <Route path="requirements" element={<RequirementsPage />} />
         <Route path="findings" element={<FindingsPage />} />
         <Route path="findings/:finding" element={<FindingDetail />} />
+        <Route path="changes" element={<ChangesPage />} />
+        <Route path="solutions" element={<SolutionsPage />} />
         <Route path="evidence" element={<EvidencePage />} />
         <Route path="evidence/:artifact" element={<ArtifactViewer />} />
         <Route path="history" element={<HistoryPage />} />
-        <Route path="fixes/new" element={<FixScope />} />
+        <Route path="fixes/new" element={<FixLegacyScope />} />
         <Route path="fixes/:fix" element={<FixProgress />} />
         <Route path="fixes/:fix/diff" element={<FixDiff />} />
         <Route path="fixes/:fix/publish" element={<FixPublish />} />

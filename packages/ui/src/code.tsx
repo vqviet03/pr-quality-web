@@ -5,6 +5,41 @@ import { useTranslations } from '@prq/i18n';
 
 export interface DiffLine { kind: 'context' | 'add' | 'del'; oldLine?: number | null; newLine?: number | null; text: string }
 
+/** A code block the AI flagged, on lines of the new file, with the explanation shown under it. */
+export interface DiffAnnotation { findingId?: string; code: string; title: string; severity: string; line: number; endLine: number; message: string }
+
+/** Unified patch text (Git "patch" of one file) to diff lines. */
+export function parsePatch(patch?: string | null): DiffLine[] {
+  const out: DiffLine[] = [];
+  let o = 0; let n = 0;
+  for (const raw of (patch ?? '').replace(/\r\n/g, '\n').split('\n')) {
+    const h = /^@@ -(\d+)(?:,\d+)? \+(\d+)(?:,\d+)? @@/.exec(raw);
+    if (h) { o = Number(h[1]); n = Number(h[2]); continue; }
+    if (raw.startsWith('\\')) continue;
+    if (raw.startsWith('+')) out.push({ kind: 'add', newLine: n++, text: raw.slice(1) });
+    else if (raw.startsWith('-')) out.push({ kind: 'del', oldLine: o++, text: raw.slice(1) });
+    else if (o > 0 || n > 0) out.push({ kind: 'context', oldLine: o++, newLine: n++, text: raw.slice(1) });
+  }
+  return out;
+}
+
+const sevColor: Record<string, string> = { critical: '#ff7b72', high: '#ff7b72', medium: '#ffb454', low: '#9ccfff', info: '#8fa3b8' };
+
+function AnnotationBox({ a, onOpen }: { a: DiffAnnotation; onOpen?: (a: DiffAnnotation) => void }) {
+  const t = useTranslations('ui.diff');
+  return (
+    <Box role="note" data-annotation={a.code} sx={{ my: 0.5, mx: 1, p: 1.25, borderRadius: 1, borderLeft: `4px solid ${sevColor[a.severity] ?? '#ffb454'}`, bgcolor: 'rgba(255,255,255,0.06)', fontFamily: 'Roboto, sans-serif', whiteSpace: 'normal', minWidth: 0, maxWidth: 'min(100%, 860px)' }}>
+      <Stack direction="row" spacing={1} alignItems="center" useFlexGap flexWrap="wrap">
+        <Chip size="small" label={a.code} sx={{ bgcolor: sevColor[a.severity] ?? '#ffb454', color: '#0b1626', fontWeight: 700 }} />
+        <Typography variant="body2" sx={{ fontWeight: 700, color: '#e6eef8' }}>{a.title}</Typography>
+        <Typography variant="caption" sx={{ color: '#8fa3b8' }}>{t('lines', { from: a.line, to: a.endLine })}</Typography>
+        {onOpen && <Button size="small" onClick={() => onOpen(a)} sx={{ color: '#9ccfff' }}>{t('openFinding')}</Button>}
+      </Stack>
+      <Typography variant="body2" sx={{ mt: 0.5, color: '#d7e2ee', whiteSpace: 'pre-wrap' }}>{a.message}</Typography>
+    </Box>
+  );
+}
+
 const KEYWORDS = /\b(const|let|var|function|return|if|else|await|async|import|export|from|new|class|public|private|static|true|false|null|undefined|for|while|switch|case|break|throw|try|catch)\b/g;
 
 /** Tiny tokenizer for IDE-like coloring (strings, comments, keywords, numbers, CSS properties). */
@@ -32,7 +67,7 @@ const codeSx = (t: any) => ({
   '& .tok-c': { color: '#8fa3b8', fontStyle: 'italic' }, '& .tok-s': { color: '#a5e3a0' }, '& .tok-k': { color: '#9ccfff' }, '& .tok-n': { color: '#ffd58a' },
 });
 
-function Row({ line, language, highlightLine, side }: { line: DiffLine; language: string; highlightLine?: number | null; side?: 'old' | 'new' }) {
+function Row({ line, language, highlightLine, side, flagged }: { line: DiffLine; language: string; highlightLine?: number | null; side?: 'old' | 'new'; flagged?: string | null }) {
   const t = useTranslations('ui.diff');
   const n = side === 'old' ? line.oldLine : side === 'new' ? line.newLine : (line.newLine ?? line.oldLine);
   const mark = line.kind === 'add' ? '+' : line.kind === 'del' ? '−' : ' ';
@@ -41,8 +76,8 @@ function Row({ line, language, highlightLine, side }: { line: DiffLine; language
     <Box data-line={n ?? undefined} data-kind={line.kind} sx={{
       display: 'grid', gridTemplateColumns: '44px 18px 1fr', minWidth: 'max-content',
       bgcolor: line.kind === 'add' ? 'rgba(46,160,67,0.28)' : line.kind === 'del' ? 'rgba(248,81,73,0.28)' : target ? 'rgba(255,213,138,0.18)' : 'transparent',
-      outline: target ? '1px solid #ffd58a' : 'none',
-    }}>
+      outline: target ? '1px solid #ffd58a' : 'none', boxShadow: flagged ? `inset 4px 0 0 ${sevColor[flagged] ?? '#ffb454'}` : 'none',
+    }} data-flagged={flagged ? 'true' : undefined}>
       <Box component="span" sx={{ textAlign: 'right', pr: 1, color: '#8fa3b8', userSelect: 'none' }}>{n ?? ''}</Box>
       <Box component="span" aria-label={line.kind === 'add' ? t('added') : line.kind === 'del' ? t('removed') : undefined} sx={{ color: line.kind === 'add' ? '#7ee787' : '#ffa198', userSelect: 'none' }}>{mark}</Box>
       <Box component="span" sx={{ whiteSpace: 'pre', pr: 2 }}>{highlight(line.text, language)}</Box>
@@ -51,8 +86,9 @@ function Row({ line, language, highlightLine, side }: { line: DiffLine; language
 }
 
 /** IDE-like diff: file header, line numbers, +/- rows; split before/after on desktop, unified on mobile. */
-export function DiffView({ path, language = 'text', lines, highlightLine, webUrl, beforeLabel, afterLabel, context = 4, defaultMode }: {
+export function DiffView({ path, language = 'text', lines, highlightLine, webUrl, beforeLabel, afterLabel, context = 4, defaultMode, annotations = [], onAnnotation }: {
   path: string; language?: string; lines: DiffLine[]; highlightLine?: number | null; webUrl?: string | null; beforeLabel?: string; afterLabel?: string; context?: number; defaultMode?: 'split' | 'unified';
+  annotations?: DiffAnnotation[]; onAnnotation?: (a: DiffAnnotation) => void;
 }) {
   const mobile = useIsMobile();
   const t = useTranslations('ui.diff');
@@ -62,9 +98,18 @@ export function DiffView({ path, language = 'text', lines, highlightLine, webUrl
   const visible = useMemo(() => {
     if (expanded) return lines;
     const keep = new Set<number>();
-    lines.forEach((l, i) => { if (l.kind !== 'context' || (highlightLine != null && l.newLine === highlightLine)) for (let k = i - context; k <= i + context; k++) keep.add(k); });
+    const inBlock = (n?: number | null) => n != null && annotations.some((a) => n >= a.line && n <= a.endLine);
+    lines.forEach((l, i) => { if (l.kind !== 'context' || (highlightLine != null && l.newLine === highlightLine) || inBlock(l.newLine)) for (let k = i - context; k <= i + context; k++) keep.add(k); });
     return keep.size === 0 ? lines.slice(0, 40) : lines.filter((_, i) => keep.has(i));
-  }, [lines, expanded, context, highlightLine]);
+  }, [lines, expanded, context, highlightLine, annotations]);
+  // Worst severity covering a new-file line, and the annotations to show right after a line (at the end of their block).
+  const order = ['critical', 'high', 'medium', 'low', 'info'];
+  const flagOf = (l: DiffLine) => l.kind === 'del' || l.newLine == null ? null
+    : annotations.filter((a) => l.newLine! >= a.line && l.newLine! <= a.endLine).map((a) => a.severity).sort((x, y) => order.indexOf(x) - order.indexOf(y))[0] ?? null;
+  const shownNew = visible.filter((l) => l.kind !== 'del' && l.newLine != null).map((l) => l.newLine!);
+  const anchor = (a: DiffAnnotation) => shownNew.filter((n) => n <= a.endLine && n >= a.line).pop() ?? null;
+  const after = (l: DiffLine) => l.kind === 'del' || l.newLine == null ? [] : annotations.filter((a) => anchor(a) === l.newLine);
+  const outside = annotations.filter((a) => anchor(a) == null);
   const adds = lines.filter((l) => l.kind === 'add').length; const dels = lines.filter((l) => l.kind === 'del').length;
   const effective = mobile ? 'unified' : mode;
   return (
@@ -82,17 +127,19 @@ export function DiffView({ path, language = 'text', lines, highlightLine, webUrl
           </ToggleButtonGroup>
         )}
         <Button size="small" onClick={() => setExpanded((e) => !e)}>{expanded ? t('collapse') : t('expand')}</Button>
+        {annotations.length > 0 && <Chip size="small" color="warning" label={t('flagged', { count: annotations.length })} />}
         {webUrl && <Link href={webUrl} target="_blank" rel="noopener noreferrer" sx={{ fontWeight: 600 }}>{t('openGit')}</Link>}
       </Stack>
+      {outside.length > 0 && <Box sx={(th) => ({ ...codeSx(th), mb: 1, py: 0.5 })}>{outside.map((a) => <AnnotationBox key={a.code + a.line} a={a} onOpen={onAnnotation} />)}</Box>}
       {effective === 'unified' ? (
-        <Box role="table" aria-label={`Diff ${path}`} sx={codeSx}>{visible.map((l, i) => <Row key={i} line={l} language={language} highlightLine={highlightLine} />)}</Box>
+        <Box role="table" aria-label={`Diff ${path}`} sx={codeSx}>{visible.map((l, i) => <Fragment key={i}><Row line={l} language={language} highlightLine={highlightLine} flagged={flagOf(l)} />{after(l).map((a) => <AnnotationBox key={a.code + a.line} a={a} onOpen={onAnnotation} />)}</Fragment>)}</Box>
       ) : (
         <Box sx={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 1.5 }}>
           {(['old', 'new'] as const).map((side) => (
             <Box key={side} sx={{ minWidth: 0 }}>
               <Typography variant="caption" color="text.secondary">{side === 'old' ? beforeLabel : afterLabel}</Typography>
               <Box role="table" aria-label={`${side === 'old' ? beforeLabel : afterLabel} · ${path}`} sx={codeSx}>
-                {visible.filter((l) => (side === 'old' ? l.kind !== 'add' : l.kind !== 'del')).map((l, i) => <Row key={i} line={l} language={language} highlightLine={side === 'new' ? highlightLine : null} side={side} />)}
+                {visible.filter((l) => (side === 'old' ? l.kind !== 'add' : l.kind !== 'del')).map((l, i) => <Fragment key={i}><Row line={l} language={language} highlightLine={side === 'new' ? highlightLine : null} side={side} flagged={side === 'new' ? flagOf(l) : null} />{side === 'new' && after(l).map((a) => <AnnotationBox key={a.code + a.line} a={a} onOpen={onAnnotation} />)}</Fragment>)}
               </Box>
             </Box>
           ))}

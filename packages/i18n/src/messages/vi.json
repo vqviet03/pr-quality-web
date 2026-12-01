@@ -107,7 +107,10 @@
       "before": "Trước",
       "after": "Sau",
       "added": "dòng thêm",
-      "removed": "dòng xóa"
+      "removed": "dòng xóa",
+      "lines": "dòng {from}–{to}",
+      "openFinding": "Xem phát hiện",
+      "flagged": "{count} khối có vấn đề"
     },
     "log": {
       "all": "Tất cả",
@@ -587,7 +590,9 @@
         "requirements": "Yêu cầu",
         "findings": "Phát hiện",
         "evidence": "Bằng chứng",
-        "history": "Lịch sử"
+        "history": "Lịch sử",
+        "changes": "Thay đổi",
+        "solutions": "Giải pháp"
       },
       "findingsTab": "Phát hiện ({count})"
     },
@@ -704,7 +709,6 @@
       "openRunbox": "Mở Runbox",
       "opening": "Đang mở…",
       "runboxDenied": "Runbox: cần quyền ghi Git",
-      "approveScope": "Duyệt phạm vi",
       "progress": "Tiến độ & bằng chứng",
       "others": "Phương án khác",
       "othersNote": "Mặc định chỉ hiện phương án được đề xuất. Yêu cầu phương án khác để so sánh; mỗi phương án có định danh riêng.",
@@ -735,7 +739,12 @@
       "proposalFailed": "Không tạo được phương án: {error}",
       "answerFailed": "Không trả lời được: {error}",
       "duplication": "Code lặp · phát hiện tự động",
-      "duplicationHint": "So khớp dấu vân tay code với repository, không dùng AI."
+      "duplicationHint": "So khớp dấu vân tay code với repository, không dùng AI.",
+      "aiSuggestion": "AI gợi ý",
+      "byUser": "Do {name} yêu cầu",
+      "acceptedBy": "Đã chấp nhận: {name}",
+      "comments": "{count} bình luận",
+      "openThread": "Mở giải pháp và thảo luận"
     },
     "evidence": {
       "byCriterion": "Theo tiêu chí",
@@ -767,13 +776,29 @@
       "current": "Hiện hành",
       "old": "Cũ",
       "triggers": "Kích hoạt và lý do bỏ qua"
+    },
+    "changes": {
+      "title": "Thay đổi của PR",
+      "note": "Các khối code AI phát hiện có vấn đề được tô viền và có giải thích ngay bên dưới.",
+      "elsewhere": "Phát hiện ở file ngoài diff",
+      "none": "PR không có thay đổi file.",
+      "annotatedAt": "Đánh dấu theo lượt review ở commit {sha}"
+    },
+    "solutions": {
+      "title": "Giải pháp của PR",
+      "note": "Mọi nhà phát triển có quyền xem repository đều theo dõi và thảo luận được các giải pháp.",
+      "empty": "Chưa có giải pháp. Mở một phát hiện để AI đề xuất.",
+      "comments": "{count} bình luận",
+      "accepted": "Đã chấp nhận: {name}",
+      "activity": "Hoạt động {time}"
     }
   },
   "fix": {
     "steps": {
       "scope": "Duyệt phạm vi",
-      "verify": "Kiểm thử lại + bằng chứng",
-      "publish": "Xác nhận ghi Git"
+      "verify": "Kiểm tra",
+      "publish": "Ghi Git",
+      "accept": "Chấp nhận"
     },
     "subtitle": "{code} · {title} · Giải pháp {label}",
     "base": "gốc {sha}",
@@ -792,30 +817,16 @@
       "upToDate": "Bản nháp đã khớp commit hiện tại"
     },
     "chooseSolution": "Chọn giải pháp từ tab Giải pháp của phát hiện.",
-    "scope": {
-      "title": "Duyệt phạm vi sửa",
-      "denied": "Cần quyền ghi Git và quyền duyệt phạm vi sửa.",
-      "section": "Phạm vi cho agent",
-      "note": "Agent chỉ được tạo hoặc áp dụng bản sửa trong workspace cô lập, trong các đường dẫn dưới đây. Không ghi Git ở bước này.",
-      "paths": "Đường dẫn được phép (glob, cách nhau bằng dấu phẩy)",
-      "iterations": "Số lần thử lại tối đa",
-      "draftChanges": "Thay đổi trong bản nháp",
-      "acceptance": "Điều kiện nghiệm thu",
-      "approve": "Duyệt phạm vi"
-    },
     "progress": {
       "title": "Tiến độ tạo bản sửa",
-      "step1": "Bước 1 · Phạm vi",
-      "approved": "Đã duyệt {paths} · tối đa {count} lần thử · {time}",
-      "notApproved": "Chưa duyệt",
-      "approve": "Duyệt phạm vi",
       "drafts": "Bản nháp",
       "openRunbox": "Mở Runbox",
       "viewDiff": "Xem diff & bằng chứng",
       "origin": {
         "agent": "agent tạo",
         "runbox": "từ Runbox",
-        "rebase": "dựng lại trên commit mới"
+        "rebase": "dựng lại trên commit mới",
+        "edit": "sửa tay"
       },
       "draftMeta": "gốc {sha} · hash {hash} · {time}",
       "sessions": "Phiên Runbox của giải pháp này",
@@ -830,7 +841,20 @@
       "compare": "Xem trước/sau",
       "version": "Phiên bản {version}",
       "step3": "Bước 3 · Ghi Git",
-      "confirm": "Xác nhận thao tác Git"
+      "confirm": "Xác nhận thao tác Git",
+      "accept": "Bước 1 · Chấp nhận",
+      "notAccepted": "Chưa ai chấp nhận: đây là gợi ý của AI.",
+      "acceptedBy": "{name} đã chấp nhận · {time}",
+      "acceptBtn": "Chấp nhận giải pháp",
+      "acceptDenied": "Cần quyền ghi Git để chấp nhận.",
+      "author": "Tạo bởi {name}",
+      "code": "Code của giải pháp",
+      "editCode": "Sửa code",
+      "editNote": "Sửa trực tiếp nội dung file sau khi sửa. Lưu sẽ tạo bản nháp mới; phê duyệt cũ bị vô hiệu.",
+      "save": "Lưu thành bản nháp mới",
+      "cancel": "Hủy",
+      "noRequired": "Repository chưa có kịch bản bắt buộc: chấp nhận xong là có thể ghi Git.",
+      "scopeRepo": "Phạm vi: chỉ repository {repo}. Không thể sửa file ngoài repository hoặc .git."
     },
     "diff": {
       "title": "Duyệt diff và kiểm thử",
@@ -858,9 +882,9 @@
       "action": "Hành động",
       "locked": "Bị khóa: {reason}",
       "option": {
-        "commit": "Thêm commit vào PR hiện tại",
+        "commit": "Thêm commit vào nhánh hiện tại",
         "amend": "Amend commit cuối",
-        "draft_pr": "Tạo draft PR mới"
+        "new_branch_pr": "Tạo nhánh mới và PR"
       },
       "boundTo": "Phê duyệt gắn với",
       "repository": "Repository",
@@ -873,7 +897,21 @@
       "confirm": "Tôi đã xem diff và bằng chứng, xác nhận ghi đúng bản sửa này",
       "recheck": "Kiểm tra lại",
       "writing": "Đang ghi…",
-      "write": "Ghi lên Git"
+      "write": "Ghi lên Git",
+      "texts": "Nội dung Git (AI soạn sẵn, có thể sửa)",
+      "branch": "Tên nhánh mới",
+      "commitMessage": "Commit message",
+      "prTitle": "Tiêu đề PR",
+      "prBody": "Mô tả PR",
+      "markerNote": "Hệ thống thêm một dòng mã đối soát vào cuối để không ghi trùng khi bị gián đoạn."
+    },
+    "thread": {
+      "title": "Thảo luận",
+      "empty": "Chưa có thảo luận. Mọi người có quyền xem repository đều đọc và trả lời được.",
+      "placeholder": "Viết bình luận…",
+      "send": "Gửi",
+      "ai": "AI gợi ý",
+      "you": "Bạn"
     }
   },
   "runs": {

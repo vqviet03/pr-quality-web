@@ -1,9 +1,19 @@
 import { expect, test } from '@playwright/test';
-import { login, reviewedPr } from './helpers';
+import { login, noHorizontalScroll, reviewedPr } from './helpers';
 
 test.describe.configure({ mode: 'serial' });
 
-test('fix flow: scope approval → required checks before/after → confirm Git write once', async ({ page }, info) => {
+test('changes tab marks the flagged code blocks with the explanation', async ({ page }) => {
+  const { pr } = await reviewedPr();
+  await login(page, 'minh-tran');
+  await page.goto(`/quality/${pr.id}/changes`);
+  const note = page.locator('[data-annotation]').first();
+  await expect(note).toBeVisible();
+  await expect(page.locator('[data-flagged="true"]').first()).toBeVisible();
+  await noHorizontalScroll(page);
+});
+
+test('fix flow: AI suggestion → discussion → accept → checks → new branch and PR with edited Git texts, written once', async ({ page }, info) => {
   test.skip(info.project.name !== 'desktop', 'writes to Git once per stack; run on desktop only');
   const { pr, api } = await reviewedPr();
   const findings = (await (await api.get(`/v1/pulls/${pr.id}/findings`)).json()).data.items;
@@ -11,15 +21,24 @@ test('fix flow: scope approval → required checks before/after → confirm Git 
   test.skip(!log, 'debug-log finding already fixed on this stack');
   await login(page, 'minh-tran');
   await page.goto(`/quality/${pr.id}/findings/${log.id}?tab=solutions`);
-  await page.getByRole('button', { name: 'Duyệt phạm vi' }).first().click();
-  await page.getByRole('button', { name: 'Duyệt phạm vi' }).click();
+  await expect(page.getByText('AI gợi ý').first()).toBeVisible();
+  await page.getByTestId('open-solution-A').click();
   await page.waitForURL(/\/fixes\/[^/]+$/);
+  // Shared thread: the comment is visible to everyone who can read the repository.
+  await page.getByTestId('comment-input').fill('Đã kiểm tra trên màn hình hẹp.');
+  await page.getByRole('button', { name: 'Gửi' }).click();
+  await expect(page.getByTestId('solution-thread')).toContainText('Đã kiểm tra trên màn hình hẹp.');
+  await page.getByTestId('accept').click();
+  await expect(page.getByTestId('accepted')).toContainText('Minh Trần');
   await page.getByRole('button', { name: 'Chạy kiểm tra bắt buộc' }).click();
-  await expect(page.getByRole('button', { name: 'Xác nhận thao tác Git' })).toBeEnabled({ timeout: 120_000 });
-  await page.getByRole('button', { name: 'Xác nhận thao tác Git' }).click();
+  await expect(page.getByTestId('to-publish')).toBeEnabled({ timeout: 120_000 });
+  await page.getByTestId('to-publish').click();
   await expect(page.getByText('Bị khóa: Tổ chức chưa cho phép cập nhật lịch sử nhánh.')).toBeVisible();
-  await page.getByRole('checkbox').check();
+  await page.getByTestId('action-new_branch_pr').check();
+  await page.getByTestId('git-branch').fill(`fix/remove-debug-log-${Date.now()}`);
+  await page.getByTestId('git-pr-title').fill('Remove debug log');
+  await page.getByRole('checkbox', { name: /Tôi đã xem diff/ }).check();
   await page.getByTestId('publish').click();
-  await expect(page.getByTestId('publish-done')).toBeVisible();
+  await expect(page.getByTestId('publish-done')).toContainText('PR #');
   await expect(page.getByTestId('publish')).toBeDisabled();
 });
