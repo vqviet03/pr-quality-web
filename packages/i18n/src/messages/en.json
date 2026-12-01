@@ -1094,7 +1094,8 @@
       "audit": "Audit log",
       "health": "Health",
       "label": "Administration",
-      "secrets": "Secrets"
+      "secrets": "Secrets",
+      "costs": "Costs"
     },
     "denied": {
       "title": "Access denied",
@@ -1362,6 +1363,367 @@
         "git_webhook": "Webhook secret of {name}",
         "git_app_token": "Bot token of {name}",
         "ai_api_key": "API key of {name}"
+      }
+    },
+    "costs": {
+      "title": "Service costs",
+      "subtitle": "Money and usage of every connected service account: charts, every charge line, where accounts are used, and history.",
+      "tabsLabel": "Cost sections",
+      "tab": {
+        "overview": "Overview",
+        "lines": "Charges",
+        "usage": "Usage",
+        "resources": "Where used",
+        "activity": "History",
+        "connections": "Connections"
+      },
+      "range": {
+        "7d": "7 days",
+        "30d": "30 days",
+        "90d": "90 days",
+        "month": "This month",
+        "lastMonth": "Last month",
+        "year": "12 months"
+      },
+      "from": "From",
+      "to": "To",
+      "provider": "Service",
+      "connection": "Connection",
+      "all": "All",
+      "other": "Other",
+      "open": "Open",
+      "cancel": "Cancel",
+      "providers": {
+        "anthropic": "Anthropic (Claude API)",
+        "vercel": "Vercel",
+        "neon": "Neon",
+        "gcp": "Google Cloud",
+        "github": "GitHub",
+        "app": "In-app AI (estimate)"
+      },
+      "connectFirst": "No service account connected yet. Only the app's own AI estimate is shown.",
+      "connectFirstAction": "Connect",
+      "ack": "Dismiss",
+      "alert": "{name}: {pct}% of the {month} budget used ({spent} / {budget}).",
+      "kpi": {
+        "range": "Cost over {days} days",
+        "noPrevious": "No previous period to compare",
+        "change": "{pct}% vs previous period ({prev})",
+        "credits": "Free tier / discounts",
+        "gross": "List price {gross} · {avg}/day on average",
+        "month": "This month",
+        "forecast": "Month-end forecast {forecast}",
+        "forecastBudget": "Forecast {forecast} · budget {budget}",
+        "app": "In-app AI (estimate)",
+        "appCalls": "{calls} calls in range",
+        "appVsActual": "{calls} calls · Anthropic reports {actual}"
+      },
+      "chart": {
+        "title": "Cost over time",
+        "groupBy": "Group by",
+        "granularity": "Each bar",
+        "empty": "No cost in this range."
+      },
+      "group": {
+        "provider": "Service",
+        "connection": "Connection",
+        "service": "Category",
+        "resource": "Resource",
+        "model": "Model",
+        "sku": "SKU / line item",
+        "region": "Region"
+      },
+      "gran": {
+        "day": "Day",
+        "week": "Week",
+        "month": "Month",
+        "hour48": "Hour (last 48 h)"
+      },
+      "byConnection": "By account",
+      "mtd": "This month",
+      "forecast": "Forecast",
+      "credits": "Free",
+      "budgetUse": "{pct}% of the {budget} budget",
+      "syncedAt": "synced {time}",
+      "neverSynced": "not synced yet",
+      "top": {
+        "services": "Most expensive categories",
+        "resources": "Most expensive resources",
+        "models": "By model",
+        "skus": "Largest line items",
+        "regions": "By region",
+        "app": "In-app AI by model"
+      },
+      "creditsNote": "list {gross}, free {credits}",
+      "calls": "{n} calls",
+      "status": {
+        "ok": "OK",
+        "warning": "Warnings",
+        "error": "Error",
+        "pending": "Waiting",
+        "syncing": "Syncing",
+        "disabled": "Disabled"
+      },
+      "lines": {
+        "title": "Charge lines",
+        "csv": "Download CSV",
+        "search": "Search",
+        "service": "Category",
+        "model": "Model",
+        "sort": "Sort",
+        "sortBy": {
+          "day": "Newest",
+          "cost": "Most expensive",
+          "quantity": "Most used",
+          "service": "Category"
+        },
+        "summary": "{n} lines · billed {cost} · list {gross} · free {credits}",
+        "empty": "No charge lines match the filters."
+      },
+      "col": {
+        "day": "Day",
+        "service": "Category",
+        "sku": "Line item",
+        "resource": "Resource",
+        "quantity": "Usage",
+        "gross": "List",
+        "credits": "Free/discount",
+        "cost": "Billed",
+        "model": "Model",
+        "calls": "Calls",
+        "input": "Input tokens",
+        "output": "Output tokens",
+        "cacheRead": "Cache read",
+        "cacheWrite": "Cache write",
+        "name": "Name",
+        "kind": "Kind",
+        "status": "Status",
+        "createdBy": "Created by",
+        "lastUsed": "Last used",
+        "mtd": "Cost this month",
+        "usage30d": "Usage 30 days",
+        "time": "Time",
+        "trigger": "Trigger",
+        "range": "Data range",
+        "counts": "Data",
+        "duration": "Duration"
+      },
+      "usage": {
+        "title": "Usage",
+        "metric": "Metric",
+        "gauge": "This metric is a level at sync time (storage), not a sum.",
+        "empty": "No usage data yet.",
+        "app": "AI tokens counted by the app (per model)"
+      },
+      "metric": {
+        "input_tokens": "Input tokens",
+        "output_tokens": "Output tokens",
+        "cache_read_tokens": "Cache read tokens",
+        "cache_write_tokens": "Cache write tokens",
+        "web_search_requests": "Web searches",
+        "claude_code_sessions": "Claude Code sessions",
+        "compute_hours": "Compute hours",
+        "active_hours": "Database awake hours",
+        "written_gb": "Data written",
+        "transfer_gb": "Data transferred",
+        "storage_gb": "Storage",
+        "actions_minutes": "GitHub Actions minutes",
+        "gcp_usage": "Google Cloud usage"
+      },
+      "resources": {
+        "title": "Where accounts are used",
+        "hint": "API keys, workspaces, projects, databases, VMs, Cloud Run services, repositories… where each account is used, who created it, when it was last used and what it costs.",
+        "empty": "No resources yet (sync a connection first).",
+        "never": "No use seen",
+        "idle": "Unused for {days} days"
+      },
+      "kind": {
+        "api_key": "API key",
+        "workspace": "Workspace",
+        "member": "Member",
+        "claude_code_user": "Claude Code user",
+        "project": "Project",
+        "compute": "Compute (database)",
+        "branch": "Branch",
+        "vm": "VM",
+        "cloud_run": "Cloud Run service",
+        "service": "Google service",
+        "repo": "Repository"
+      },
+      "activity": {
+        "title": "Usage history",
+        "empty": "No activity in this range.",
+        "sync": "Sync ({trigger})",
+        "alert": "Crossed {pct} of the {month} budget",
+        "aiCall": "{role} · {model} · {input} in / {output} out"
+      },
+      "activityKind": {
+        "deployment": "Deploy",
+        "workflow_run": "Workflow",
+        "db_operation": "Database",
+        "claude_code": "Claude Code",
+        "ai_call": "AI call",
+        "sync": "Sync",
+        "alert": "Alert"
+      },
+      "trigger": {
+        "initial": "first",
+        "manual": "manual",
+        "schedule": "scheduled",
+        "settings": "settings changed"
+      },
+      "counts": "{c} cost · {u} usage · {r} resources · {a} activities",
+      "nextSync": "next {time}",
+      "dataRange": "data {from} → {to}",
+      "every": "every {h} h",
+      "secretHint": "key {hint}",
+      "vmAccount": "uses the VM's service account",
+      "budget": "budget {v}/month",
+      "account": {
+        "organization": "Organization",
+        "user": "Account",
+        "team": "Team",
+        "teamSlug": "Slug",
+        "plan": "Plan",
+        "billingAccount": "Billing account",
+        "currency": "Currency",
+        "lastExport": "Last export",
+        "auth": "Auth",
+        "login": "Token of",
+        "account": "Account",
+        "type": "Type"
+      },
+      "conn": {
+        "title": "Connected service accounts",
+        "add": "Connect an account",
+        "hint": "Keys are encrypted and never shown again. The app only reads cost and usage reports; reading them costs nothing.",
+        "empty": "No connections",
+        "emptyBody": "Connect Anthropic, Vercel, Neon, Google Cloud or GitHub to track costs here.",
+        "syncNow": "Sync now",
+        "test": "Test",
+        "testOk": "Connection works.",
+        "edit": "Edit",
+        "enabled": "On",
+        "delete": "Delete",
+        "runs": "Sync history",
+        "hideRuns": "Hide history",
+        "deleteTitle": "Delete connection {name}?",
+        "deleteBody": "The key and all synced cost data of this connection are deleted. The account at the service is not affected.",
+        "editTitle": "Edit connection {name}",
+        "name": "Display name",
+        "keepSecret": "Leave empty to keep the current key.",
+        "secretStored": "Stored encrypted, only used to read reports.",
+        "gcpSecret": "Leave empty to use the VM's service account (recommended), or paste a JSON key file.",
+        "budget": "Monthly budget (USD)",
+        "budgetHelp": "Leave empty for none",
+        "alertPct": "Alert at (%)",
+        "interval": "Sync every (hours)",
+        "intervalHelp": "Less often lets the Neon database sleep longer",
+        "backfill": "Import history (days)",
+        "showHelp": "How to get the key",
+        "hideHelp": "Hide instructions",
+        "connect": "Test and connect",
+        "save": "Save",
+        "testing": "Testing…"
+      },
+      "secretLabel": {
+        "anthropic": "Admin API key (sk-ant-admin…)",
+        "vercel": "Access token",
+        "neon": "API key",
+        "gcp": "Service account key (JSON, optional)",
+        "github": "Fine-grained token"
+      },
+      "setting": {
+        "vercel": {
+          "teamId": "Team ID"
+        },
+        "neon": {
+          "orgId": "Organization ID"
+        },
+        "gcp": {
+          "billingTable": "Billing export table",
+          "queryProject": "Project that runs queries",
+          "resourceProjects": "Projects to list resources of",
+          "regions": "Cloud Run regions"
+        },
+        "github": {
+          "account": "Account / organization",
+          "accountType": "Type",
+          "repos": "Repositories for workflow history"
+        },
+        "option": {
+          "user": "Personal account",
+          "org": "Organization"
+        }
+      },
+      "settingHelp": {
+        "vercel": {
+          "teamId": "Team Settings → General → Team ID. Leave empty for a personal account."
+        },
+        "neon": {
+          "orgId": "Only for an organization API key."
+        },
+        "gcp": {
+          "billingTable": "Like project.dataset.gcp_billing_export_v1_XXXXXX_XXXXXX_XXXXXX",
+          "queryProject": "Defaults to the table's project.",
+          "resourceProjects": "Comma separated, e.g. eesp-511509.",
+          "regions": "Defaults to us-west1."
+        },
+        "github": {
+          "repos": "Comma separated, e.g. pr-quality-api,pr-quality-web. Repositories with Actions charges are added automatically."
+        }
+      },
+      "help": {
+        "anthropic": {
+          "title": "Create an Admin API key in the Claude Console",
+          "steps": {
+            "1": "Open platform.claude.com → Settings → Organization. A personal account must create an organization first (free).",
+            "2": "Settings → Admin keys → Create admin key, named e.g. cqe-cost-reader.",
+            "3": "Copy the key (starts with sk-ant-admin…). It is shown once.",
+            "4": "Paste it below. The app only calls the report APIs: cost, tokens, API keys, workspaces, Claude Code."
+          },
+          "note": "Only organization owners or admins can create Admin keys. Report APIs are free to call."
+        },
+        "vercel": {
+          "title": "Create a Vercel access token",
+          "steps": {
+            "1": "Open vercel.com → Account Settings → Tokens.",
+            "2": "Create Token named cqe-cost-reader, scoped to your team (e.g. vqv1), any expiry.",
+            "3": "Copy the token and paste it below.",
+            "4": "Team ID is under Team Settings → General → Team ID."
+          },
+          "note": "Hobby is not billed, but usage (bandwidth, requests, build minutes) still shows how close you are to the free limits."
+        },
+        "neon": {
+          "title": "Create a Neon API key",
+          "steps": {
+            "1": "Open console.neon.tech → Account settings → API keys (or Organization settings → API keys).",
+            "2": "Create new API key named cqe-cost-reader.",
+            "3": "Copy it and paste it below (for an organization key, also enter the Organization ID)."
+          },
+          "note": "The Free plan has no invoice, so the app tracks usage: compute hours, awake time, data written and transferred, storage, and every database wake-up."
+        },
+        "gcp": {
+          "title": "Turn on billing export to BigQuery",
+          "steps": {
+            "1": "Google Cloud Console → Billing → Billing export → BigQuery export → Standard usage cost → Edit settings.",
+            "2": "Pick the project (e.g. eesp-511509), create a dataset billing_export in US, Save. First data arrives after a few hours.",
+            "3": "The table is named like project.billing_export.gcp_billing_export_v1_XXXXXX_XXXXXX_XXXXXX: copy it into Billing export table.",
+            "4": "Grant the VM's service account (prq-vm@…) BigQuery Data Viewer on the dataset and BigQuery Job User on the project; add Cloud Run Viewer and Compute Viewer to list resources. Leave the key empty.",
+            "5": "Or create a dedicated service account with those roles, download a JSON key and paste it."
+          },
+          "note": "This is the only detailed cost source Google offers. Queries stay inside BigQuery's free tier. Non-USD amounts are converted with the rate Google records in the export."
+        },
+        "github": {
+          "title": "Create a GitHub fine-grained token",
+          "steps": {
+            "1": "GitHub → Settings → Developer settings → Personal access tokens → Fine-grained tokens → Generate new token.",
+            "2": "Account permissions: Plan → Read-only (billing and Actions minutes).",
+            "3": "Repository access: pick the repositories; Repository permissions: Actions → Read-only.",
+            "4": "Copy the token, paste it below and enter the account name (e.g. vqviet03)."
+          },
+          "note": "For an organization choose Organization; the token needs billing admin rights there."
+        }
       }
     }
   }
