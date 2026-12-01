@@ -63,17 +63,13 @@ Bao phủ: hai màn đăng nhập (form mật khẩu hiện trực tiếp ở /l
 
 ## Deploy
 
-Portal được build vào image của `pr-quality-api` và phục vụ cùng origin với API. Mỗi lần `main` của repo này build xanh, job `trigger-deploy` gửi `repository_dispatch` để `pr-quality-api` deploy lại (cần secret `DEPLOY_DISPATCH_TOKEN`). Chi tiết: `docs/deploy-vm.md` trong repo API.
-
-**Vercel (tùy chọn):** import repo này vào Vercel. `vercel.json` đã đặt sẵn lệnh build và thư mục `apps/shell/dist`, cùng các rewrite sau:
+Portal deploy riêng trên **Vercel** (project `cqe-web`, domain `cqe.eeslern.com`): Vercel tự build và deploy mỗi lần push lên `main`. `vercel.json` đã đặt sẵn lệnh build, thư mục `apps/shell/dist` và các rewrite:
 - `/v1/*` và `/healthz` → `https://api-cqe.eeslern.com`
 - mọi đường dẫn còn lại → `index.html`
 
-Với trình duyệt, API vẫn cùng origin với Portal, nên cookie, SSE và preview Runbox hoạt động như khi chạy trên VM. Đổi domain API thì sửa `vercel.json`.
-
-Khi dùng Vercel thì không cần `DEPLOY_DISPATCH_TOKEN`: Vercel tự deploy mỗi lần push lên `main`.
+Với trình duyệt, API vẫn cùng origin với Portal, nên cookie, SSE và preview Runbox hoạt động bình thường. Đổi domain API thì sửa `vercel.json`. Image API trong `pr-quality-api` không chứa Portal và không đọc repo này (trừ target `allinone` để chạy thử trên một máy).
 
 ## Ghi chú vận hành
 
-- Production: phục vụ `apps/shell/dist` cùng origin với API (API hỗ trợ `App:StaticRoot`) để cookie phiên `SameSite=Lax`, SSE và preview Runbox (iframe cùng origin) hoạt động.
+- Production: Vercel phục vụ `apps/shell/dist` và chuyển tiếp `/v1` sang API, nên với trình duyệt Portal và API cùng origin: cookie phiên `SameSite=Lax`, SSE và preview Runbox (iframe cùng origin) hoạt động.
 - Runbox gửi heartbeat 15 giây/lần và `sendBeacon` khi rời tab; server tự đóng phiên khi hết 20 phút hoặc mất heartbeat.

@@ -154,7 +154,10 @@ export interface LogLine { id?: number | string; source: string; level: string; 
 const levelColor: Record<string, string> = { error: '#ffa198', warn: '#ffd58a', debug: '#c8a8ff', info: '#e6eef8' };
 
 /** Logs by source (Browser, stdout, stderr, HTTP) with jumps to the next warning, error or leftover debug line. */
-export function LogView({ lines, empty, height = 360 }: { lines: LogLine[]; empty?: string; height?: number }) {
+/** Clock time (HH:mm:ss) of a log line, in the user's time zone when given. */
+const clock = (iso: string, timeZone?: string) => new Date(iso).toLocaleTimeString('en-GB', { hour12: false, timeZone: timeZone || undefined });
+
+export function LogView({ lines, empty, height = 360, timeZone }: { lines: LogLine[]; empty?: string; height?: number; timeZone?: string }) {
   const t = useTranslations('ui.log');
   const [source, setSource] = useState<string>('all');
   const ref = useRef<HTMLDivElement>(null);
@@ -185,6 +188,7 @@ export function LogView({ lines, empty, height = 360 }: { lines: LogLine[]; empt
         <Box ref={ref} sx={[codeSx, { maxHeight: height, p: 1 }]} role="log" aria-live="off">
           {shown.map((l, i) => (
             <Box key={l.id ?? i} data-index={i} data-level={l.level} tabIndex={-1} sx={{ display: 'flex', gap: 1, color: levelColor[l.level] ?? '#e6eef8', '&:focus': { outline: '1px solid #ffd58a' } }}>
+              {l.createdAt && <Box component="span" sx={{ color: '#8fa3b8', flexShrink: 0 }}>{clock(l.createdAt, timeZone)}</Box>}
               <Box component="span" sx={{ color: '#8fa3b8', minWidth: 64, flexShrink: 0 }}>{l.source}{l.version != null ? `·${l.version}` : ''}</Box>
               <Box component="span" sx={{ minWidth: 44, flexShrink: 0, textTransform: 'uppercase', fontSize: 11 }}>{l.level}</Box>
               <Box component="span" sx={{ whiteSpace: 'pre-wrap', wordBreak: 'break-word' }}>{l.scenario ? <Fragment><Box component="span" sx={{ color: '#9ccfff' }}>[{l.scenario}] </Box>{l.text}</Fragment> : l.text}</Box>
