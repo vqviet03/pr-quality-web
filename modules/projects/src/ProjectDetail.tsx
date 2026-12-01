@@ -29,7 +29,7 @@ export function ProjectDetail() {
       <PageHeader code="GIT-03" title={repo.fullName} subtitle={t('subtitle', { server: repo.server.name, branch: repo.defaultBranch })}
         meta={<Stack direction="row" spacing={1} useFlexGap flexWrap="wrap"><StatusChip tone={accessTone[repo.access]} label={tc(`access.${repo.access}` as any)} /><StatusChip tone={repo.webhookInstalled ? 'success' : 'warn'} label={repo.webhookInstalled ? t('webhookOk') : t('webhookMissing')} />{d.codeIndex && <StatusChip data-testid="code-index" tone={d.codeIndex.status === 'Ready' ? 'success' : d.codeIndex.status === 'Failed' ? 'error' : 'info'} label={d.codeIndex.status === 'Ready' ? t('codeIndexReady', { files: d.codeIndex.files, sha: shortSha(d.codeIndex.commitSha) }) : d.codeIndex.status === 'Failed' ? t('codeIndexFailed') : t('codeIndexRunning')} title={t('codeIndexHint')} />}</Stack>}
         actions={<><GlassButton onClick={() => sync.mutate({})} disabled={sync.isPending}>{t('sync')}</GlassButton>
-          <GlassButton arrow={false} data-testid="scan-repo" onClick={() => scan.mutate({})} disabled={scan.isPending || scan.isSuccess}>{t('scan')}</GlassButton><ExternalLink href={repo.webUrl}>{tc('openOnGit')}</ExternalLink></>} />
+          <GlassButton arrow={false} data-testid="scan-repo" onClick={() => scan.mutate({})} disabled={scan.isPending}>{t('scan')}</GlassButton><ExternalLink href={repo.webUrl}>{tc('openOnGit')}</ExternalLink></>} />
       {scan.isSuccess && <Alert severity="info" sx={{ mb: 2, borderRadius: 1 }} data-testid="scan-queued">{t('scanQueued')}</Alert>}
       {scan.error && <ErrorState error={scan.error} />}
       <RepoTabs id={id!} canConfigure={canConfigure} />

@@ -86,7 +86,9 @@ function Row({ line, language, highlightLine, side, flagged }: { line: DiffLine;
 }
 
 /** IDE-like diff: file header, line numbers, +/- rows; split before/after on desktop, unified on mobile. */
-export function DiffView({ path, language = 'text', lines, highlightLine, webUrl, beforeLabel, afterLabel, context = 4, defaultMode, annotations = [], onAnnotation }: {
+const NONE: DiffAnnotation[] = [];
+
+export function DiffView({ path, language = 'text', lines, highlightLine, webUrl, beforeLabel, afterLabel, context = 4, defaultMode, annotations = NONE, onAnnotation }: {
   path: string; language?: string; lines: DiffLine[]; highlightLine?: number | null; webUrl?: string | null; beforeLabel?: string; afterLabel?: string; context?: number; defaultMode?: 'split' | 'unified';
   annotations?: DiffAnnotation[]; onAnnotation?: (a: DiffAnnotation) => void;
 }) {

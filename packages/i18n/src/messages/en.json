@@ -737,8 +737,6 @@
       "othersNote": "Only the recommended option is shown by default. Request another option to compare; each option gets its own label.",
       "instruction": "Describe the fix you want",
       "request": "Request option",
-      "showChosen": "Only selected options",
-      "showAll": "Show all options",
       "agentTitle": "Explainer agent",
       "agentHint": "Ask why the finding happens, where the evidence is, or request a different fix.",
       "you": "You",
@@ -818,7 +816,6 @@
   },
   "fix": {
     "steps": {
-      "scope": "Approve scope",
       "verify": "Check",
       "publish": "Write to Git",
       "accept": "Accept"

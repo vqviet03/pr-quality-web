@@ -106,7 +106,7 @@ export function Shell({ children }: { children: ReactNode }) {
           <BackButton label={t('back')} />
           {!mobile && <IconButton aria-label={t('search')} onClick={() => navigate('/search')}><Search /></IconButton>}
           <Typography variant="subtitle1" component="div" sx={{ flex: 1, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-            {mobile ? 'PR Quality' : t('breadcrumb', { name: org?.name ?? '—' })}
+            {mobile ? '' : t('breadcrumb', { name: org?.name ?? '—' })}
           </Typography>
           {mobile && <IconButton aria-label={t('search')} onClick={() => navigate('/search')}><Search /></IconButton>}
           <Tooltip title={t('notifications')}>

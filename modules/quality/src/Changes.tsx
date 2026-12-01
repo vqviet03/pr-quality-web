@@ -28,7 +28,7 @@ export function ChangesPage() {
       ))}
       {d.elsewhere.length > 0 && (
         <Section title={t('elsewhere')}>
-          {d.elsewhere.map((x: any) => <DiffView key={x.annotation.code} path={x.path} lines={[]} annotations={[x.annotation]} onAnnotation={open} />)}
+          {d.elsewhere.map((x: any) => <DiffView key={`${x.path}:${x.annotation.code}:${x.annotation.line}`} path={x.path} lines={[]} annotations={[x.annotation]} onAnnotation={open} />)}
         </Section>
       )}
     </>
