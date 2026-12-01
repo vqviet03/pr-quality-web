@@ -59,6 +59,11 @@
       "NeedsRecheck": "Needs recheck",
       "Proposing": "AI proposing",
       "ProposalFailed": "Proposal failed"
+    },
+    "pr": {
+      "open": "Open",
+      "closed": "Closed",
+      "merged": "Merged"
     }
   },
   "errors": {
@@ -166,7 +171,8 @@
       "failedBody": "The rest of the Portal still works. Try again; if it keeps failing, the module may be updating.",
       "reload": "Reload module",
       "disabled": "Module “{name}” is not running in this dev session (VITE_MODULES={list})."
-    }
+    },
+    "back": "Back to the previous page"
   },
   "login": {
     "notSignedIn": "PR Quality · Not signed in",
@@ -417,7 +423,9 @@
       "codeIndexReady": "Code index: {files} files · {sha}",
       "codeIndexRunning": "Indexing code",
       "codeIndexFailed": "Code indexing failed",
-      "codeIndexHint": "Index of the default branch, used to find copied code without AI. Each push processes only the changed files."
+      "codeIndexHint": "Index of the default branch, used to find copied code without AI. Each push processes only the changed files.",
+      "scan": "Scan the whole repository",
+      "scanQueued": "Scan queued. Results and solutions appear under \"Full repository scan\" in the PR list."
     },
     "triggers": {
       "title": "Trigger settings",
@@ -557,7 +565,13 @@
       "openProjects": "Open projects",
       "row1": "{repo} · {name} (@{login}) · {head} → {base}",
       "row2": "Created {created} · Updated {updated}",
-      "count": "{count} findings"
+      "count": "{count} findings",
+      "tracking": "Tracking",
+      "tracked": "Tracked",
+      "untracked": "Untracked",
+      "trackingAll": "All",
+      "scanRow": "{repo} · full scan of {branch}",
+      "scanTitle": "Full repository scan"
     },
     "newReview": {
       "title": "Start a review",
@@ -594,7 +608,14 @@
         "changes": "Changes",
         "solutions": "Solutions"
       },
-      "findingsTab": "Findings ({count})"
+      "findingsTab": "Findings ({count})",
+      "rerun": "Run review again",
+      "rescan": "Scan repository again",
+      "untrack": "Stop tracking",
+      "track": "Track again",
+      "untrackedNote": "This PR was removed from the tracked list: new commits are not reviewed automatically. Earlier data is kept.",
+      "queued": "Queued to run again.",
+      "scanNote": "Results of a full scan of the default branch, not tied to any pull request."
     },
     "overview": {
       "author": "Author: {name} (@{login}) · PR {state}",
@@ -627,7 +648,9 @@
       "postedFallback": "Summary with links (inline positions not valid)",
       "postedInline": "Review + inline comments",
       "notPosted": "Not posted",
-      "noReview": "This PR has no review yet."
+      "noReview": "This PR has no review yet.",
+      "stateMerged": "merged",
+      "stateClosed": "closed"
     },
     "requirements": {
       "empty": "No requirements extracted",

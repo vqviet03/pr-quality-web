@@ -72,3 +72,10 @@ export function RunStatusChip({ value }: { value: string }) {
   const r = runStatus[value] ?? { tone: 'neutral' as Tone };
   return <StatusChip tone={r.tone} label={t.has(value) ? t(value) : value} icon={r.icon} data-status={value} />;
 }
+
+/** Pull request state on Git: open, closed or merged. */
+export function PrStateChip({ value }: { value: string }) {
+  const t = useTranslations('status.pr');
+  const color = value === 'merged' ? '#8250df' : value === 'closed' ? '#cf222e' : '#1a7f37';
+  return <Chip size="small" data-pr-state={value} label={t.has(value as any) ? t(value as any) : value} sx={{ bgcolor: color, color: '#fff', fontWeight: 600 }} />;
+}

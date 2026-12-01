@@ -2,7 +2,7 @@ import { Box, Button, FormControl, InputAdornment, InputLabel, MenuItem, Paginat
 import SearchIcon from '@mui/icons-material/Search';
 import { useEffect, useState } from 'react';
 import { Link as RouterLink, useNavigate, useSearchParams } from 'react-router-dom';
-import { EmptyState, ErrorState, GlassButton, LoadingState, PageHeader, RowItem, RunStatusChip, Section, SeverityChip, StatusChip, formatTime } from '@prq/ui';
+import { EmptyState, ErrorState, GlassButton, LoadingState, PageHeader, PrStateChip, RowItem, RunStatusChip, Section, SeverityChip, StatusChip, formatTime } from '@prq/ui';
 import { useApi, useTz } from '@prq/api';
 import { useTranslations } from '@prq/i18n';
 
@@ -21,10 +21,10 @@ export function PullList() {
   const [q, setQ] = useState(get('q'));
   useEffect(() => { const h = setTimeout(() => { if (q !== get('q')) set({ q }); }, 350); return () => clearTimeout(h); }, [q]); // eslint-disable-line react-hooks/exhaustive-deps
   const projects = useApi<any[]>('/v1/projects');
-  const query = new URLSearchParams(Object.fromEntries(['q', 'state', 'author', 'severity', 'review', 'sort', 'dir', 'page'].filter((k) => params.get(k)).map((k) => [k, params.get(k)!])));
+  const query = new URLSearchParams(Object.fromEntries(['q', 'state', 'author', 'severity', 'review', 'sort', 'dir', 'page', 'tracking'].filter((k) => params.get(k)).map((k) => [k, params.get(k)!])));
   if (params.get('repo')) query.set('repoId', params.get('repo')!);
   const list = useApi<any>(`/v1/pulls?${query.toString()}`);
-  const filtersActive = ['q', 'repo', 'state', 'author', 'severity', 'review'].some((k) => params.get(k));
+  const filtersActive = ['q', 'repo', 'state', 'author', 'severity', 'review', 'tracking'].some((k) => params.get(k));
   return (
     <>
       <PageHeader code="REV-01" title={t('title')} subtitle={t('subtitle')}
@@ -45,6 +45,8 @@ export function PullList() {
             <Select labelId="f-review" label={t('review')} value={get('review')} onChange={(e) => set({ review: e.target.value })}><MenuItem value="">{tc('all')}</MenuItem>{['Completed', 'Verifying', 'WaitingQuota', 'Stale'].map((v) => <MenuItem key={v} value={v}>{ts(v as any)}</MenuItem>)}<MenuItem value="none">{t('notReviewed')}</MenuItem></Select></FormControl>
           <FormControl size="small"><InputLabel id="f-author">{t('author')}</InputLabel>
             <Select labelId="f-author" label={t('author')} value={get('author')} onChange={(e) => set({ author: e.target.value })}><MenuItem value="">{tc('all')}</MenuItem>{(list.data?.authors ?? []).map((a: string) => <MenuItem key={a} value={a}>@{a}</MenuItem>)}</Select></FormControl>
+          <FormControl size="small"><InputLabel id="f-tracking">{t('tracking')}</InputLabel>
+            <Select labelId="f-tracking" label={t('tracking')} value={get('tracking')} onChange={(e) => set({ tracking: e.target.value })}><MenuItem value="">{t('tracked')}</MenuItem><MenuItem value="untracked">{t('untracked')}</MenuItem><MenuItem value="all">{t('trackingAll')}</MenuItem></Select></FormControl>
           {filtersActive && <Button onClick={() => { setQ(''); setParams({}); }}>{t('clear')}</Button>}
         </Box>
       </Section>
@@ -54,12 +56,14 @@ export function PullList() {
       ) : list.data && (
         <Section title={tc('resultsCount', { count: list.data.total })}>
           {list.data.items.map((p: any) => (
-            <RowItem key={p.id} dataId={`pr-${p.number}`} onClick={() => navigate(`/quality/${p.id}`)} primary={`#${p.number} · ${p.title}`}
+            <RowItem key={p.id} dataId={`pr-${p.number}`} onClick={() => navigate(`/quality/${p.id}`)} primary={p.kind === 'repo_scan' ? t('scanTitle') : `#${p.number} · ${p.title}`}
               secondary={<>
-                <span>{t('row1', { repo: p.repo, name: p.author.name ?? p.author.login, login: p.author.login, head: p.headBranch, base: p.baseBranch })}</span><br />
+                <span>{p.kind === 'repo_scan' ? t('scanRow', { repo: p.repo, branch: p.headBranch }) : t('row1', { repo: p.repo, name: p.author.name ?? p.author.login, login: p.author.login, head: p.headBranch, base: p.baseBranch })}</span><br />
                 <span>{t('row2', { created: formatTime(p.createdAt, tz), updated: formatTime(p.updatedAt, tz) })}</span>
               </>}
               trailing={<>
+                {p.kind !== 'repo_scan' && <PrStateChip value={p.state} />}
+                {!p.tracked && <StatusChip tone="neutral" label={t('untracked')} />}
                 {p.review ? <RunStatusChip value={p.review.stale ? 'Stale' : p.review.status} /> : <StatusChip tone="neutral" label={t('notReviewed')} />}
                 {SEV.filter((s) => p.findings[s] > 0).map((s) => <Stack key={s} direction="row" alignItems="center" spacing={0.25}><SeverityChip value={s} /><Typography variant="body2" aria-label={t('count', { count: p.findings[s] })}>×{p.findings[s]}</Typography></Stack>)}
               </>} />
