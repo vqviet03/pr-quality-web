@@ -18,6 +18,7 @@ export function RunboxEnvSection({ repoId, canConfigure }: { repoId: string; can
   const save = useAction<any>('put', `/v1/repos/${repoId}/runbox-env`, [`/v1/repos/${repoId}/runbox-env`]);
   const [showLog, setShowLog] = useState(false);
   const [editing, setEditing] = useState<string | null>(null);
+  const [jsonError, setJsonError] = useState<string | null>(null);
   const [mockOpen, setMockOpen] = useState<string | null>(null);
   if (q.isLoading) return <Section title={t('title')}><LoadingState rows={2} /></Section>;
   if (q.error) return <Section title={t('title')}><ErrorState error={q.error} /></Section>;
@@ -92,12 +93,18 @@ export function RunboxEnvSection({ repoId, canConfigure }: { repoId: string; can
         <DialogTitle>{t('editTitle')}</DialogTitle>
         <DialogContent>
           <Typography variant="body2" color="text.secondary" sx={{ mb: 1 }}>{t('editHint')}</Typography>
-          <TextField multiline minRows={16} fullWidth value={editing ?? ''} onChange={(e) => setEditing(e.target.value)} inputProps={{ style: { fontFamily: 'monospace', fontSize: 12 } }} />
+          <TextField multiline minRows={16} fullWidth value={editing ?? ''} onChange={(e) => { setEditing(e.target.value); setJsonError(null); }} inputProps={{ style: { fontFamily: 'monospace', fontSize: 12 } }} />
+          {jsonError && <Alert severity="error" sx={{ mt: 1 }}>{jsonError}</Alert>}
           {save.error && <ErrorState error={save.error} />}
         </DialogContent>
         <DialogActions>
           <Button onClick={() => setEditing(null)}>{t('cancel')}</Button>
-          <GlassButton onClick={() => { try { save.mutate({ profile: JSON.parse(editing ?? '{}') }, { onSuccess: () => setEditing(null) }); } catch { /* invalid JSON stays in the editor */ } }}>{t('save')}</GlassButton>
+          <GlassButton onClick={() => {
+            let profile: unknown;
+            try { profile = JSON.parse(editing ?? '{}'); } catch (e) { setJsonError(t('invalidJson', { error: (e as Error).message })); return; }
+            setJsonError(null);
+            save.mutate({ profile }, { onSuccess: () => setEditing(null) });
+          }}>{t('save')}</GlassButton>
         </DialogActions>
       </Dialog>
     </Section>

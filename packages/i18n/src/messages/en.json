@@ -521,7 +521,8 @@
       "editTitle": "Edit environment profile",
       "editHint": "JSON: commands, environment variables, mocks and scenarios. Secrets by name only (secretEnv: VARIABLE → secret name in Admin → Secrets).",
       "cancel": "Cancel",
-      "save": "Save"
+      "save": "Save",
+      "invalidJson": "Invalid JSON: {error}"
     }
   },
   "quality": {
@@ -1064,7 +1065,13 @@
       "restarting": "Building / restarting…",
       "starting": "Starting…",
       "iframe": "App running in the Runbox",
-      "noConsole": "No console output yet."
+      "noConsole": "No console output yet.",
+      "step": {
+        "done": "Step {n}: {label}",
+        "notFound": "Step {n}: {selector} not found ({label})",
+        "failed": "Step {n}: {error}",
+        "unreachable": "The preview page is not reachable"
+      }
     },
     "terminal": {
       "label": "Terminal",
@@ -1183,7 +1190,8 @@
       "unmatchedHint": "The app gets 404 for these calls. Ask the AI in chat to add a mock, or edit the environment on the project page.",
       "recent": "Recent calls",
       "noCalls": "No calls yet.",
-      "noMock": "no mock"
+      "noMock": "no mock",
+      "refresh": "Refresh"
     },
     "codeError": {
       "title": "The app does not start because of a code error",

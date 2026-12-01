@@ -1,7 +1,7 @@
 import { Alert, Box, Button, Card, Chip, Collapse, MenuItem, Stack, Table, TableBody, TableCell, TableHead, TableRow, TextField, Typography } from '@mui/material';
 import { useState } from 'react';
-import { api, ApiError, useApi, type RunboxEvent } from '@prq/api';
-import { ErrorState, GlassButton, LoadingState } from '@prq/ui';
+import { api, ApiError, useApi, useTz, type RunboxEvent } from '@prq/api';
+import { ErrorState, GlassButton, LoadingState, formatTime } from '@prq/ui';
 import { useTranslations } from '@prq/i18n';
 
 export interface GuideStep { action: string; selector?: string | null; value?: string | null; note?: string | null }
@@ -73,7 +73,9 @@ export function GuideCard({ sessionId, ready, guideVersion, onApplied }: { sessi
 /** What each mock stands in for (backend API or third-party host), who uses it, its data, calls received and scenarios. */
 export function MocksTab({ sessionId, ready, refreshKey }: { sessionId: string; ready: boolean; refreshKey: number }) {
   const t = useTranslations('runbox.data');
-  const q = useApi<any>(ready ? `/v1/runbox/${sessionId}/mocks?k=${refreshKey}` : null, { refetchInterval: 5000 });
+  const tz = useTz();
+  // Refreshed by session events (scenario switches, places opened) and on demand; no polling, so an idle database can sleep.
+  const q = useApi<any>(ready ? `/v1/runbox/${sessionId}/mocks?k=${refreshKey}` : null);
   const [open, setOpen] = useState<string | null>(null);
   const [error, setError] = useState<ApiError | null>(null);
   const setScenario = async (mockId: string, scenario: string) => {
@@ -132,10 +134,10 @@ export function MocksTab({ sessionId, ready, refreshKey }: { sessionId: string; 
         </Alert>
       )}
       <Card sx={{ p: 1.75 }}>
-        <Typography variant="h3" component="h2" sx={{ mb: 1 }}>{t('recent')}</Typography>
+        <Stack direction="row" alignItems="center" sx={{ mb: 1 }}><Typography variant="h3" component="h2" sx={{ flex: 1 }}>{t('recent')}</Typography><Button size="small" onClick={() => q.refetch()} disabled={q.isFetching}>{t('refresh')}</Button></Stack>
         {d.recent.length === 0 ? <Typography variant="body2" color="text.secondary">{t('noCalls')}</Typography> : d.recent.map((h: any, i: number) => (
           <Typography key={i} variant="body2" sx={{ fontFamily: 'monospace', fontSize: 12 }}>
-            {new Date(h.at).toLocaleTimeString()} · {h.method} {h.path} → {h.status} {h.mockId ? `· ${h.mockId}${h.scenario ? ` (${h.scenario})` : ''}` : `· ${t('noMock')}`}
+            {formatTime(h.at, tz)} · {h.method} {h.path} → {h.status} {h.mockId ? `· ${h.mockId}${h.scenario ? ` (${h.scenario})` : ''}` : `· ${t('noMock')}`}
           </Typography>
         ))}
       </Card>

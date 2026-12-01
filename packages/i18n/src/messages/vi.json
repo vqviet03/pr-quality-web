@@ -521,7 +521,8 @@
       "editTitle": "Sửa hồ sơ môi trường",
       "editHint": "JSON: lệnh, biến môi trường, mock và kịch bản. Khóa bí mật chỉ ghi tên (secretEnv: BIẾN → tên khóa trong Quản trị → Khóa bí mật).",
       "cancel": "Hủy",
-      "save": "Lưu"
+      "save": "Lưu",
+      "invalidJson": "JSON không hợp lệ: {error}"
     }
   },
   "quality": {
@@ -1064,7 +1065,13 @@
       "restarting": "Đang build / khởi động lại…",
       "starting": "Đang khởi động…",
       "iframe": "Ứng dụng đang chạy trong Runbox",
-      "noConsole": "Chưa có dòng console."
+      "noConsole": "Chưa có dòng console.",
+      "step": {
+        "done": "Bước {n}: {label}",
+        "notFound": "Bước {n}: không thấy {selector} ({label})",
+        "failed": "Bước {n}: {error}",
+        "unreachable": "Không truy cập được trang xem trước"
+      }
     },
     "terminal": {
       "label": "Terminal",
@@ -1183,7 +1190,8 @@
       "unmatchedHint": "Ứng dụng nhận 404 ở các lời gọi này. Nhờ AI thêm mock trong khung chat, hoặc sửa hồ sơ môi trường ở trang dự án.",
       "recent": "Lời gọi gần đây",
       "noCalls": "Chưa có lời gọi nào.",
-      "noMock": "không có mock"
+      "noMock": "không có mock",
+      "refresh": "Làm mới"
     },
     "codeError": {
       "title": "Ứng dụng không chạy vì lỗi trong code",
