@@ -15,7 +15,7 @@ export interface PrData {
 const Ctx = createContext<{ data: PrData; refetch: () => void } | null>(null);
 export const usePr = () => useContext(Ctx)!;
 
-const TABS = [['', 'overview'], ['requirements', 'requirements'], ['findings', 'findings'], ['evidence', 'evidence'], ['history', 'history']] as const;
+const TABS = [['', 'overview'], ['requirements', 'requirements'], ['findings', 'findings'], ['changes', 'changes'], ['solutions', 'solutions'], ['evidence', 'evidence'], ['history', 'history']] as const;
 
 /** PR detail frame. Access is re-checked by the API on every deep link; denial shows ACL-03 without PR content. */
 export function PrLayout() {
@@ -37,7 +37,7 @@ export function PrLayout() {
   }
   const d = q.data!;
   const rel = pathname.replace(`/quality/${id}`, '').replace(/^\//, '');
-  const tab = TABS.find(([k]) => k && rel.startsWith(k))?.[0] ?? (rel === '' ? '' : false);
+  const tab = TABS.find(([k]) => k && rel.startsWith(k))?.[0] ?? (rel.startsWith('fixes') ? 'solutions' : rel === '' ? '' : false);
   const run = d.latestRun;
   return (
     <Ctx.Provider value={{ data: d, refetch: () => q.refetch() }}>

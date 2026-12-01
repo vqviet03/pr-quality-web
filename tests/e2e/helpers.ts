@@ -30,7 +30,9 @@ export async function reviewedPr(user = 'minh-tran') {
   const wait = async () => {
     for (let i = 0; i < 120; i++) {
       const items = (await (await api.get('/v1/pulls')).json()).data.items;
-      if (items[0]?.review?.status === 'Completed') return items[0];
+      // The seeded PR (#128); fix tests may open more PRs, which then come first in the list.
+      const pr = items.find((p: any) => p.number === 128) ?? items[items.length - 1];
+      if (pr?.review?.status === 'Completed') return pr;
       await new Promise((r) => setTimeout(r, 1000));
     }
     throw new Error('review did not complete');
