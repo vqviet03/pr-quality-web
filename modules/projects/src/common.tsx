@@ -1,4 +1,4 @@
-import { Tab, Tabs } from '@mui/material';
+import { NavTabs } from '@prq/ui';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useTranslations } from '@prq/i18n';
 
@@ -18,12 +18,11 @@ export function RepoTabs({ id, canConfigure }: { id: string; canConfigure: boole
     { to: `/projects/${id}`, label: t('overview') },
     { to: `/quality?repo=${id}`, label: t('pulls') },
     { to: `/projects/${id}/map`, label: t('map') },
+    { to: `/projects/${id}/access`, label: t('access') },
     ...(canConfigure ? [{ to: `/projects/${id}/settings/triggers`, label: t('triggers') }, { to: `/projects/${id}/settings/checks`, label: t('checks') }] : []),
   ];
   const value = tabs.find((t) => t.to === pathname)?.to ?? false;
   return (
-    <Tabs value={value} onChange={(_, v) => navigate(v)} variant="scrollable" allowScrollButtonsMobile sx={{ mb: 2 }} aria-label={t('label')}>
-      {tabs.map((t) => <Tab key={t.to} value={t.to} label={t.label} />)}
-    </Tabs>
+    <NavTabs value={value} onChange={(v) => navigate(v)} label={t('label')} items={tabs.map((x) => ({ value: x.to, label: x.label }))} />
   );
 }

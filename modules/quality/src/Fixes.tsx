@@ -48,7 +48,7 @@ export function FixLegacyScope() {
 }
 
 /** Discussion on a solution: everyone who can read the repository can follow and reply. */
-function Thread({ s, refetch }: { s: any; refetch: () => void }) {
+function Thread({ s, refetch, canComment }: { s: any; refetch: () => void; canComment: boolean }) {
   const t = useTranslations('fix.thread');
   const tz = useTz();
   const [text, setText] = useState('');
@@ -64,10 +64,10 @@ function Thread({ s, refetch }: { s: any; refetch: () => void }) {
           </Box>
         ))}
       </Stack>
-      <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1} alignItems={{ sm: 'flex-start' }}>
+      {canComment && <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1} alignItems={{ sm: 'flex-start' }}>
         <TextField fullWidth multiline minRows={2} label={t('placeholder')} value={text} onChange={(e) => setText(e.target.value)} inputProps={{ maxLength: 4000, 'data-testid': 'comment-input' }} />
         <GlassButton disabled={!text.trim() || send.isPending} onClick={() => send.mutate({ body: text }, { onSuccess: () => { setText(''); refetch(); } })}>{t('send')}</GlassButton>
-      </Stack>
+      </Stack>}
       {send.error && <ErrorState error={send.error} />}
     </Section>
   );
@@ -128,7 +128,7 @@ export function FixProgress() {
         {s.solution.accepted ? <Typography data-testid="accepted">{t('acceptedBy', { name: s.solution.accepted.name, time: formatTime(s.solution.accepted.at, tz) })}</Typography> : (
           <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1} alignItems={{ sm: 'center' }}>
             <StatusChip tone="info" label={t('notAccepted')} />
-            {can('runbox') ? <GlassButton data-testid="accept" disabled={accept.isPending || s.solution.status === 'Proposing'} onClick={() => accept.mutate({})}>{t('acceptBtn')}</GlassButton> : <Typography variant="caption" color="text.secondary">{t('acceptDenied')}</Typography>}
+            {can('accept') ? <GlassButton data-testid="accept" disabled={accept.isPending || s.solution.status === 'Proposing'} onClick={() => accept.mutate({})}>{t('acceptBtn')}</GlassButton> : <Typography variant="caption" color="text.secondary">{t('acceptDenied')}</Typography>}
           </Stack>
         )}
         {accept.error && <ErrorState error={accept.error} />}
@@ -161,7 +161,7 @@ export function FixProgress() {
       <Section title={t('step3')}><GlassButton data-testid="to-publish" disabled={!s.solution.accepted || !s.publishOptions.some((o: any) => o.available)} onClick={() => navigate(`/quality/${pr.pr.id}/fixes/${fix}/publish`)}>{t('confirm')}</GlassButton>
         {!s.publishOptions.some((o: any) => o.available) && <Typography variant="caption" color="text.secondary" display="block" sx={{ mt: 1 }}>{s.publishOptions[0]?.reason}</Typography>}
       </Section>
-      <Thread s={s} refetch={() => q.refetch()} />
+      <Thread s={s} canComment={can('comment')} refetch={() => q.refetch()} />
     </>
   );
 }
