@@ -1354,6 +1354,18 @@
         "cache": "The repository summary and earlier turns are cached by Anthropic, so reading them again costs about 5–10% of the normal price.",
         "save": "Save context settings",
         "saved": "Saved. The next review uses these settings."
+      },
+      "geminiHelp": "Get an API key in Google AI Studio (aistudio.google.com → Get API key) and save it in Admin → Secrets as {secret}. Use this provider as a fallback for Claude (higher priority number) or as the main one.",
+      "presetGemini": {
+        "economy": {
+          "desc": "Gemini 3.1 Flash-Lite for everything"
+        },
+        "balanced": {
+          "desc": "Gemini 3.8 Flash for review and fixes"
+        },
+        "quality": {
+          "desc": "Gemini 3.1 Pro for review and fixes"
+        }
       }
     },
     "usage": {

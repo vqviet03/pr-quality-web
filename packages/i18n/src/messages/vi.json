@@ -1354,6 +1354,18 @@
         "cache": "Phần tóm tắt repository và các lượt đọc thêm được cache phía Anthropic, nên đọc lại chỉ tốn khoảng 5–10% giá.",
         "save": "Lưu cài đặt ngữ cảnh",
         "saved": "Đã lưu. Lượt review tiếp theo dùng cài đặt mới."
+      },
+      "geminiHelp": "Lấy API key ở Google AI Studio (aistudio.google.com → Get API key), lưu vào Quản trị → Khóa bí mật với tên {secret}. Có thể đặt nhà cung cấp này làm dự phòng cho Claude (ưu tiên lớn hơn) hoặc dùng chính.",
+      "presetGemini": {
+        "economy": {
+          "desc": "Gemini 3.1 Flash-Lite cho mọi việc"
+        },
+        "balanced": {
+          "desc": "Gemini 3.8 Flash cho review và sửa lỗi"
+        },
+        "quality": {
+          "desc": "Gemini 3.1 Pro cho review và sửa lỗi"
+        }
       }
     },
     "usage": {
