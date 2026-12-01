@@ -61,9 +61,9 @@
       "ProposalFailed": "Đề xuất lỗi"
     },
     "pr": {
-      "open": "Open",
-      "closed": "Closed",
-      "merged": "Merged"
+      "open": "Đang mở",
+      "closed": "Đã đóng",
+      "merged": "Đã merge"
     }
   },
   "errors": {
@@ -722,7 +722,7 @@
       "logs": "Log theo lượt chạy",
       "proposing": "Agent đang đề xuất phương án…",
       "solution": "Giải pháp {label} · {title}",
-      "recommended": "Đề xuất",
+      "recommended": "Khuyến nghị",
       "recheck": "Cần kiểm tra lại",
       "scope": "Phạm vi",
       "acceptance": "Điều kiện nghiệm thu",
@@ -737,8 +737,6 @@
       "othersNote": "Mặc định chỉ hiện phương án được đề xuất. Yêu cầu phương án khác để so sánh; mỗi phương án có định danh riêng.",
       "instruction": "Mô tả cách sửa mong muốn",
       "request": "Yêu cầu phương án",
-      "showChosen": "Chỉ phương án đã chọn",
-      "showAll": "Xem tất cả phương án",
       "agentTitle": "Agent giải thích",
       "agentHint": "Hỏi vì sao phát hiện xảy ra, bằng chứng nằm ở đâu, hoặc yêu cầu đổi cách sửa.",
       "you": "Bạn",
@@ -818,7 +816,6 @@
   },
   "fix": {
     "steps": {
-      "scope": "Duyệt phạm vi",
       "verify": "Kiểm tra",
       "publish": "Ghi Git",
       "accept": "Chấp nhận"

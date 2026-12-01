@@ -1,4 +1,4 @@
-import { Box, Button, type ButtonProps, Card, Link, Stack, Typography, useMediaQuery, useTheme } from '@mui/material';
+import { Box, Button, type ButtonProps, Card, Link, Stack, Tab, Tabs, Typography, useMediaQuery, useTheme } from '@mui/material';
 import ArrowForward from '@mui/icons-material/ArrowForward';
 import OpenInNew from '@mui/icons-material/OpenInNew';
 import { forwardRef, type ReactNode } from 'react';
@@ -105,3 +105,24 @@ export function formatTime(value: string | number | Date | null | undefined, tim
 }
 
 export const shortSha = (sha?: string | null) => (sha ? sha.slice(0, 7) : '—');
+
+/** Tabs: a tab bar on desktop; wrapping chips on phones, so every tab and the selected one stay visible without scrolling. */
+export function NavTabs({ value, items, onChange, label }: { value: string | false; items: { value: string; label: ReactNode }[]; onChange: (v: string) => void; label: string }) {
+  const mobile = useIsMobile();
+  if (mobile)
+    return (
+      <Stack role="tablist" aria-label={label} direction="row" useFlexGap flexWrap="wrap" spacing={0.75} sx={{ mb: 2 }}>
+        {items.map((i) => (
+          <Box component="button" type="button" key={i.value} role="tab" aria-selected={i.value === value} onClick={() => onChange(i.value)}
+            sx={(t) => ({ font: 'inherit', fontSize: 14, fontWeight: 600, cursor: 'pointer', borderRadius: 999, px: 1.5, py: 0.6, border: '1px solid',
+              borderColor: i.value === value ? 'primary.main' : 'divider', bgcolor: i.value === value ? 'primary.main' : 'transparent',
+              color: i.value === value ? t.palette.primary.contrastText : 'text.primary', '&:focus-visible': { outline: `2px solid ${t.palette.primary.main}`, outlineOffset: 2 } })}>{i.label}</Box>
+        ))}
+      </Stack>
+    );
+  return (
+    <Tabs value={value} onChange={(_, v) => onChange(v)} variant="scrollable" allowScrollButtonsMobile sx={{ mb: 2 }} aria-label={label}>
+      {items.map((i) => <Tab key={i.value} value={i.value} label={i.label} />)}
+    </Tabs>
+  );
+}

@@ -1,7 +1,7 @@
-import { Alert, Box, Button, Chip, Link, Stack, Tab, Tabs, TextField, Typography } from '@mui/material';
+import { Alert, Box, Button, Chip, Link, Stack, TextField, Typography } from '@mui/material';
 import { useEffect, useRef, useState } from 'react';
 import { Link as RouterLink, useNavigate, useParams, useSearchParams } from 'react-router-dom';
-import { CriterionChip, DiffView, EmptyState, ErrorState, ExternalLink, GlassButton, KeyValue, LoadingState, LogView, RunStatusChip, Section, SeverityChip, StatusChip, VerificationChip, formatTime, shortSha } from '@prq/ui';
+import { CriterionChip, DiffView, EmptyState, ErrorState, ExternalLink, GlassButton, KeyValue, LoadingState, LogView, NavTabs, RunStatusChip, Section, SeverityChip, StatusChip, VerificationChip, formatTime, shortSha } from '@prq/ui';
 import { api, ApiError, useAction, useApi, useTz, useLiveText } from '@prq/api';
 import { useTranslations } from '@prq/i18n';
 import { usePr } from './PrLayout';
@@ -26,9 +26,7 @@ export function FindingDetail() {
         <Typography variant="body2" color="text.secondary" sx={{ mb: 1 }}>PR #{pr.pr.number} · {f.filePath ?? '—'}{f.line ? `:${f.line}` : ''} · commit {shortSha(f.commitSha)}</Typography>
         <Stack direction="row" spacing={0.75} useFlexGap flexWrap="wrap"><SeverityChip value={f.severity} /><VerificationChip value={f.verification} />{f.category === 'duplication' && <StatusChip tone="info" label={t('duplication')} title={t('duplicationHint')} />}{f.stale && <StatusChip tone="neutral" label={t('staleAt', { sha: shortSha(pr.pr.headSha) })} />}</Stack>
       </Section>
-      <Tabs value={tab} onChange={(_, v) => setParams({ tab: v })} variant="scrollable" allowScrollButtonsMobile sx={{ mb: 2 }} aria-label={t('tabs')}>
-        {TABS.map(([k]) => <Tab key={k} value={k} label={t(`tab.${k}`)} />)}
-      </Tabs>
+      <NavTabs value={tab} onChange={(v) => setParams({ tab: v })} label={t('tabs')} items={TABS.map(([k]) => ({ value: k, label: t(`tab.${k}`) }))} />
       {tab === 'overview' && <OverviewTab d={d} />}
       {tab === 'code' && <CodeTab d={d} />}
       {tab === 'evidence' && <EvidenceTab d={d} />}
@@ -114,10 +112,8 @@ function SolutionsTab({ d }: { d: any }) {
   const { data: pr } = usePr();
   const t = useTranslations('quality.finding');
   const navigate = useNavigate();
-  const [all, setAll] = useState(false);
   const [instruction, setInstruction] = useState('');
   const q = useApi<any[]>(`/v1/findings/${d.finding.id}/solutions`);
-  void all;
   const propose = useAction<any, any>('post', `/v1/findings/${d.finding.id}/solutions`, [`/v1/findings/${d.finding.id}/solutions`]);
   const [opening, setOpening] = useState<string | null>(null);
   const [error, setError] = useState<ApiError | null>(null);
@@ -150,7 +146,6 @@ function SolutionsTab({ d }: { d: any }) {
         <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1}>
           <TextField label={t('instruction')} value={instruction} onChange={(e) => setInstruction(e.target.value)} />
           <GlassButton disabled={!canOperate || propose.isPending} onClick={() => propose.mutate({ instruction }, { onSuccess: () => setInstruction('') })}>{t('request')}</GlassButton>
-          <Button onClick={() => setAll((v) => !v)}>{all ? t('showChosen') : t('showAll')}</Button>
         </Stack>
         {propose.error && <ErrorState error={propose.error} />}
       </Section>

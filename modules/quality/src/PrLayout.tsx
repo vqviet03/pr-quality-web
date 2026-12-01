@@ -1,7 +1,7 @@
-import { Alert, Box, Button, Stack, Tab, Tabs } from '@mui/material';
+import { Alert, Box, Button, Stack } from '@mui/material';
 import { createContext, useContext, useState } from 'react';
 import { Link as RouterLink, Outlet, useLocation, useNavigate, useParams } from 'react-router-dom';
-import { ErrorState, GlassButton, LoadingState, PageHeader, PrStateChip, RunStatusChip, StatusChip, shortSha } from '@prq/ui';
+import { ErrorState, GlassButton, LoadingState, NavTabs, PageHeader, PrStateChip, RunStatusChip, StatusChip, shortSha } from '@prq/ui';
 import { api, useAction, useApi, type ApiError } from '@prq/api';
 import { useTranslations } from '@prq/i18n';
 
@@ -70,9 +70,8 @@ export function PrLayout() {
       {(rerun.error || err) && <ErrorState error={(rerun.error ?? err)!} />}
       {!d.pr.tracked && <Alert severity="info" sx={{ mb: 2, borderRadius: 1 }} data-testid="untracked-note">{t('untrackedNote')}</Alert>}
       {run?.status === 'WaitingQuota' && <Alert severity="warning" sx={{ mb: 2, borderRadius: 1 }} data-screen="STA-05">{t('quota', { detail: run.statusDetail ?? t('quotaDefault') })}</Alert>}
-      <Tabs value={tab} onChange={(_, v) => navigate(`/quality/${id}${v ? `/${v}` : ''}`)} variant="scrollable" allowScrollButtonsMobile sx={{ mb: 2 }} aria-label={t('tabs')}>
-        {TABS.map(([k, l]) => <Tab key={k} value={k} label={k === 'findings' ? t('findingsTab', { count: Object.values(d.findings).reduce((a, b) => a + b, 0) }) : t(`tab.${l}`)} />)}
-      </Tabs>
+      <NavTabs value={tab} onChange={(v) => navigate(`/quality/${id}${v ? `/${v}` : ''}`)} label={t('tabs')}
+        items={TABS.map(([k, l]) => ({ value: k, label: k === 'findings' ? t('findingsTab', { count: Object.values(d.findings).reduce((a, b) => a + b, 0) }) : t(`tab.${l}`) }))} />
       <Outlet />
     </Ctx.Provider>
   );
