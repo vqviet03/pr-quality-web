@@ -12,10 +12,11 @@ import { AuditPage } from './Audit';
 import { HealthPage } from './Health';
 import { GitServers } from './GitServers';
 import { SecretsPage } from './Secrets';
+import { CostsPage } from './costs/Costs';
 
 const PAGES = [
   ['organizations', 'members.manage'], ['roles', 'roles.manage'], ['git-servers', 'git.servers'], ['providers', 'providers.manage'], ['secrets', 'secrets.manage'],
-  ['usage', 'usage.view'], ['artifacts', 'retention.manage'], ['audit', 'audit.view'], ['health', 'ops.health'],
+  ['usage', 'usage.view'], ['costs', 'usage.view'], ['artifacts', 'retention.manage'], ['audit', 'audit.view'], ['health', 'ops.health'],
 ] as const;
 
 /** Admin portal. The API enforces every permission; the UI only hides what the role cannot use (STA-04). */
@@ -42,6 +43,7 @@ export default function AdminModule() {
         <Route path="providers" element={<Providers />} />
         <Route path="secrets" element={<SecretsPage />} />
         <Route path="usage" element={<UsagePage />} />
+        <Route path="costs" element={<CostsPage />} />
         <Route path="artifacts" element={<ArtifactsPolicy />} />
         <Route path="audit" element={<AuditPage />} />
         <Route path="health" element={<HealthPage />} />

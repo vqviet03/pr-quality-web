@@ -1094,7 +1094,8 @@
       "audit": "Nhật ký",
       "health": "Tình trạng",
       "label": "Quản trị",
-      "secrets": "Khóa bí mật"
+      "secrets": "Khóa bí mật",
+      "costs": "Chi phí"
     },
     "denied": {
       "title": "Không có quyền truy cập",
@@ -1362,6 +1363,374 @@
         "git_webhook": "Webhook secret của {name}",
         "git_app_token": "Token bot của {name}",
         "ai_api_key": "API key của {name}"
+      }
+    },
+    "costs": {
+      "title": "Chi phí dịch vụ",
+      "subtitle": "Tiền và mức dùng của mọi tài khoản dịch vụ đã kết nối: biểu đồ, từng dòng phí, nơi dùng và lịch sử.",
+      "tabsLabel": "Mục chi phí",
+      "tab": {
+        "overview": "Tổng quan",
+        "lines": "Chi tiết phí",
+        "usage": "Mức sử dụng",
+        "resources": "Nơi dùng",
+        "activity": "Lịch sử",
+        "connections": "Kết nối"
+      },
+      "range": {
+        "7d": "7 ngày",
+        "30d": "30 ngày",
+        "90d": "90 ngày",
+        "month": "Tháng này",
+        "lastMonth": "Tháng trước",
+        "year": "12 tháng"
+      },
+      "from": "Từ ngày",
+      "to": "Đến ngày",
+      "provider": "Dịch vụ",
+      "connection": "Kết nối",
+      "all": "Tất cả",
+      "other": "Khác",
+      "open": "Mở",
+      "cancel": "Hủy",
+      "providers": {
+        "anthropic": "Anthropic (Claude API)",
+        "vercel": "Vercel",
+        "neon": "Neon",
+        "gcp": "Google Cloud",
+        "github": "GitHub",
+        "app": "AI trong app (ước tính)"
+      },
+      "connectFirst": "Chưa kết nối tài khoản dịch vụ nào. Hiện mới có số liệu AI do app tự ước tính.",
+      "connectFirstAction": "Kết nối",
+      "ack": "Đã xem",
+      "alert": "{name}: đã dùng {pct}% ngân sách tháng {month} ({spent} / {budget}).",
+      "kpi": {
+        "range": "Chi phí {days} ngày",
+        "noPrevious": "Chưa có kỳ trước để so sánh",
+        "change": "{pct}% so với kỳ trước ({prev})",
+        "credits": "Được miễn / giảm trừ",
+        "gross": "Giá gốc {gross} · trung bình {avg}/ngày",
+        "month": "Tháng này",
+        "forecast": "Dự báo cuối tháng {forecast}",
+        "forecastBudget": "Dự báo {forecast} · ngân sách {budget}",
+        "app": "AI trong app (ước tính)",
+        "appCalls": "{calls} lượt gọi trong kỳ",
+        "appVsActual": "{calls} lượt gọi · Anthropic báo {actual}"
+      },
+      "chart": {
+        "title": "Chi phí theo thời gian",
+        "groupBy": "Nhóm theo",
+        "granularity": "Mỗi cột",
+        "empty": "Chưa có chi phí trong khoảng này.",
+        "showChart": "▤ Xem biểu đồ",
+        "showTable": "▦ Xem bảng"
+      },
+      "group": {
+        "provider": "Dịch vụ",
+        "connection": "Kết nối",
+        "service": "Hạng mục",
+        "resource": "Tài nguyên",
+        "model": "Model",
+        "sku": "SKU / dòng phí",
+        "region": "Vùng"
+      },
+      "gran": {
+        "day": "Ngày",
+        "week": "Tuần",
+        "month": "Tháng",
+        "hour48": "Giờ (48 giờ qua)"
+      },
+      "byConnection": "Theo tài khoản",
+      "mtd": "Tháng này",
+      "forecast": "Dự báo",
+      "credits": "Được miễn",
+      "budgetUse": "Đã dùng {pct}% ngân sách {budget}",
+      "syncedAt": "đồng bộ {time}",
+      "neverSynced": "chưa đồng bộ",
+      "top": {
+        "services": "Hạng mục tốn nhiều nhất",
+        "resources": "Tài nguyên tốn nhiều nhất",
+        "models": "Theo model",
+        "skus": "Dòng phí lớn nhất",
+        "regions": "Theo vùng",
+        "app": "AI trong app theo model"
+      },
+      "creditsNote": "giá gốc {gross}, miễn {credits}",
+      "calls": "{n} lượt gọi",
+      "status": {
+        "ok": "Ổn",
+        "warning": "Có cảnh báo",
+        "error": "Lỗi",
+        "pending": "Chờ đồng bộ",
+        "syncing": "Đang đồng bộ",
+        "disabled": "Đã tắt"
+      },
+      "lines": {
+        "title": "Từng dòng phí",
+        "csv": "Tải CSV",
+        "search": "Tìm",
+        "service": "Hạng mục",
+        "model": "Model",
+        "sort": "Sắp xếp",
+        "sortBy": {
+          "day": "Ngày mới nhất",
+          "cost": "Tốn nhất",
+          "quantity": "Dùng nhiều nhất",
+          "service": "Hạng mục"
+        },
+        "summary": "{n} dòng · phải trả {cost} · giá gốc {gross} · được miễn {credits}",
+        "empty": "Không có dòng phí nào khớp bộ lọc."
+      },
+      "col": {
+        "day": "Ngày",
+        "service": "Hạng mục",
+        "sku": "Dòng phí",
+        "resource": "Tài nguyên",
+        "quantity": "Lượng dùng",
+        "gross": "Giá gốc",
+        "credits": "Miễn/giảm",
+        "cost": "Phải trả",
+        "model": "Model",
+        "calls": "Lượt gọi",
+        "input": "Token vào",
+        "output": "Token ra",
+        "cacheRead": "Đọc cache",
+        "cacheWrite": "Ghi cache",
+        "name": "Tên",
+        "kind": "Loại",
+        "status": "Trạng thái",
+        "createdBy": "Tạo bởi",
+        "lastUsed": "Dùng lần cuối",
+        "mtd": "Phí tháng này",
+        "usage30d": "Dùng 30 ngày",
+        "time": "Thời điểm",
+        "trigger": "Kích hoạt",
+        "range": "Khoảng dữ liệu",
+        "counts": "Dữ liệu",
+        "duration": "Thời gian"
+      },
+      "usage": {
+        "title": "Mức sử dụng",
+        "metric": "Chỉ số",
+        "gauge": "Chỉ số này là mức tại thời điểm đồng bộ (dung lượng), không cộng dồn.",
+        "empty": "Chưa có số liệu sử dụng.",
+        "app": "Token AI app tự đếm (theo model)"
+      },
+      "metric": {
+        "input_tokens": "Token vào",
+        "output_tokens": "Token ra",
+        "cache_read_tokens": "Token đọc cache",
+        "cache_write_tokens": "Token ghi cache",
+        "web_search_requests": "Lượt tìm web",
+        "claude_code_sessions": "Phiên Claude Code",
+        "compute_hours": "Giờ compute",
+        "active_hours": "Giờ database thức",
+        "written_gb": "Dữ liệu ghi",
+        "transfer_gb": "Dữ liệu truyền ra",
+        "storage_gb": "Dung lượng lưu",
+        "actions_minutes": "Phút GitHub Actions",
+        "gcp_usage": "Lượng dùng Google Cloud"
+      },
+      "resources": {
+        "title": "Nơi dùng tài khoản",
+        "hint": "API key, workspace, project, database, VM, dịch vụ Cloud Run, repo… mỗi tài khoản đang dùng ở đâu, ai tạo, dùng lần cuối khi nào và tốn bao nhiêu.",
+        "empty": "Chưa có tài nguyên nào (đồng bộ một kết nối trước).",
+        "never": "Chưa thấy dùng",
+        "idle": "Không dùng {days} ngày"
+      },
+      "kind": {
+        "api_key": "API key",
+        "workspace": "Workspace",
+        "member": "Thành viên",
+        "claude_code_user": "Người dùng Claude Code",
+        "project": "Project",
+        "compute": "Compute (database)",
+        "branch": "Branch",
+        "vm": "Máy ảo",
+        "cloud_run": "Dịch vụ Cloud Run",
+        "service": "Dịch vụ Google",
+        "repo": "Repo"
+      },
+      "activity": {
+        "title": "Lịch sử sử dụng",
+        "empty": "Không có hoạt động nào trong khoảng này.",
+        "sync": "Đồng bộ ({trigger})",
+        "alert": "Vượt {pct} ngân sách {month}",
+        "aiCall": "{role} · {model} · {input} vào / {output} ra"
+      },
+      "activityKind": {
+        "deployment": "Deploy",
+        "workflow_run": "Workflow",
+        "db_operation": "Database",
+        "claude_code": "Claude Code",
+        "ai_call": "Gọi AI",
+        "sync": "Đồng bộ",
+        "alert": "Cảnh báo"
+      },
+      "trigger": {
+        "initial": "lần đầu",
+        "manual": "thủ công",
+        "schedule": "theo lịch",
+        "settings": "đổi cài đặt"
+      },
+      "counts": "{c} phí · {u} dùng · {r} nơi dùng · {a} hoạt động",
+      "nextSync": "lần tới {time}",
+      "dataRange": "dữ liệu {from} → {to}",
+      "every": "mỗi {h} giờ",
+      "secretHint": "khóa {hint}",
+      "vmAccount": "dùng service account của VM",
+      "budget": "ngân sách {v}/tháng",
+      "account": {
+        "organization": "Tổ chức",
+        "user": "Tài khoản",
+        "team": "Team",
+        "teamSlug": "Slug",
+        "plan": "Gói",
+        "billingAccount": "Billing account",
+        "currency": "Tiền tệ",
+        "lastExport": "Lần xuất cuối",
+        "auth": "Xác thực",
+        "login": "Token của",
+        "account": "Tài khoản",
+        "type": "Loại"
+      },
+      "conn": {
+        "title": "Tài khoản dịch vụ đã kết nối",
+        "add": "Kết nối tài khoản",
+        "hint": "Khóa được mã hóa và không bao giờ hiển thị lại. App chỉ đọc báo cáo chi phí và sử dụng; việc đọc không làm phát sinh phí.",
+        "empty": "Chưa có kết nối",
+        "emptyBody": "Kết nối Anthropic, Vercel, Neon, Google Cloud hoặc GitHub để theo dõi chi phí tại đây.",
+        "syncNow": "Đồng bộ ngay",
+        "test": "Kiểm tra",
+        "testOk": "Kết nối hoạt động.",
+        "edit": "Sửa",
+        "enabled": "Bật",
+        "delete": "Xóa",
+        "runs": "Lịch sử đồng bộ",
+        "hideRuns": "Ẩn lịch sử",
+        "deleteTitle": "Xóa kết nối {name}?",
+        "deleteBody": "Khóa và toàn bộ dữ liệu chi phí đã đồng bộ của kết nối này sẽ bị xóa. Tài khoản bên dịch vụ không bị ảnh hưởng.",
+        "editTitle": "Sửa kết nối {name}",
+        "name": "Tên hiển thị",
+        "keepSecret": "Để trống nếu giữ khóa hiện tại.",
+        "secretStored": "Lưu mã hóa, chỉ dùng để đọc báo cáo.",
+        "gcpSecret": "Để trống để dùng service account của VM (khuyên dùng), hoặc dán nội dung file JSON key.",
+        "budget": "Ngân sách tháng (USD)",
+        "budgetHelp": "Để trống nếu không đặt",
+        "alertPct": "Cảnh báo khi đạt (%)",
+        "interval": "Đồng bộ mỗi (giờ)",
+        "intervalHelp": "Thưa hơn giúp database Neon được ngủ lâu hơn",
+        "backfill": "Lấy dữ liệu cũ (ngày)",
+        "showHelp": "Cách lấy khóa",
+        "hideHelp": "Ẩn hướng dẫn",
+        "connect": "Kiểm tra và kết nối",
+        "save": "Lưu",
+        "testing": "Đang kiểm tra…"
+      },
+      "secretLabel": {
+        "anthropic": "Admin API key (sk-ant-admin…)",
+        "vercel": "Access token",
+        "neon": "API key",
+        "gcp": "Khóa service account (JSON, tùy chọn)",
+        "github": "Fine-grained token"
+      },
+      "setting": {
+        "vercel": {
+          "teamId": "Team ID"
+        },
+        "neon": {
+          "orgId": "Organization ID"
+        },
+        "gcp": {
+          "billingTable": "Bảng billing export",
+          "queryProject": "Project chạy truy vấn",
+          "resourceProjects": "Project cần liệt kê tài nguyên",
+          "regions": "Vùng Cloud Run"
+        },
+        "github": {
+          "account": "Tài khoản / tổ chức",
+          "accountType": "Loại",
+          "repos": "Repo cần xem lịch sử workflow"
+        },
+        "option": {
+          "user": "Tài khoản cá nhân",
+          "org": "Tổ chức"
+        }
+      },
+      "settingHelp": {
+        "vercel": {
+          "teamId": "Team Settings → General → Team ID. Để trống nếu dùng tài khoản cá nhân."
+        },
+        "neon": {
+          "orgId": "Chỉ cần khi dùng API key của tổ chức."
+        },
+        "gcp": {
+          "billingTable": "Dạng project.dataset.gcp_billing_export_v1_XXXXXX_XXXXXX_XXXXXX",
+          "queryProject": "Mặc định là project chứa bảng.",
+          "resourceProjects": "Cách nhau bằng dấu phẩy, ví dụ eesp-511509.",
+          "regions": "Mặc định us-west1."
+        },
+        "github": {
+          "repos": "Cách nhau bằng dấu phẩy, ví dụ pr-quality-api,pr-quality-web. Repo có phí Actions được thêm tự động."
+        }
+      },
+      "help": {
+        "anthropic": {
+          "title": "Tạo Admin API key trên Claude Console",
+          "steps": {
+            "1": "Mở platform.claude.com → Settings → Organization. Nếu đang là tài khoản cá nhân, tạo tổ chức trước (miễn phí).",
+            "2": "Vào Settings → Admin keys → Create admin key, đặt tên ví dụ cqe-cost-reader.",
+            "3": "Sao chép khóa (bắt đầu bằng sk-ant-admin…). Khóa chỉ hiện một lần.",
+            "4": "Dán vào ô bên dưới. App chỉ gọi các API báo cáo: chi phí, token, API key, workspace, Claude Code."
+          },
+          "note": "Chỉ chủ hoặc quản trị viên tổ chức tạo được Admin key. Gọi API báo cáo không tốn tiền."
+        },
+        "vercel": {
+          "title": "Tạo access token Vercel",
+          "steps": {
+            "1": "Mở vercel.com → Account Settings → Tokens.",
+            "2": "Create Token: đặt tên cqe-cost-reader, Scope chọn team của bạn (ví dụ vqv1), đặt hạn tùy ý.",
+            "3": "Sao chép token và dán vào bên dưới.",
+            "4": "Lấy Team ID ở Team Settings → General → Team ID."
+          },
+          "note": "Gói Hobby không bị tính tiền nhưng vẫn thấy lượng dùng (băng thông, request, phút build) để biết còn cách giới hạn miễn phí bao xa."
+        },
+        "neon": {
+          "title": "Tạo API key Neon",
+          "steps": {
+            "1": "Mở console.neon.tech → Account settings → API keys (hoặc Organization settings → API keys).",
+            "2": "Create new API key, đặt tên cqe-cost-reader.",
+            "3": "Sao chép khóa và dán vào bên dưới (nếu là khóa của tổ chức, điền thêm Organization ID)."
+          },
+          "note": "Gói Free không có hóa đơn nên app theo dõi lượng dùng: giờ compute, thời gian database thức, dữ liệu ghi và truyền, dung lượng, và mỗi lần database thức dậy."
+        },
+        "gcp": {
+          "title": "Bật billing export sang BigQuery",
+          "steps": {
+            "1": "Google Cloud Console → Billing → Billing export → BigQuery export → Standard usage cost → Edit settings.",
+            "2": "Chọn project (ví dụ eesp-511509), tạo dataset billing_export ở US, rồi Save. Dữ liệu đầu tiên xuất hiện sau vài giờ.",
+            "3": "Bảng có tên dạng project.billing_export.gcp_billing_export_v1_XXXXXX_XXXXXX_XXXXXX: chép vào ô Bảng billing export.",
+            "4": "Cấp quyền cho service account của VM (prq-vm@…): BigQuery Data Viewer trên dataset, BigQuery Job User trên project; thêm Cloud Run Viewer và Compute Viewer để liệt kê tài nguyên. Để trống ô khóa.",
+            "5": "Hoặc tạo service account riêng với các quyền trên, tải khóa JSON và dán vào ô khóa."
+          },
+          "note": "Đây là nguồn chi phí chi tiết duy nhất Google cung cấp. Truy vấn nằm trong mức miễn phí của BigQuery. Tiền VND được quy đổi sang USD theo tỷ giá Google ghi trong export."
+        },
+        "github": {
+          "title": "Tạo fine-grained token GitHub",
+          "steps": {
+            "1": "GitHub → Settings → Developer settings → Personal access tokens → Fine-grained tokens → Generate new token.",
+            "2": "Account permissions: Plan → Read-only (để đọc phí và phút Actions).",
+            "3": "Repository access: chọn các repo cần xem; Repository permissions: Actions → Read-only.",
+            "4": "Sao chép token, dán vào bên dưới và nhập tên tài khoản (ví dụ vqviet03)."
+          },
+          "note": "Với tổ chức, chọn loại Tổ chức; token cần quyền quản trị billing của tổ chức."
+        }
+      },
+      "dur": {
+        "ms": "{v} ms",
+        "s": "{v} giây",
+        "min": "{v} phút"
       }
     }
   }
