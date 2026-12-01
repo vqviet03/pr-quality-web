@@ -4,6 +4,7 @@ import { ErrorState, ExternalLink, GlassButton, KeyValue, LoadingState, PageHead
 import { useAction, useApi, useTz } from '@prq/api';
 import { useTranslations } from '@prq/i18n';
 import { accessTone, RepoTabs, type RepoDto } from './common';
+import { RunboxEnvSection } from './RunboxEnv';
 
 /** GIT-03 · /projects/:id — repo overview, PRs, review history, CI and visible configuration. */
 export function ProjectDetail() {
@@ -66,6 +67,7 @@ export function ProjectDetail() {
         )}
         {settings.error && <ErrorState error={settings.error} />}
       </Section>
+      <RunboxEnvSection repoId={id!} canConfigure={canConfigure} />
     </>
   );
 }

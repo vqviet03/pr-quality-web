@@ -11,8 +11,53 @@ import { ErrorState, StatusChip, useIsMobile } from '@prq/ui';
 import { useTranslations } from '@prq/i18n';
 
 /** Web: the real app at the chosen route inside an iframe, scaled to fit the container so it never clips on mobile. */
-export function WebTool({ sessionId, previewBase, routes, viewports, settings, saveSettings, envVersion, reloadKey, status }: {
+const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+
+type StepMessages = { notFound: (n: number, selector: string, label: string) => string; done: (n: number, label: string) => string; failed: (n: number, error: string) => string; unreachable: string };
+
+const loaded = (frame: HTMLIFrameElement) => new Promise<void>((resolve) => {
+  const done = () => { frame.removeEventListener('load', done); resolve(); };
+  frame.addEventListener('load', done);
+  setTimeout(done, 15_000);
+});
+
+/** Runs a place-to-check's steps inside the same-origin preview document: click, fill, select, wait, goto. */
+async function runSteps(frame: HTMLIFrameElement, steps: { action: string; selector?: string | null; value?: string | null; note?: string | null }[], log: (level: string, text: string) => void, m: StepMessages) {
+  for (const [i, s] of steps.entries()) {
+    const doc = frame.contentDocument;
+    if (!doc) { log('error', m.unreachable); return; }
+    const label = s.note ?? `${s.action} ${s.selector ?? ''}`;
+    const find = async () => { for (let k = 0; k < 20; k++) { const el = s.selector ? doc.querySelector(s.selector) : null; if (el) return el as HTMLElement; await sleep(150); } return null; };
+    try {
+      if (s.action === 'wait') { await sleep(Math.min(Number(s.value) || 500, 10_000)); log('info', m.done(i + 1, label)); continue; }
+      if (s.action === 'goto') {
+        // A real navigation (works without a client-side router); relative to the preview's <base>, then wait for the page.
+        const next = loaded(frame);
+        frame.contentWindow?.location.assign((s.value ?? '/').replace(/^\//, ''));
+        await next;
+        log('info', m.done(i + 1, label));
+        continue;
+      }
+      const el = await find();
+      if (!el) { log('error', m.notFound(i + 1, s.selector ?? '', label)); continue; }
+      el.scrollIntoView({ block: 'center' });
+      if (s.action === 'click') el.click();
+      else if (s.action === 'fill' || s.action === 'select') {
+        const input = el as HTMLInputElement;
+        const proto = Object.getPrototypeOf(input);
+        Object.getOwnPropertyDescriptor(proto, 'value')?.set?.call(input, s.value ?? '');
+        input.dispatchEvent(new Event('input', { bubbles: true }));
+        input.dispatchEvent(new Event('change', { bubbles: true }));
+      }
+      log('info', m.done(i + 1, label));
+      await sleep(250);
+    } catch (e) { log('error', m.failed(i + 1, (e as Error).message)); }
+  }
+}
+
+export function WebTool({ sessionId, previewBase, routes, viewports, settings, saveSettings, envVersion, reloadKey, status, steps }: {
   sessionId: string; previewBase: string; routes: string[]; viewports: number[][]; settings: any; saveSettings: (s: any) => void; envVersion: number; reloadKey: number; status: string;
+  steps?: { nonce: number; target: { route: string; title: string; steps: { action: string; selector?: string | null; value?: string | null; note?: string | null }[] } } | null;
 }) {
   const box = useRef<HTMLDivElement>(null);
   const frame = useRef<HTMLIFrameElement>(null);
@@ -34,6 +79,20 @@ export function WebTool({ sessionId, previewBase, routes, viewports, settings, s
     const onMsg = (e: MessageEvent) => { if (e.source === frame.current?.contentWindow && e.data?.prqConsole) setLines((l) => [...l.slice(-199), { level: e.data.level, text: e.data.text, v: envVersion }]); };
     window.addEventListener('message', onMsg); return () => window.removeEventListener('message', onMsg);
   }, [envVersion]);
+  // A place-to-check sets the route (and viewport) through the session settings; follow it.
+  useEffect(() => { if (settings.route && settings.route !== route) setRoute(settings.route); }, [settings.route]); // eslint-disable-line react-hooks/exhaustive-deps
+  const ranFor = useRef<number | null>(null);
+  const onFrameLoad = () => {
+    if (!steps || ranFor.current === steps.nonce || !frame.current) return;
+    ranFor.current = steps.nonce;
+    setLines((l) => [...l.slice(-199), { level: 'info', text: `▶ ${steps.target.title}`, v: envVersion }]);
+    void runSteps(frame.current, steps.target.steps, (level, text) => setLines((l) => [...l.slice(-199), { level, text, v: envVersion }]), {
+      notFound: (n, selector, label) => t('step.notFound', { n, selector, label }), done: (n, label) => t('step.done', { n, label }),
+      failed: (n, error) => t('step.failed', { n, error }), unreachable: t('step.unreachable'),
+    });
+    if (steps.target.steps.length > 0) setConsoleOpen(true);
+  };
+  useEffect(() => { if (steps && frame.current?.contentDocument?.readyState === 'complete' && route === steps.target.route) onFrameLoad(); }, [steps?.nonce]); // eslint-disable-line react-hooks/exhaustive-deps
   const scale = width > 0 ? Math.min(1, width / vw) : 1;
   const src = `${previewBase}${route.replace(/^\//, '')}`;
   const ready = status === 'Ready';
@@ -46,7 +105,7 @@ export function WebTool({ sessionId, previewBase, routes, viewports, settings, s
         <Tooltip title={t('reload')}><IconButton size="small" aria-label={t('reload')} onClick={() => frame.current?.contentWindow?.location.reload()}><Refresh fontSize="small" /></IconButton></Tooltip>
         <FormControl size="small" sx={{ minWidth: 150, flex: 1 }}>
           <InputLabel id="rb-route">{t('route')}</InputLabel>
-          <Select labelId="rb-route" label={t('route')} value={route} onChange={(e) => { setRoute(e.target.value); saveSettings({ ...settings, route: e.target.value }); }}>{routes.map((r) => <MenuItem key={r} value={r}>{r}</MenuItem>)}</Select>
+          <Select labelId="rb-route" label={t('route')} value={route} onChange={(e) => { setRoute(e.target.value); saveSettings({ ...settings, route: e.target.value }); }}>{[...new Set([...routes, route])].map((r) => <MenuItem key={r} value={r}>{r}</MenuItem>)}</Select>
         </FormControl>
         <FormControl size="small" sx={{ minWidth: 130 }}>
           <InputLabel id="rb-vp">{t('viewport')}</InputLabel>
@@ -63,7 +122,7 @@ export function WebTool({ sessionId, previewBase, routes, viewports, settings, s
       <Box ref={box} sx={{ width: '100%', overflow: 'hidden' }}>
         <Box sx={(t) => ({ width: vw * scale, height: vh * scale, border: `1px solid ${t.palette.prq.line}`, borderRadius: 1, overflow: 'hidden', position: 'relative', bgcolor: '#fff', mx: 'auto' })}>
           {!ready && <Box sx={{ position: 'absolute', inset: 0, zIndex: 1, display: 'grid', placeItems: 'center', bgcolor: 'rgba(237,245,255,0.85)' }}><StatusChip tone={status === 'Failed' ? 'error' : 'info'} label={status === 'Failed' ? t('failed') : status === 'Restarting' ? t('restarting') : t('starting')} /></Box>}
-          <iframe ref={frame} key={`${reloadKey}-${route}`} title={t('iframe')} src={src} data-testid="runbox-preview"
+          <iframe ref={frame} key={`${reloadKey}-${route}-${steps?.nonce ?? 0}`} title={t('iframe')} src={src} data-testid="runbox-preview" onLoad={onFrameLoad}
             style={{ width: vw, height: vh, border: 0, transform: `scale(${scale})`, transformOrigin: '0 0', display: 'block' }} />
         </Box>
       </Box>
