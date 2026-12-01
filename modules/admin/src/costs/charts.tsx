@@ -1,5 +1,6 @@
 import { Box, Stack, Table, TableBody, TableCell, TableHead, TableRow, Typography, useTheme } from '@mui/material';
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { useTranslations } from '@prq/i18n';
 
 /** Validated categorical palette (fixed order, light and dark steps of the same hues). Slot 9 is the neutral "other". */
 const SERIES = {
@@ -135,6 +136,7 @@ export function StackedBars({ buckets, series, format, bucketLabel, height = 240
 }
 
 function Legend({ items, onToggleTable, showTable }: { items: { key: string; label: string; color: string }[]; onToggleTable: () => void; showTable: boolean }) {
+  const t = useTranslations('admin.costs.chart');
   return (
     <Stack direction="row" spacing={1.5} useFlexGap flexWrap="wrap" alignItems="center" sx={{ mb: 1 }}>
       {items.map((i) => (
@@ -146,7 +148,7 @@ function Legend({ items, onToggleTable, showTable }: { items: { key: string; lab
       <Box sx={{ flex: 1 }} />
       <Typography component="button" type="button" variant="caption" onClick={onToggleTable}
         sx={{ border: 0, background: 'none', color: 'primary.main', cursor: 'pointer', textDecoration: 'underline', p: 0 }}>
-        {showTable ? '▤ Biểu đồ / Chart' : '▦ Bảng / Table'}
+        {showTable ? t('showChart') : t('showTable')}
       </Typography>
     </Stack>
   );

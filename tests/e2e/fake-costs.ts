@@ -15,6 +15,7 @@ export function startFakeCosts(): Promise<Server> {
     const p = url.pathname;
     const json = (o: unknown, status = 200) => { res.writeHead(status, { 'content-type': 'application/json' }); res.end(JSON.stringify(o)); };
     if (p.startsWith('/anthropic') && req.headers['x-api-key'] !== 'sk-ant-admin01-e2e') return json({ error: { message: 'invalid x-api-key' } }, 401);
+    if (p.startsWith('/vercel') && req.headers.authorization !== 'Bearer vercel_e2e') return json({ error: { message: 'Not authorized' } }, 403);
     const an = '/anthropic/v1/organizations';
     const nowMs = Date.now();
     switch (p) {

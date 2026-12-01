@@ -1422,7 +1422,9 @@
         "title": "Cost over time",
         "groupBy": "Group by",
         "granularity": "Each bar",
-        "empty": "No cost in this range."
+        "empty": "No cost in this range.",
+        "showChart": "▤ Show chart",
+        "showTable": "▦ Show table"
       },
       "group": {
         "provider": "Service",
@@ -1724,6 +1726,11 @@
           },
           "note": "For an organization choose Organization; the token needs billing admin rights there."
         }
+      },
+      "dur": {
+        "ms": "{v} ms",
+        "s": "{v} s",
+        "min": "{v} min"
       }
     }
   }

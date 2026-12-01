@@ -1422,7 +1422,9 @@
         "title": "Chi phí theo thời gian",
         "groupBy": "Nhóm theo",
         "granularity": "Mỗi cột",
-        "empty": "Chưa có chi phí trong khoảng này."
+        "empty": "Chưa có chi phí trong khoảng này.",
+        "showChart": "▤ Xem biểu đồ",
+        "showTable": "▦ Xem bảng"
       },
       "group": {
         "provider": "Dịch vụ",
@@ -1724,6 +1726,11 @@
           },
           "note": "Với tổ chức, chọn loại Tổ chức; token cần quyền quản trị billing của tổ chức."
         }
+      },
+      "dur": {
+        "ms": "{v} ms",
+        "s": "{v} giây",
+        "min": "{v} phút"
       }
     }
   }

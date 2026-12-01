@@ -422,7 +422,7 @@ function Activity({ filters }: { filters: Filters }) {
   const [page, setPage] = useState(1);
   const [open, setOpen] = useState<string | null>(null);
   const q = useApi<any>(`/v1/admin/costs/activity${qs({ ...filters, kind, q: search, page })}`);
-  const dur = (ms: number | null) => (ms === null || ms === undefined ? '' : ms < 1000 ? `${ms} ms` : ms < 60_000 ? `${num(ms / 1000, 1)} s` : `${num(ms / 60_000, 1)} ph`);
+  const dur = (ms: number | null) => (ms === null || ms === undefined ? '' : ms < 1000 ? t('dur.ms', { v: ms }) : ms < 60_000 ? t('dur.s', { v: num(ms / 1000, 1) }) : t('dur.min', { v: num(ms / 60_000, 1) }));
   return (
     <Section title={t('activity.title')}>
       <Stack direction="row" spacing={1} useFlexGap flexWrap="wrap" sx={{ mb: 2 }}>

@@ -4,16 +4,21 @@ import { apiAs, login, noHorizontalScroll } from './helpers';
 import { startFakeCosts } from './fake-costs';
 
 let fake: Server | null = null;
+const created: string[] = [];
 
 test.beforeAll(async () => {
-  fake = await startFakeCosts().catch(() => null);   // another worker/project may already serve the port
+  // Another project (desktop / mobile-390) may already serve the fake on this port; any other start error fails the suite.
+  fake = await startFakeCosts().catch((e: NodeJS.ErrnoException) => { if (e.code === 'EADDRINUSE') return null; throw e; });
   const api = await apiAs('minh-tran');
   const existing = (await (await api.get('/v1/admin/costs/connections')).json()).data as any[];
-  if (!existing.some((c) => c.provider === 'anthropic')) {
-    const r = await api.post('/v1/admin/costs/connections', { data: { provider: 'anthropic', name: 'Anthropic', secret: 'sk-ant-admin01-e2e', monthlyBudgetUsd: 10, alertPercent: 50 } });
+  for (const body of [
+    { provider: 'anthropic', name: 'Anthropic e2e', secret: 'sk-ant-admin01-e2e', monthlyBudgetUsd: 10, alertPercent: 50 },
+    { provider: 'neon', name: 'Neon e2e', secret: 'neon_e2e' },
+  ]) {
+    if (existing.some((c) => c.name === body.name)) continue;
+    const r = await api.post('/v1/admin/costs/connections', { data: body });
     expect(r.ok(), await r.text()).toBeTruthy();
-    const n = await api.post('/v1/admin/costs/connections', { data: { provider: 'neon', name: 'Neon', secret: 'neon_e2e' } });
-    expect(n.ok(), await n.text()).toBeTruthy();
+    created.push((await r.json()).data.id);
   }
   for (let i = 0; i < 60; i++) {
     const conns = (await (await api.get('/v1/admin/costs/connections')).json()).data as any[];
@@ -23,7 +28,13 @@ test.beforeAll(async () => {
   await api.dispose();
 });
 
-test.afterAll(async () => { fake?.close(); });
+test.afterAll(async () => {
+  // Leave the shared dev database as it was: remove the connections (and their synced data) this file created.
+  const api = await apiAs('minh-tran');
+  for (const id of created.splice(0)) await api.delete(`/v1/admin/costs/connections/${id}`);
+  await api.dispose();
+  fake?.close();
+});
 
 test('cost overview shows totals, a chart with hover details, budgets and top lists', async ({ page }) => {
   await login(page, 'minh-tran');
@@ -34,7 +45,7 @@ test('cost overview shows totals, a chart with hover details, budgets and top li
   await expect(chart).toBeVisible();
   await chart.hover({ position: { x: (await chart.boundingBox())!.width - 30, y: 120 } });
   await expect(page.getByRole('status').filter({ hasText: 'Anthropic' })).toBeVisible();
-  await page.getByText('▦ Bảng / Table').click();
+  await page.getByText('▦ Xem bảng').click();
   await expect(page.getByRole('table', { name: 'Chi phí theo thời gian' })).toBeVisible();
   await expect(page.getByText('Theo tài khoản')).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Theo model', exact: true })).toBeVisible();
@@ -59,15 +70,26 @@ test('cost tabs: charge lines, usage, where used, history and connections', asyn
 });
 
 test('connecting an account from the form tests the key first', async ({ page }, info) => {
-  test.skip(info.project.name !== 'desktop', 'creates a connection once');
+  test.skip(info.project.name !== 'desktop', 'creates and removes one connection; the form layout at 390 px is covered by the tabs test');
   await login(page, 'minh-tran');
   await page.goto('/admin/costs?tab=connections');
   await page.getByTestId('cost-connect').click();
   await page.getByTestId('cost-provider').locator('..').click();
   await page.getByRole('option', { name: 'Vercel' }).click();
   await expect(page.getByText('Tạo access token Vercel')).toBeVisible();
+  await page.getByLabel('Tên hiển thị').fill('Vercel e2e');
+  // A wrong token is refused and nothing is saved.
+  await page.getByTestId('cost-secret').fill('vercel_wrong');
+  await page.getByTestId('cost-save').click();
+  await expect(page.getByText(/Khóa không đủ quyền|Khóa không hợp lệ/)).toBeVisible();
   await page.getByTestId('cost-secret').fill('vercel_e2e');
   await page.getByTestId('cost-save').click();
-  await expect(page.getByTestId('cost-connection-vercel').first()).toBeVisible();
-  await expect(page.getByTestId('cost-connection-vercel').first()).toContainText('vq');
+  const card = page.getByTestId('cost-connection-vercel').filter({ hasText: 'Vercel e2e' });
+  await expect(card).toHaveCount(1);
+  await expect(card).toContainText('Tài khoản: vq');
+  await expect(card).not.toContainText('vercel_e2e');
+  const api = await apiAs('minh-tran');
+  const conns = (await (await api.get('/v1/admin/costs/connections')).json()).data as any[];
+  created.push(...conns.filter((c) => c.name === 'Vercel e2e').map((c) => c.id));
+  await api.dispose();
 });
