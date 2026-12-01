@@ -4,7 +4,7 @@ import ChevronLeft from '@mui/icons-material/ChevronLeft';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { DiffView, ErrorState, GlassButton, KeyValue, LoadingState, LogView, RunStatusChip, StatusChip, useIsMobile, shortSha, type LogLine } from '@prq/ui';
-import { api, ApiError, useApi, useRunboxEvents } from '@prq/api';
+import { api, ApiError, useApi, useRunboxEvents, useTz } from '@prq/api';
 import { useTranslations } from '@prq/i18n';
 import { ActivityPanel, ChatPanel, EnvPanel } from './Panels';
 import { HttpTool, TerminalTool, WebTool } from './Tools';
@@ -198,7 +198,9 @@ function TestMock({ id, changes, scenarios, events, openChange, act, onUseReques
 
 function Logs({ events }: { events: any[] }) {
   const t = useTranslations('runbox.logs');
-  const lines: LogLine[] = events.flatMap((e): LogLine[] => {
+  const tz = useTz();
+  const lines: LogLine[] = events.flatMap((e): LogLine[] => (line(e)).map((l) => ({ ...l, createdAt: e.createdAt })));
+  function line(e: any): LogLine[] {
     if (e.type === 'env.output') return [{ id: e.seq, source: e.payload.stream, level: e.payload.stream === 'stderr' ? 'warn' : 'info', text: `[${e.payload.source}] ${e.payload.text}`, version: `v${e.version}` }];
     if (e.type === 'log') return [{ id: e.seq, source: e.payload.source, level: e.payload.level, text: e.payload.text, scenario: e.payload.scenario, version: `v${e.version}` }];
     if (e.type === 'terminal.output') return [{ id: e.seq, source: e.payload.stream, level: e.payload.stream === 'stderr' ? 'warn' : 'info', text: `[terminal] ${e.payload.text}`, version: `v${e.version}` }];
@@ -206,8 +208,8 @@ function Logs({ events }: { events: any[] }) {
     if (e.channel === 'env' && e.type.startsWith('env.')) return [{ id: e.seq, source: 'system', level: ['env.failed', 'env.code_error', 'env.unresolved'].includes(e.type) ? 'error' : e.type === 'env.repaired' ? 'warn' : 'info', text: e.payload.message ?? e.type, version: `v${e.version}` }];
     if (e.channel === 'activity') return [{ id: e.seq, source: 'agent', level: e.payload.status === 'failed' ? 'error' : 'info', text: `${e.type} ${e.payload.name ?? e.payload.title ?? e.payload.path ?? ''} ${e.payload.status ?? ''}`, version: `v${e.version}` }];
     return [];
-  });
-  return <Card sx={{ p: 1.75 }}><Typography variant="h3" component="h2" sx={{ mb: 1 }}>{t('title')}</Typography><LogView lines={lines} height={520} empty={t('empty')} /></Card>;
+  }
+  return <Card sx={{ p: 1.75 }}><Typography variant="h3" component="h2" sx={{ mb: 1 }}>{t('title')}</Typography><LogView lines={lines} height={520} empty={t('empty')} timeZone={tz} /></Card>;
 }
 
 function Config({ cfg, s, settings, saveSettings }: { cfg: any; s: any; settings: any; saveSettings: (x: any) => void }) {
