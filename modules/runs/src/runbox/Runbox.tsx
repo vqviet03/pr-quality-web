@@ -8,10 +8,11 @@ import { api, ApiError, useApi, useRunboxEvents } from '@prq/api';
 import { useTranslations } from '@prq/i18n';
 import { ActivityPanel, ChatPanel, EnvPanel } from './Panels';
 import { HttpTool, TerminalTool, WebTool } from './Tools';
+import { CodeErrorAlert, GuideCard, MocksTab, type GuideTarget } from './Guide';
 
 const fmt = (s: number) => `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
 
-/** RUN-05 · /runs/:id/preview?tab=config|test|mocks|logs&tool=web|terminal|http — owner-only server-side Runbox. */
+/** RUN-05 · /runs/:id/preview?tab=config|test|data|mocks|logs&tool=web|terminal|http — owner-only server-side Runbox. */
 export function Runbox() {
   const { id } = useParams();
   const [params, setParams] = useSearchParams();
@@ -32,9 +33,11 @@ export function Runbox() {
   const [error, setError] = useState<ApiError | null>(null);
   const [now, setNow] = useState(Date.now());
   const [settings, setSettings] = useState<any>(null);
+  // Steps of the place-to-check the user opened; the preview runs them once the page has loaded.
+  const [steps, setSteps] = useState<{ nonce: number; target: GuideTarget } | null>(null);
   useEffect(() => { if (q.data && !settings) setSettings(q.data.session.settings); }, [q.data, settings]);
 
-  // Heartbeat keeps the session alive; the server reclaims it when heartbeats stop or after 20 minutes.
+  // Heartbeat keeps the session alive; the server reclaims it when heartbeats stop or after its one-hour lifetime.
   useEffect(() => {
     if (!q.data || ended) return;
     const beat = async () => { try { const r = await api.post<any>(`/v1/runbox/${id}/heartbeat`); setRemaining(r.remainingSeconds); } catch (e) { if ((e as ApiError).code === 'session_ended') { setExpired(true); q.refetch(); } } };
@@ -49,12 +52,18 @@ export function Runbox() {
 
   const envVersion = useMemo(() => Math.max(q.data?.session.workspaceVersion ?? 1, ...events.map((e) => e.version)), [events, q.data]);
   const envStatus = useMemo(() => {
-    const last = [...events].reverse().find((e) => ['env.ready', 'env.hot_reload', 'env.restarting', 'env.failed', 'env.preparing'].includes(e.type));
+    const states: Record<string, string> = {
+      'env.ready': 'Ready', 'env.hot_reload': 'Ready', 'env.restarting': 'Restarting', 'env.failed': 'Failed', 'env.preparing': 'Starting',
+      'env.setup': 'Starting', 'env.diagnosing': 'Restarting', 'env.repaired': 'Restarting', 'env.code_error': 'Failed', 'env.unresolved': 'Failed',
+    };
+    const last = [...events].reverse().find((e) => states[e.type]);
     if (!last) return q.data?.session.status ?? 'Starting';
-    return { 'env.ready': 'Ready', 'env.hot_reload': 'Ready', 'env.restarting': 'Restarting', 'env.failed': 'Failed', 'env.preparing': 'Starting' }[last.type]!;
+    return states[last.type];
   }, [events, q.data]);
   // Reload the preview only for new code versions (v2+); replayed events of the initial start must not remount it.
   const reloadKey = useMemo(() => events.filter((e) => (e.type === 'env.ready' || e.type === 'env.hot_reload') && e.version > 1).length, [events]);
+  const guideVersion = useMemo(() => events.filter((e) => e.type === 'guide.ready' || e.type === 'guide.failed').length, [events]);
+  const mockVersion = useMemo(() => events.filter((e) => e.type === 'mock.scenario' || e.type === 'guide.applied').length, [events]);
 
   const saveSettings = useCallback(async (s: any) => { setSettings(s); try { await api.patch(`/v1/runbox/${id}`, s); } catch (e) { setError(e as ApiError); } }, [id]);
   const act = async (fn: () => Promise<unknown>) => { setError(null); try { await fn(); changes.refetch(); } catch (e) { setError(e as ApiError); } };
@@ -92,7 +101,7 @@ export function Runbox() {
   return (
     <Box data-screen="RUN-05">
       <Card sx={{ p: { xs: 1.75, sm: 2.25 }, mb: 2 }}>
-        <Typography variant="h2" component="h1">{s.code} · {t(`tab.${tab as 'config' | 'test' | 'mocks' | 'logs'}`)}</Typography>
+        <Typography variant="h2" component="h1">{s.code} · {t(`tab.${tab as 'config' | 'test' | 'data' | 'mocks' | 'logs'}`)}</Typography>
         <Typography variant="body2" color="text.secondary" sx={{ mb: 1 }}>{label}</Typography>
         <Stack direction="row" spacing={1} alignItems="center" useFlexGap flexWrap="wrap">
           <StatusChip tone={(remaining ?? 999) < 120 ? 'warn' : 'info'} label={t('remaining', { time: fmt(remaining ?? s.remainingSeconds) })} />
@@ -104,24 +113,28 @@ export function Runbox() {
       {connection === 'reconnecting' && lostSeconds >= 2 && <Alert severity="warning" sx={{ mb: 2, borderRadius: 1 }} data-screen="STA-06">{t('lost', { seconds: lostSeconds })}</Alert>}
       {error && <ErrorState error={error} />}
       <Tabs value={tab} onChange={(_, v) => setParams({ tab: v, ...(v === 'test' ? { tool } : {}) })} variant="scrollable" allowScrollButtonsMobile sx={{ mb: 2 }} aria-label={t('tab.label')}>
-        {(['config', 'test', 'mocks', 'logs'] as const).map((k) => <Tab key={k} value={k} label={t(`tab.${k}`)} />)}
+        {(['config', 'test', 'data', 'mocks', 'logs'] as const).map((k) => <Tab key={k} value={k} label={t(`tab.${k}`)} data-testid={`runbox-tab-${k}`} />)}
       </Tabs>
       <Box sx={{ display: 'flex', gap: 2, alignItems: 'flex-start' }}>
         <Box sx={{ flex: 1, minWidth: 0 }}>
+          <CodeErrorAlert events={events} onAskFix={(text) => act(() => api.post(`/v1/runbox/${id}/chat`, { text }))} />
           {tab === 'test' && (
             <>
+              <GuideCard sessionId={id!} ready={envStatus === 'Ready'} guideVersion={guideVersion}
+                onApplied={(next, target) => { setSettings(next); setSteps({ nonce: Date.now(), target }); setParams({ tab: 'test', tool: 'web' }); }} />
               <ToggleButtonGroup size="small" exclusive value={tool} onChange={(_, v) => v && setParams({ tab: 'test', tool: v })} sx={{ mb: 1.5 }} aria-label={t('tools')}>
                 {tools.includes('web') && <ToggleButton value="web">Web</ToggleButton>}
                 {tools.includes('terminal') && <ToggleButton value="terminal">Terminal</ToggleButton>}
                 {tools.includes('http') && <ToggleButton value="http">HTTP</ToggleButton>}
               </ToggleButtonGroup>
-              {tool === 'web' && settings && <WebTool sessionId={id!} previewBase={s.previewBase} routes={cfg.routes} viewports={cfg.viewports} settings={settings} saveSettings={saveSettings} envVersion={envVersion} reloadKey={reloadKey} status={envStatus} />}
+              {tool === 'web' && settings && <WebTool sessionId={id!} previewBase={s.previewBase} routes={cfg.routes} viewports={cfg.viewports} settings={settings} saveSettings={saveSettings} envVersion={envVersion} reloadKey={reloadKey} status={envStatus} steps={steps} />}
               {tool === 'terminal' && <TerminalTool sessionId={id!} events={events} disabled={envStatus === 'Starting'} />}
               {tool === 'http' && settings && <HttpTool sessionId={id!} events={events} prefill={prefill} disabled={envStatus !== 'Ready'} settings={settings} saveSettings={saveSettings} />}
             </>
           )}
           {tab === 'mocks' && <TestMock id={id!} changes={changes.data ?? []} scenarios={q.data.scenarios} events={events} openChange={openChange} act={act}
             onUseRequest={(r) => { setPrefill({ ...r }); setParams({ tab: 'test', tool: 'http' }); }} />}
+          {tab === 'data' && <MocksTab sessionId={id!} ready={envStatus === 'Ready'} refreshKey={mockVersion} />}
           {tab === 'logs' && <Logs events={events} />}
           {tab === 'config' && settings && <Config cfg={cfg} s={s} settings={settings} saveSettings={saveSettings} />}
           {mobile && (
@@ -190,7 +203,7 @@ function Logs({ events }: { events: any[] }) {
     if (e.type === 'log') return [{ id: e.seq, source: e.payload.source, level: e.payload.level, text: e.payload.text, scenario: e.payload.scenario, version: `v${e.version}` }];
     if (e.type === 'terminal.output') return [{ id: e.seq, source: e.payload.stream, level: e.payload.stream === 'stderr' ? 'warn' : 'info', text: `[terminal] ${e.payload.text}`, version: `v${e.version}` }];
     if (e.type === 'http.exchange') return [{ id: e.seq, source: 'http', level: e.payload.response.status >= 400 ? 'warn' : 'info', text: `${e.payload.request.method} ${e.payload.request.path} → ${e.payload.response.status} (${e.payload.response.timeMs} ms)`, version: `v${e.version}` }];
-    if (e.channel === 'env' && e.type.startsWith('env.')) return [{ id: e.seq, source: 'system', level: e.type === 'env.failed' ? 'error' : 'info', text: e.payload.message ?? e.type, version: `v${e.version}` }];
+    if (e.channel === 'env' && e.type.startsWith('env.')) return [{ id: e.seq, source: 'system', level: ['env.failed', 'env.code_error', 'env.unresolved'].includes(e.type) ? 'error' : e.type === 'env.repaired' ? 'warn' : 'info', text: e.payload.message ?? e.type, version: `v${e.version}` }];
     if (e.channel === 'activity') return [{ id: e.seq, source: 'agent', level: e.payload.status === 'failed' ? 'error' : 'info', text: `${e.type} ${e.payload.name ?? e.payload.title ?? e.payload.path ?? ''} ${e.payload.status ?? ''}`, version: `v${e.version}` }];
     return [];
   });

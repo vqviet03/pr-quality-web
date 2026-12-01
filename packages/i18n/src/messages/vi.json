@@ -468,6 +468,60 @@
       "emptyBody": "Bấm “Phân tích commit mới nhất” để agent phân tích cấu trúc và luồng của repository.",
       "entryPoints": "Điểm vào",
       "history": "Lịch sử lập chỉ mục"
+    },
+    "runboxEnv": {
+      "title": "Môi trường Runbox",
+      "hint": "Thiết lập một lần cho cả repository: AI đọc dự án để biết cách cài, build, chạy và cần mock API nào, chạy thử rồi lưu lại. Các phiên sau dùng luôn; lỗi môi trường được AI tự sửa, lỗi trong code thì được báo kèm gợi ý.",
+      "status": {
+        "none": "Chưa thiết lập",
+        "setting_up": "Đang thiết lập",
+        "ready": "Sẵn sàng",
+        "failed": "Chưa chạy được",
+        "code_error": "Lỗi trong code"
+      },
+      "noneBody": "Môi trường sẽ được thiết lập tự động khi mở Runbox lần đầu, hoặc bấm Thiết lập bằng AI ngay bây giờ.",
+      "codeError": "Lỗi trong code:",
+      "suggestion": "Gợi ý: {text}",
+      "runtime": "Loại dự án",
+      "workDir": "Thư mục",
+      "root": "gốc repository",
+      "install": "Cài thư viện",
+      "cached": " · cache: {paths}",
+      "build": "Build",
+      "start": "Khởi động",
+      "tcp": "cổng TCP",
+      "socket": "socket",
+      "readiness": "Sẵn sàng khi",
+      "readinessValue": "{path} trả lời trong {seconds} giây",
+      "env": "Biến môi trường",
+      "secrets": "Khóa bí mật",
+      "routes": "Màn hình",
+      "notes": "Ghi chú",
+      "mocks": "Mock ({count})",
+      "mock": "Mock",
+      "replaces": "Thay cho",
+      "usedBy": "Dùng bởi",
+      "scenarios": "Kịch bản",
+      "appApi": "API backend của dự án",
+      "defaultScenario": "mặc định ({status})",
+      "setup": "Thiết lập bằng AI",
+      "redo": "Thiết lập lại bằng AI",
+      "settingUp": "Đang thiết lập…",
+      "edit": "Sửa hồ sơ",
+      "showLog": "Xem log lần chạy cuối",
+      "hideLog": "Ẩn log",
+      "history": "Lịch sử",
+      "kind": {
+        "setup": "Thiết lập",
+        "start": "Khởi động",
+        "repaired": "Đã sửa",
+        "doctor": "AI chẩn đoán",
+        "manual": "Sửa tay"
+      },
+      "editTitle": "Sửa hồ sơ môi trường",
+      "editHint": "JSON: lệnh, biến môi trường, mock và kịch bản. Khóa bí mật chỉ ghi tên (secretEnv: BIẾN → tên khóa trong Quản trị → Khóa bí mật).",
+      "cancel": "Hủy",
+      "save": "Lưu"
     }
   },
   "quality": {
@@ -915,7 +969,8 @@
       "test": "Kiểm thử",
       "mocks": "Test & Mock",
       "logs": "Nhật ký",
-      "label": "Runbox"
+      "label": "Runbox",
+      "data": "Mock dữ liệu"
     },
     "remaining": "Còn {time} · tự đóng khi rời tab",
     "connection": {
@@ -967,7 +1022,13 @@
         "env_ready": "Readiness đạt",
         "env_hot_reload": "Cập nhật nóng xong · phiên bản v{version}",
         "env_failed": "Môi trường lỗi: {message}",
-        "session_ended": "Phiên kết thúc"
+        "session_ended": "Phiên kết thúc",
+        "env_setup": "Lần đầu: AI đang thiết lập môi trường",
+        "env_profile": "Đã thiết lập môi trường: {message}",
+        "env_diagnosing": "AI đang chẩn đoán lỗi khởi động",
+        "env_repaired": "AI đã sửa môi trường: {message}",
+        "env_code_error": "Lỗi trong code: {message}",
+        "env_unresolved": "Chưa sửa được: {message}"
       }
     },
     "chat": {
@@ -1081,6 +1142,55 @@
       "rerun": "Tự chạy lại kịch bản khi áp dụng thay đổi",
       "resend": "Tự gửi lại request ghi",
       "resendBlocked": " (môi trường không cho phép)"
+    },
+    "guide": {
+      "title": "Chỗ cần xem cho PR này",
+      "hide": "Ẩn",
+      "show": "Hiện",
+      "regenerate": "Gợi ý lại",
+      "retry": "Thử lại",
+      "generating": "AI đang tìm các màn hình và API liên quan tới thay đổi…",
+      "waiting": "Danh sách sẽ có khi ứng dụng chạy xong.",
+      "failed": "Chưa tạo được danh sách.",
+      "none": "Không tìm thấy chỗ nào cần xem.",
+      "open": "Mở",
+      "opening": "Đang mở…",
+      "mock": "mock {mock}: {scenario}",
+      "defaultScenario": "mặc định",
+      "expect": "Cần thấy: {text}",
+      "kind": {
+        "page": "Màn hình",
+        "api": "API",
+        "flow": "Luồng"
+      }
+    },
+    "data": {
+      "title": "Mock dữ liệu",
+      "hint": "Ứng dụng trong Runbox không gọi ra ngoài: các API dưới đây được giả lập. Mỗi dòng cho biết mock thay cho API nào, file nào dùng, đã được gọi bao nhiêu lần; đổi kịch bản để xem trường hợp khác mà không cần khởi động lại.",
+      "waiting": "Mock xem được khi ứng dụng đã chạy.",
+      "none": "Dự án này không dùng mock.",
+      "col": {
+        "mock": "Mock",
+        "replaces": "Thay cho",
+        "usedBy": "Dùng bởi",
+        "calls": "Lượt gọi",
+        "scenario": "Kịch bản"
+      },
+      "appApi": "API backend của dự án",
+      "default": "Mặc định ({status})",
+      "body": "Dữ liệu trả về",
+      "unmatched": "Có lời gọi API chưa có mock",
+      "unmatchedHint": "Ứng dụng nhận 404 ở các lời gọi này. Nhờ AI thêm mock trong khung chat, hoặc sửa hồ sơ môi trường ở trang dự án.",
+      "recent": "Lời gọi gần đây",
+      "noCalls": "Chưa có lời gọi nào.",
+      "noMock": "không có mock"
+    },
+    "codeError": {
+      "title": "Ứng dụng không chạy vì lỗi trong code",
+      "unresolved": "Chưa khởi động được ứng dụng",
+      "askFix": "Nhờ AI sửa",
+      "suggestion": "Gợi ý: {text}",
+      "prompt": "Sửa lỗi khởi động: {summary} {where}. {suggestion}"
     }
   },
   "admin": {
@@ -1205,7 +1315,8 @@
         "verification_planner": "Lập kế hoạch kiểm chứng",
         "explainer": "Hỏi đáp và giải thích",
         "fix_proposer": "Đề xuất bản sửa, chat Runbox",
-        "project_mapper": "Bản đồ dự án"
+        "project_mapper": "Bản đồ dự án",
+        "runbox_env": "Môi trường Runbox (thiết lập, chẩn đoán, chỗ cần xem)"
       },
       "tier": {
         "economy": "rẻ nhất",

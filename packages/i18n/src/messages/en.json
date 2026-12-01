@@ -468,6 +468,60 @@
       "emptyBody": "Click “Analyze latest commit” to have the agent map the repository's structure and flows.",
       "entryPoints": "Entry points",
       "history": "Indexing history"
+    },
+    "runboxEnv": {
+      "title": "Runbox environment",
+      "hint": "Set up once for the whole repository: AI reads the project to learn how to install, build and start it and which APIs to mock, runs it, and saves the result. Later sessions reuse it; environment problems are repaired by AI, code errors are reported with a suggestion.",
+      "status": {
+        "none": "Not set up",
+        "setting_up": "Setting up",
+        "ready": "Ready",
+        "failed": "Not running",
+        "code_error": "Code error"
+      },
+      "noneBody": "The environment is set up automatically the first time Runbox opens, or press Set up with AI now.",
+      "codeError": "Code error:",
+      "suggestion": "Suggestion: {text}",
+      "runtime": "Project type",
+      "workDir": "Folder",
+      "root": "repository root",
+      "install": "Install dependencies",
+      "cached": " · cache: {paths}",
+      "build": "Build",
+      "start": "Start",
+      "tcp": "TCP port",
+      "socket": "socket",
+      "readiness": "Ready when",
+      "readinessValue": "{path} answers within {seconds} s",
+      "env": "Environment variables",
+      "secrets": "Secrets",
+      "routes": "Screens",
+      "notes": "Notes",
+      "mocks": "Mocks ({count})",
+      "mock": "Mock",
+      "replaces": "Replaces",
+      "usedBy": "Used by",
+      "scenarios": "Scenarios",
+      "appApi": "The project's backend API",
+      "defaultScenario": "default ({status})",
+      "setup": "Set up with AI",
+      "redo": "Set up again with AI",
+      "settingUp": "Setting up…",
+      "edit": "Edit profile",
+      "showLog": "Show last run log",
+      "hideLog": "Hide log",
+      "history": "History",
+      "kind": {
+        "setup": "Setup",
+        "start": "Start",
+        "repaired": "Repaired",
+        "doctor": "AI diagnosis",
+        "manual": "Manual edit"
+      },
+      "editTitle": "Edit environment profile",
+      "editHint": "JSON: commands, environment variables, mocks and scenarios. Secrets by name only (secretEnv: VARIABLE → secret name in Admin → Secrets).",
+      "cancel": "Cancel",
+      "save": "Save"
     }
   },
   "quality": {
@@ -915,7 +969,8 @@
       "test": "Testing",
       "mocks": "Tests & mocks",
       "logs": "Logs",
-      "label": "Runbox"
+      "label": "Runbox",
+      "data": "Mock data"
     },
     "remaining": "{time} left · closes when you leave the tab",
     "connection": {
@@ -967,7 +1022,13 @@
         "env_ready": "Readiness passed",
         "env_hot_reload": "Hot reload done · version v{version}",
         "env_failed": "Environment failed: {message}",
-        "session_ended": "Session ended"
+        "session_ended": "Session ended",
+        "env_setup": "First run: AI is setting the environment up",
+        "env_profile": "Environment set up: {message}",
+        "env_diagnosing": "AI is diagnosing the start failure",
+        "env_repaired": "AI repaired the environment: {message}",
+        "env_code_error": "Code error: {message}",
+        "env_unresolved": "Not fixed yet: {message}"
       }
     },
     "chat": {
@@ -1081,6 +1142,55 @@
       "rerun": "Re-run scenarios when a change is applied",
       "resend": "Auto-resend write requests",
       "resendBlocked": " (not allowed by the environment)"
+    },
+    "guide": {
+      "title": "Places to check for this PR",
+      "hide": "Hide",
+      "show": "Show",
+      "regenerate": "Suggest again",
+      "retry": "Retry",
+      "generating": "AI is finding the screens and APIs this change touches…",
+      "waiting": "The list appears once the app is running.",
+      "failed": "Could not build the list.",
+      "none": "Nothing specific to check.",
+      "open": "Open",
+      "opening": "Opening…",
+      "mock": "mock {mock}: {scenario}",
+      "defaultScenario": "default",
+      "expect": "Expect: {text}",
+      "kind": {
+        "page": "Screen",
+        "api": "API",
+        "flow": "Flow"
+      }
+    },
+    "data": {
+      "title": "Mock data",
+      "hint": "The app in Runbox makes no outside calls: the APIs below are mocked. Each row shows what the mock replaces, which files use it and how often it was called; switch scenarios to see other cases without a restart.",
+      "waiting": "Mocks are visible once the app runs.",
+      "none": "This project uses no mocks.",
+      "col": {
+        "mock": "Mock",
+        "replaces": "Replaces",
+        "usedBy": "Used by",
+        "calls": "Calls",
+        "scenario": "Scenario"
+      },
+      "appApi": "The project's backend API",
+      "default": "Default ({status})",
+      "body": "Response data",
+      "unmatched": "Some API calls have no mock",
+      "unmatchedHint": "The app gets 404 for these calls. Ask the AI in chat to add a mock, or edit the environment on the project page.",
+      "recent": "Recent calls",
+      "noCalls": "No calls yet.",
+      "noMock": "no mock"
+    },
+    "codeError": {
+      "title": "The app does not start because of a code error",
+      "unresolved": "The app has not started yet",
+      "askFix": "Ask AI to fix",
+      "suggestion": "Suggestion: {text}",
+      "prompt": "Fix the start error: {summary} {where}. {suggestion}"
     }
   },
   "admin": {
@@ -1205,7 +1315,8 @@
         "verification_planner": "Plan verification",
         "explainer": "Questions and explanations",
         "fix_proposer": "Propose fixes, Runbox chat",
-        "project_mapper": "Project map"
+        "project_mapper": "Project map",
+        "runbox_env": "Runbox environments (setup, diagnosis, places to check)"
       },
       "tier": {
         "economy": "cheapest",
