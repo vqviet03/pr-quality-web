@@ -84,6 +84,26 @@ test('staff pick AI models per task with presets and see the monthly estimate', 
   await expect(page.getByText('Đã lưu.')).toBeVisible();
 });
 
+test('staff add Google Gemini as a provider with its own models, presets and key', async ({ page }, info) => {
+  test.skip(info.project.name !== 'desktop', 'adds one provider');
+  await login(page, 'minh-tran');
+  await page.goto('/admin/providers');
+  await page.getByRole('button', { name: 'Thêm nhà cung cấp' }).click();
+  const added = page.locator('section').filter({ has: page.getByTestId(/provider-kind-/) }).last();
+  await added.getByRole('combobox').first().click();
+  await page.getByRole('option', { name: 'Google (Gemini)' }).click();
+  await expect(added.getByText(/Google AI Studio/)).toBeVisible();
+  await expect(added.locator('input[value="gemini-3.1-flash-lite"]').first()).toBeVisible();
+  // Switching kind applies that kind's economy preset and its usual secret name.
+  await expect(added.getByRole('button', { name: /Tiết kiệm/ })).toHaveAttribute('aria-pressed', 'true');
+  await added.getByText('Nâng cao: giá, API key, dữ liệu được gửi').click();
+  await expect(added.locator('input[value="gemini-api-key"]')).toBeVisible();
+  await added.getByRole('button', { name: /Cân bằng/ }).click();
+  await expect(added.locator('input[value="gemini-3.8-flash"]').first()).toBeVisible();
+  await expect(added.getByRole('button', { name: /Cân bằng/ })).toHaveAttribute('aria-pressed', 'true');
+  await noHorizontalScroll(page);
+});
+
 test('staff set how much code a review may send besides the diff', async ({ page }) => {
   await login(page, 'minh-tran');
   await page.goto('/admin/providers');

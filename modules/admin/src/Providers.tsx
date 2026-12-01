@@ -10,10 +10,14 @@ import { useAction, useApi, useTz } from '@prq/api';
 const CLASSES = ['pr_text', 'source', 'logs', 'screenshots', 'chat'] as const;
 
 type Price = { input: number; output: number; cacheRead: number };
-type Model = { id: string; label: string; tier: string; price: Price & { longPromptThreshold?: number | null } };
-type Preset = { id: string; defaultModel: string; taskModels: Record<string, string> };
+type Model = { id: string; label: string; tier: string; kind?: string; price: Price & { longPromptThreshold?: number | null } };
+type Preset = { id: string; defaultModel: string; taskModels: Record<string, string>; kind?: string };
 type Usage = { input: number; output: number; cacheWrite: number; cacheRead: number };
 type Catalog = { models: Model[]; presets: Preset[]; cacheWriteFactor: number; roles: string[]; usage: { source: 'demo' | 'last_30_days'; perRole: Record<string, Usage> } };
+
+/** Models and presets of a provider kind (the dev fixture provider uses the Claude list). */
+const modelKind = (providerKind: string) => (providerKind === 'gemini' ? 'gemini' : 'anthropic');
+const DEFAULT_SECRET: Record<string, string> = { anthropic: 'anthropic-api-key', gemini: 'gemini-api-key' };
 
 const usd = (n: number) => (n < 1 ? `$${n.toFixed(2)}` : `$${n.toFixed(n < 100 ? 1 : 0)}`);
 
@@ -103,7 +107,15 @@ export function Providers() {
   if (q.isLoading || cat.isLoading) return <LoadingState />;
   if (q.error || cat.error || !catalog) return <ErrorState error={q.error ?? cat.error} />;
   const upd = (i: number, patch: any) => setEdit(edit.map((p, k) => (k === i ? { ...p, ...patch } : p)));
-  const presetOf = (p: any) => catalog.presets.find((s) => s.defaultModel === p.defaultModel && catalog.roles.every((r) => (p.taskModels?.[r] || p.defaultModel) === s.taskModels[r]))?.id ?? null;
+  const presetsFor = (p: any) => catalog.presets.filter((s) => (s.kind ?? 'anthropic') === modelKind(p.kind));
+  const modelsFor = (p: any) => models.filter((m) => (m.kind ?? 'anthropic') === modelKind(p.kind));
+  const presetOf = (p: any) => presetsFor(p).find((s) => s.defaultModel === p.defaultModel && catalog.roles.every((r) => (p.taskModels?.[r] || p.defaultModel) === s.taskModels[r]))?.id ?? null;
+  // Switching the kind picks that kind's cheapest preset and its usual secret name (unless a custom secret was set).
+  const changeKind = (i: number, p: any, kind: string) => {
+    const s = catalog.presets.find((x) => (x.kind ?? 'anthropic') === modelKind(kind) && x.id === 'economy');
+    const secret = Object.values(DEFAULT_SECRET).includes(p.apiKeySecretRef) || !p.apiKeySecretRef ? DEFAULT_SECRET[modelKind(kind)] : p.apiKeySecretRef;
+    upd(i, { kind, apiKeySecretRef: secret, ...(s && modelKind(kind) !== modelKind(p.kind) ? { defaultModel: s.defaultModel, taskModels: { ...s.taskModels } } : {}) });
+  };
   const usedModels = (p: any) => Array.from(new Set([p.defaultModel, ...catalog.roles.map((r) => p.taskModels?.[r] || p.defaultModel)])).filter(Boolean) as string[];
 
   return (
@@ -117,23 +129,24 @@ export function Providers() {
           <Section key={p.id ?? `new-${i}`} title={p.name} actions={<Stack direction="row" spacing={0.5}><StatusChip tone={p.enabled ? 'success' : 'neutral'} label={p.enabled ? tc('enabled') : tc('disabled')} />{p.lastError && <StatusChip tone="error" label={t('recentError')} />}</Stack>}>
             <Stack spacing={1.5}>
               <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1} alignItems={{ sm: 'center' }}>
-                <Select size="small" value={p.kind} onChange={(e) => upd(i, { kind: e.target.value })} sx={{ minWidth: 180 }}><MenuItem value="anthropic">Anthropic (Claude)</MenuItem><MenuItem value="fixture">{t('fixture')}</MenuItem></Select>
+                <Select size="small" value={p.kind} onChange={(e) => changeKind(i, p, e.target.value)} sx={{ minWidth: 180 }} inputProps={{ 'data-testid': `provider-kind-${i}` }}><MenuItem value="anthropic">Anthropic (Claude)</MenuItem><MenuItem value="gemini">Google (Gemini)</MenuItem><MenuItem value="fixture">{t('fixture')}</MenuItem></Select>
                 <TextField size="small" label={t('priority')} type="number" value={p.priority} onChange={(e) => upd(i, { priority: Number(e.target.value) })} sx={{ maxWidth: 180 }} />
                 <FormControlLabel control={<Switch checked={p.enabled} onChange={(e) => upd(i, { enabled: e.target.checked })} />} label={t('enable')} />
               </Stack>
 
+              {p.kind === 'gemini' && <Alert severity="info" sx={{ borderRadius: 1 }}>{t('geminiHelp', { secret: p.apiKeySecretRef || DEFAULT_SECRET.gemini })}</Alert>}
               <Box>
                 <Typography variant="subtitle2" sx={{ mb: 0.75 }}>{t('presetTitle')}</Typography>
                 <ToggleButtonGroup exclusive size="small" value={preset} onChange={(_, v) => {
-                  const s = catalog.presets.find((x) => x.id === v);
+                  const s = presetsFor(p).find((x) => x.id === v);
                   if (s) upd(i, { defaultModel: s.defaultModel, taskModels: { ...s.taskModels } });
                 }} sx={{ flexWrap: 'wrap' }}>
-                  {catalog.presets.map((s) => {
+                  {presetsFor(p).map((s) => {
                     const cost = monthlyCost({ ...p, defaultModel: s.defaultModel, taskModels: s.taskModels }, catalog).reduce((a, r) => a + r.cost, 0);
                     return (
                       <ToggleButton key={s.id} value={s.id} sx={{ textTransform: 'none', alignItems: 'flex-start', flexDirection: 'column', px: 1.5 }}>
                         <Typography variant="body2" fontWeight={600}>{t(`preset.${s.id}.name`)}</Typography>
-                        <Typography variant="caption" color="text.secondary">{t(`preset.${s.id}.desc`)} · {t('perMonth', { cost: usd(cost) })}</Typography>
+                        <Typography variant="caption" color="text.secondary">{t(`${modelKind(p.kind) === 'gemini' ? 'presetGemini' : 'preset'}.${s.id}.desc` as any)} · {t('perMonth', { cost: usd(cost) })}</Typography>
                       </ToggleButton>
                     );
                   })}
@@ -141,7 +154,7 @@ export function Providers() {
                 {!preset && <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mt: 0.5 }}>{t('customMix')}</Typography>}
               </Box>
 
-              <ModelPicker label={t('defaultModel')} value={p.defaultModel} models={models} onChange={(v) => upd(i, { defaultModel: v })} />
+              <ModelPicker label={t('defaultModel')} value={p.defaultModel} models={modelsFor(p)} onChange={(v) => upd(i, { defaultModel: v })} />
 
               <Box sx={{ overflowX: 'auto' }}>
                 <Table size="small">
@@ -150,7 +163,7 @@ export function Providers() {
                     {rows.map((r) => (
                       <TableRow key={r.role}>
                         <TableCell sx={{ minWidth: 160 }}><Typography variant="body2">{t(`role.${r.role}`)}</Typography></TableCell>
-                        <TableCell sx={{ minWidth: 260 }}><ModelPicker label={t('model')} value={p.taskModels?.[r.role] || p.defaultModel} models={models} onChange={(v) => upd(i, { taskModels: { ...p.taskModels, [r.role]: v } })} /></TableCell>
+                        <TableCell sx={{ minWidth: 260 }}><ModelPicker label={t('model')} value={p.taskModels?.[r.role] || p.defaultModel} models={modelsFor(p)} onChange={(v) => upd(i, { taskModels: { ...p.taskModels, [r.role]: v } })} /></TableCell>
                         <TableCell align="right" sx={{ fontVariantNumeric: 'tabular-nums' }}>{usd(r.cost)}</TableCell>
                       </TableRow>
                     ))}
