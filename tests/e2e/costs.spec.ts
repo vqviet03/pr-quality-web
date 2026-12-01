@@ -29,9 +29,11 @@ test.beforeAll(async () => {
 });
 
 test.afterAll(async () => {
-  // Leave the shared dev database as it was: remove the connections (and their synced data) this file created.
+  // Leave the shared dev database as it was: remove the connections (and their synced data) this file created,
+  // found by their e2e names so a test that failed half-way leaves nothing behind either.
   const api = await apiAs('minh-tran');
-  for (const id of created.splice(0)) await api.delete(`/v1/admin/costs/connections/${id}`);
+  const conns = (await (await api.get('/v1/admin/costs/connections')).json()).data as any[];
+  for (const id of new Set([...created.splice(0), ...conns.filter((c) => / e2e$/.test(c.name)).map((c) => c.id)])) await api.delete(`/v1/admin/costs/connections/${id}`);
   await api.dispose();
   fake?.close();
 });
@@ -74,22 +76,19 @@ test('connecting an account from the form tests the key first', async ({ page },
   await login(page, 'minh-tran');
   await page.goto('/admin/costs?tab=connections');
   await page.getByTestId('cost-connect').click();
-  await page.getByTestId('cost-provider').locator('..').click();
+  await page.getByRole('combobox', { name: 'Dịch vụ' }).click();
   await page.getByRole('option', { name: 'Vercel' }).click();
   await expect(page.getByText('Tạo access token Vercel')).toBeVisible();
   await page.getByLabel('Tên hiển thị').fill('Vercel e2e');
   // A wrong token is refused and nothing is saved.
   await page.getByTestId('cost-secret').fill('vercel_wrong');
   await page.getByTestId('cost-save').click();
-  await expect(page.getByText(/Khóa không đủ quyền|Khóa không hợp lệ/)).toBeVisible();
+  await expect(page.locator('[data-error="connection_failed"]')).toBeVisible();   // the API's message, whatever its wording
+  await expect(page.getByTestId('cost-connection-vercel')).toHaveCount(0);
   await page.getByTestId('cost-secret').fill('vercel_e2e');
   await page.getByTestId('cost-save').click();
   const card = page.getByTestId('cost-connection-vercel').filter({ hasText: 'Vercel e2e' });
   await expect(card).toHaveCount(1);
   await expect(card).toContainText('Tài khoản: vq');
   await expect(card).not.toContainText('vercel_e2e');
-  const api = await apiAs('minh-tran');
-  const conns = (await (await api.get('/v1/admin/costs/connections')).json()).data as any[];
-  created.push(...conns.filter((c) => c.name === 'Vercel e2e').map((c) => c.id));
-  await api.dispose();
 });

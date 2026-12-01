@@ -28,6 +28,7 @@ export function useSeriesColors(keys: string[], fixed = false) {
       used.add(next);
     });
     return map;
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- keyed by the joined keys so a new array with the same keys keeps the memo
   }, [keys.join('|'), mode, fixed]);
 }
 
@@ -166,7 +167,7 @@ export function DataTable({ title, head, rows }: { title: string; head: ReactNod
 }
 
 /** Horizontal share bars for a top-N list: one hue, length = value, numbers in text ink. */
-export function ShareBars({ items, format, secondary }: { items: { key: string; label: ReactNode; value: number; note?: ReactNode }[]; format: (v: number) => string; secondary?: (v: any) => ReactNode }) {
+export function ShareBars({ items, format }: { items: { key: string; label: ReactNode; value: number; note?: ReactNode }[]; format: (v: number) => string }) {
   const max = Math.max(0, ...items.map((i) => i.value));
   if (items.length === 0) return null;
   return (
@@ -181,7 +182,6 @@ export function ShareBars({ items, format, secondary }: { items: { key: string; 
           <Box sx={(t) => ({ height: 6, borderRadius: 3, bgcolor: t.palette.action.hover, mt: 0.5 })}>
             <Box sx={(t) => ({ height: 6, borderRadius: 3, width: `${max > 0 ? Math.max(1, (i.value / max) * 100) : 0}%`, bgcolor: t.palette.mode === 'light' ? SERIES.light[0] : SERIES.dark[0] })} />
           </Box>
-          {secondary?.(i)}
         </Box>
       ))}
     </Stack>

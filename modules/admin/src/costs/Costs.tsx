@@ -227,7 +227,7 @@ function Overview({ filters, set, connections }: { filters: Filters; set: (p: Re
           <Grid key={k} size={{ xs: 12, md: 6 }}>
             <Section title={t(`top.${k}`)}>
               <ShareBars format={usd} items={d.top[k].map((x: any) => ({
-                key: x.key, label: x.key, value: Number(x.costUsd) || Number(x.grossUsd),
+                key: x.key, label: x.key, value: Number(x.costUsd),
                 note: <>{provider(x.provider)}{x.creditsUsd > 0 ? ` · ${t('creditsNote', { gross: usd(x.grossUsd), credits: usd(x.creditsUsd) })}` : ''}{x.quantity > 0 && x.unit ? ` · ${num(x.quantity)} ${x.unit}` : ''}</>,
               }))} />
             </Section>
@@ -338,7 +338,7 @@ function Usage({ filters }: { filters: Filters }) {
       }>
         {d.gauge && <Typography variant="body2" color="text.secondary" sx={{ mb: 1 }}>{t('usage.gauge')}</Typography>}
         {d.metrics.length === 0 ? <EmptyState title={t('usage.empty')} /> : (
-          <StackedBars title={metricLabel(d.metric ?? '')} buckets={d.buckets} series={d.series.map((s: any) => ({ key: s.key, label: s.key, values: s.values }))} format={fmt} bucketLabel={bucketLabelFn(d.granularity)} empty={t('usage.empty')} />
+          <StackedBars title={metricLabel(d.metric ?? '')} buckets={d.buckets} series={foldSeries(d.series, t('other'))} format={fmt} bucketLabel={bucketLabelFn(d.granularity)} empty={t('usage.empty')} />
         )}
         {d.series.length > 0 && (
           <Box sx={{ mt: 2 }}>
@@ -354,6 +354,14 @@ function Usage({ filters }: { filters: Filters }) {
       )}
     </>
   );
+}
+
+/** At most eight colored series; the rest are summed into one neutral "other" series. */
+function foldSeries(series: { key: string; values: number[] }[], otherLabel: string): Series[] {
+  const shown = series.slice(0, 8).map((s) => ({ key: s.key, label: s.key, values: s.values }));
+  if (series.length <= 8) return shown;
+  const rest = series.slice(8);
+  return [...shown, { key: 'other', label: otherLabel, values: rest[0].values.map((_, i) => rest.reduce((a, s) => a + (s.values[i] ?? 0), 0)) }];
 }
 
 function Resources({ filters }: { filters: Filters }) {
