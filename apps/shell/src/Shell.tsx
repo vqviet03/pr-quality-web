@@ -17,6 +17,7 @@ import { useApi, useMe, useLiveUpdates } from '@prq/api';
 import { logout, useThemePref } from './context';
 import { useLocaleSwitch, useTranslations, locales } from '@prq/i18n';
 import Translate from '@mui/icons-material/Translate';
+import ArrowBack from '@mui/icons-material/ArrowBack';
 
 const NAV = [
   { to: '/', key: 'overview', icon: <Dashboard />, match: (p: string) => p === '/' },
@@ -57,6 +58,24 @@ function NavContent({ onNavigate }: { onNavigate?: () => void }) {
 }
 
 /** App shell: owns layout, header, sidebar and session; only the content region changes between modules. */
+/**
+ * Back to the previous page of this tab's history; on a page opened directly (deep link, new tab) it goes up one level
+ * instead (e.g. /quality/:id/findings/:f → /quality/:id/findings). Hidden on top-level pages without history.
+ */
+function BackButton({ label }: { label: string }) {
+  const { pathname } = useLocation();
+  const navigate = useNavigate();
+  const idx = (window.history.state as { idx?: number } | null)?.idx ?? 0;
+  const parts = pathname.split('/').filter(Boolean);
+  if (idx === 0 && parts.length < 2) return null;
+  const up = '/' + parts.slice(0, -1).join('/');
+  return (
+    <Tooltip title={label}>
+      <IconButton aria-label={label} data-testid="nav-back" onClick={() => (idx > 0 ? navigate(-1) : navigate(up))}><ArrowBack /></IconButton>
+    </Tooltip>
+  );
+}
+
 export function Shell({ children }: { children: ReactNode }) {
   const mobile = useIsMobile();
   const [open, setOpen] = useState(false);
@@ -84,6 +103,7 @@ export function Shell({ children }: { children: ReactNode }) {
       <Box sx={{ flex: 1, minWidth: 0, p: { xs: 1.75, sm: 3 }, pt: { xs: 1.75, sm: 3 } }}>
         <Box component="header" sx={(t) => ({ ...glass(t), position: 'sticky', top: { xs: 8, sm: 12 }, zIndex: 10, borderRadius: 1, px: { xs: 1, sm: 2 }, py: 0.75, mb: 2, display: 'flex', alignItems: 'center', gap: 1 })}>
           {mobile && <IconButton aria-label={t('openMenu')} onClick={() => setOpen(true)} edge="start"><MenuIcon /></IconButton>}
+          <BackButton label={t('back')} />
           {!mobile && <IconButton aria-label={t('search')} onClick={() => navigate('/search')}><Search /></IconButton>}
           <Typography variant="subtitle1" component="div" sx={{ flex: 1, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
             {mobile ? 'PR Quality' : t('breadcrumb', { name: org?.name ?? '—' })}

@@ -59,6 +59,11 @@
       "NeedsRecheck": "Cần kiểm tra lại",
       "Proposing": "AI đang đề xuất",
       "ProposalFailed": "Đề xuất lỗi"
+    },
+    "pr": {
+      "open": "Open",
+      "closed": "Closed",
+      "merged": "Merged"
     }
   },
   "errors": {
@@ -166,7 +171,8 @@
       "failedBody": "Phần còn lại của Portal vẫn hoạt động. Thử tải lại; nếu vẫn lỗi, phiên bản module có thể đang được cập nhật.",
       "reload": "Tải lại module",
       "disabled": "Module “{name}” không chạy trong phiên dev này (VITE_MODULES={list})."
-    }
+    },
+    "back": "Quay lại trang trước"
   },
   "login": {
     "notSignedIn": "PR Quality · Chưa đăng nhập",
@@ -417,7 +423,9 @@
       "codeIndexReady": "Chỉ mục code: {files} file · {sha}",
       "codeIndexRunning": "Đang lập chỉ mục code",
       "codeIndexFailed": "Lập chỉ mục code lỗi",
-      "codeIndexHint": "Chỉ mục nhánh chính dùng để phát hiện code lặp, không dùng AI. Mỗi lần push chỉ xử lý file đổi."
+      "codeIndexHint": "Chỉ mục nhánh chính dùng để phát hiện code lặp, không dùng AI. Mỗi lần push chỉ xử lý file đổi.",
+      "scan": "Quét toàn bộ repository",
+      "scanQueued": "Đã xếp hàng quét. Kết quả và giải pháp xuất hiện ở mục \"Quét toàn bộ repository\" trong danh sách PR."
     },
     "triggers": {
       "title": "Cấu hình trigger",
@@ -557,7 +565,13 @@
       "openProjects": "Mở dự án",
       "row1": "{repo} · {name} (@{login}) · {head} → {base}",
       "row2": "Tạo {created} · Cập nhật {updated}",
-      "count": "{count} phát hiện"
+      "count": "{count} phát hiện",
+      "tracking": "Theo dõi",
+      "tracked": "Đang theo dõi",
+      "untracked": "Đã bỏ theo dõi",
+      "trackingAll": "Tất cả",
+      "scanRow": "{repo} · quét toàn bộ nhánh {branch}",
+      "scanTitle": "Quét toàn bộ repository"
     },
     "newReview": {
       "title": "Khởi tạo lượt review",
@@ -594,7 +608,14 @@
         "changes": "Thay đổi",
         "solutions": "Giải pháp"
       },
-      "findingsTab": "Phát hiện ({count})"
+      "findingsTab": "Phát hiện ({count})",
+      "rerun": "Chạy lại review",
+      "rescan": "Quét lại repository",
+      "untrack": "Bỏ theo dõi",
+      "track": "Theo dõi lại",
+      "untrackedNote": "PR này đã bị bỏ khỏi danh sách theo dõi: không tự review khi có commit mới. Dữ liệu cũ vẫn giữ.",
+      "queued": "Đã xếp hàng chạy lại.",
+      "scanNote": "Kết quả quét toàn bộ nhánh mặc định, không gắn với pull request nào."
     },
     "overview": {
       "author": "Người tạo: {name} (@{login}) · PR {state}",
@@ -627,7 +648,9 @@
       "postedFallback": "Tóm tắt kèm link (vị trí inline không hợp lệ)",
       "postedInline": "Review + bình luận inline",
       "notPosted": "Chưa đăng",
-      "noReview": "PR chưa có lượt review."
+      "noReview": "PR chưa có lượt review.",
+      "stateMerged": "đã merge",
+      "stateClosed": "đã đóng"
     },
     "requirements": {
       "empty": "Chưa trích yêu cầu",

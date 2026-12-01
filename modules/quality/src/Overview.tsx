@@ -17,11 +17,11 @@ export function PrOverview() {
   return (
     <Box data-screen={d.access.state === 'operate' ? 'ACL-02' : 'ACL-01'}>
       <Section>
-        <Typography variant="subtitle1">{t('author', { name: d.pr.author.name ?? d.pr.author.login, login: d.pr.author.login, state: d.pr.state === 'open' ? t('stateOpen') : d.pr.state })}</Typography>
+        <Typography variant="subtitle1">{t('author', { name: d.pr.author.name ?? d.pr.author.login, login: d.pr.author.login, state: d.pr.state === 'open' ? t('stateOpen') : d.pr.state === 'merged' ? t('stateMerged') : t('stateClosed') })}</Typography>
         <Typography variant="body2" color="text.secondary">{t('times', { created: formatTime(d.pr.createdAt, tz), updated: formatTime(d.pr.updatedAt, tz) })}</Typography>
         <Typography variant="body2" color="text.secondary" sx={{ mb: 1 }}>{d.pr.headBranch} → {d.pr.baseBranch} · {shortSha(d.pr.headSha)} · {d.repo.server.name}</Typography>
         <Stack spacing={0.5}>
-          <ExternalLink href={d.links.pull}>{t('openPull', { number: d.pr.number })}</ExternalLink>
+          <ExternalLink href={d.links.pull}>{(d.pr as any).kind === 'repo_scan' ? d.pr.headBranch : t('openPull', { number: d.pr.number })}</ExternalLink>
           <ExternalLink href={d.links.review}>{t('openReview')}</ExternalLink>
           {d.topFinding && <ExternalLink href={d.links.topFindingComment}>{t('openComment', { code: d.topFinding.code })}</ExternalLink>}
         </Stack>
