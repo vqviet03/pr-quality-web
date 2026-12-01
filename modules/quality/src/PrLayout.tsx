@@ -51,7 +51,8 @@ export function PrLayout() {
     <Ctx.Provider value={{ data: d, refetch: () => q.refetch() }}>
       <PageHeader title={d.pr.kind === 'repo_scan' ? d.pr.title : `#${d.pr.number} · ${d.pr.title}`} subtitle={d.pr.kind === 'repo_scan' ? t('scanNote') : t('subtitle')}
         actions={d.access.actions.includes('trigger') ? <>
-          <GlassButton size="small" data-testid="rerun" disabled={rerun.isPending} onClick={() => rerun.mutate({}, { onSuccess: () => q.refetch() })}>{d.pr.kind === 'repo_scan' ? t('rescan') : t('rerun')}</GlassButton>
+          {/* Scanning the repository again is a repository setting: only its owners (Git admin) can. */}
+          {(d.pr.kind !== 'repo_scan' || d.access.actions.includes('configure')) && <GlassButton size="small" data-testid="rerun" disabled={rerun.isPending} onClick={() => rerun.mutate({}, { onSuccess: () => q.refetch() })}>{d.pr.kind === 'repo_scan' ? t('rescan') : t('rerun')}</GlassButton>}
           {d.pr.kind !== 'repo_scan' && <Button size="small" data-testid="tracking" disabled={busy} onClick={() => tracking(!d.pr.tracked)}>{d.pr.tracked ? t('untrack') : t('track')}</Button>}
         </> : undefined}
         meta={<Stack direction="row" spacing={1} useFlexGap flexWrap="wrap">

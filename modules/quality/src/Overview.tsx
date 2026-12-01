@@ -12,7 +12,7 @@ export function PrOverview() {
   const navigate = useNavigate();
   const t = useTranslations('quality.overview');
   const trigger = useAction<any, any>('post', `/v1/pulls/${d.pr.id}/review`, ['/v1/pulls']);
-  const canTrigger = d.access.actions.includes('trigger');
+  const canTrigger = d.access.actions.includes((d.pr as any).kind === 'repo_scan' ? 'configure' : 'trigger');
   const run = d.shownRun;
   return (
     <Box data-screen={d.access.state === 'operate' ? 'ACL-02' : 'ACL-01'}>
