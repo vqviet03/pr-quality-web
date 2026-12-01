@@ -7,7 +7,7 @@ import { useTranslations } from '@prq/i18n';
 export function RunnerPools() {
   const tz = useTz();
   const t = useTranslations('runs.pools');
-  const q = useApi<any>('/v1/activity/runner-pools', { refetchInterval: 10_000 });
+  const q = useApi<any>('/v1/activity/runner-pools', { refetchInterval: 30_000 });
   return (
     <>
       <PageHeader code="RUN-06" title={t('title')} subtitle={t('subtitle')} />
