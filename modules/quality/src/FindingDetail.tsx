@@ -145,7 +145,7 @@ function SolutionsTab({ d }: { d: any }) {
         <Typography variant="body2" color="text.secondary" sx={{ mb: 1 }}>{t('othersNote')}</Typography>
         <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1}>
           <TextField label={t('instruction')} value={instruction} onChange={(e) => setInstruction(e.target.value)} />
-          <GlassButton disabled={!canOperate || propose.isPending} onClick={() => propose.mutate({ instruction }, { onSuccess: () => setInstruction('') })}>{t('request')}</GlassButton>
+          <GlassButton disabled={!pr.access.actions.includes('ai_edit') || propose.isPending} onClick={() => propose.mutate({ instruction }, { onSuccess: () => setInstruction('') })}>{t('request')}</GlassButton>
         </Stack>
         {propose.error && <ErrorState error={propose.error} />}
       </Section>
@@ -199,7 +199,7 @@ function AgentTab({ d }: { d: any }) {
       )}
       <Stack direction="row" spacing={1}>
         <TextField label={t('ask')} value={text} onChange={(e) => setText(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send(); } }} />
-        <GlassButton onClick={send} disabled={!text.trim() || Boolean(pending)}>{t('send')}</GlassButton>
+        <GlassButton onClick={send} disabled={!text.trim() || Boolean(pending) || !pr.access.actions.includes('ai_chat')}>{t('send')}</GlassButton>
       </Stack>
     </Section>
   );
