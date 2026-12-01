@@ -7,7 +7,7 @@ import { useAction, useApi, useTz } from '@prq/api';
 export function HealthPage() {
   const t = useTranslations('admin.health');
   const tz = useTz();
-  const q = useApi<any>('/v1/admin/health', { refetchInterval: 10_000 });
+  const q = useApi<any>('/v1/admin/health', { refetchInterval: 30_000 });
   const jobs = useApi<any[]>('/v1/admin/jobs?status=Failed');
   const retry = useAction<string>('post', (id) => `/v1/admin/jobs/${id}/retry`, ['/v1/admin/jobs', '/v1/admin/health']);
   if (q.isLoading) return <LoadingState />;
