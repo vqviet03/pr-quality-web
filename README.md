@@ -65,6 +65,14 @@ Bao phủ: hai màn đăng nhập (form mật khẩu hiện trực tiếp ở /l
 
 Portal được build vào image của `pr-quality-api` và phục vụ cùng origin với API. Mỗi lần `main` của repo này build xanh, job `trigger-deploy` gửi `repository_dispatch` để `pr-quality-api` deploy lại (cần secret `DEPLOY_DISPATCH_TOKEN`). Chi tiết: `docs/deploy-vm.md` trong repo API.
 
+**Vercel (tùy chọn):** import repo này vào Vercel. `vercel.json` đã đặt sẵn lệnh build và thư mục `apps/shell/dist`, cùng các rewrite sau:
+- `/v1/*` và `/healthz` → `https://api-cqe.eeslern.com`
+- mọi đường dẫn còn lại → `index.html`
+
+Với trình duyệt, API vẫn cùng origin với Portal, nên cookie, SSE và preview Runbox hoạt động như khi chạy trên VM. Đổi domain API thì sửa `vercel.json`.
+
+Khi dùng Vercel thì không cần `DEPLOY_DISPATCH_TOKEN`: Vercel tự deploy mỗi lần push lên `main`.
+
 ## Ghi chú vận hành
 
 - Production: phục vụ `apps/shell/dist` cùng origin với API (API hỗ trợ `App:StaticRoot`) để cookie phiên `SameSite=Lax`, SSE và preview Runbox (iframe cùng origin) hoạt động.
