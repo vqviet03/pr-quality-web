@@ -94,6 +94,10 @@ test('staff add Google Gemini as a provider with its own models, presets and key
   await page.getByRole('option', { name: 'Google (Gemini)' }).click();
   await expect(added.getByText(/Google AI Studio/)).toBeVisible();
   await expect(added.locator('input[value="gemini-3.1-flash-lite"]').first()).toBeVisible();
+  // Switching kind applies that kind's economy preset and its usual secret name.
+  await expect(added.getByRole('button', { name: /Tiết kiệm/ })).toHaveAttribute('aria-pressed', 'true');
+  await added.getByText('Nâng cao: giá, API key, dữ liệu được gửi').click();
+  await expect(added.locator('input[value="gemini-api-key"]')).toBeVisible();
   await added.getByRole('button', { name: /Cân bằng/ }).click();
   await expect(added.locator('input[value="gemini-3.8-flash"]').first()).toBeVisible();
   await expect(added.getByRole('button', { name: /Cân bằng/ })).toHaveAttribute('aria-pressed', 'true');
