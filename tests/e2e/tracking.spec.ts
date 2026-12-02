@@ -64,7 +64,7 @@ test('the whole repository is scanned on its own pages; each issue opens with th
   // The old address still works; schedule: weekly on Monday 03:00.
   await page.goto(`/projects/${pr.repoId}/scan`);
   await page.waitForURL(new RegExp(`/quality/scans/${pr.repoId}$`));
-  await page.getByTestId('scan-schedule').locator('..').click();
+  await page.getByRole('combobox', { name: 'Lịch quét', exact: true }).press('ArrowDown');
   await page.getByRole('option', { name: 'Hằng tuần' }).click();
   await page.getByTestId('scan-save').click();
   await expect(page.getByTestId('next-run')).toContainText('Lần quét tự động tiếp theo');
