@@ -141,7 +141,7 @@ export function FixProgress() {
           : draft?.files.map((f: any) => <DiffView key={f.path} path={f.path} language={f.language} lines={f.diff} beforeLabel={td('before', { sha: shortSha(draft.baseSha) })} afterLabel={td('after', { label: `${s.solution.label}·v${draft.version}` })} />)}
         {s.drafts.map((d: any) => (
           <RowItem key={d.id} primary={`v${d.version} · ${t.has(`origin.${d.origin}` as any) ? t(`origin.${d.origin}` as any) : d.origin}`} secondary={t('draftMeta', { sha: shortSha(d.baseSha), hash: d.patchHash.slice(0, 12), time: formatTime(d.createdAt, tz) })}
-            trailing={<RunStatusChip value={d.verificationStatus === 'passed' ? 'Passed' : d.verificationStatus === 'failed' ? 'Failed' : d.verificationStatus === 'running' ? 'Running' : 'Queued'} />} />
+            trailing={d.verificationStatus ? <RunStatusChip value={d.verificationStatus === 'passed' ? 'Passed' : d.verificationStatus === 'failed' ? 'Failed' : 'Running'} /> : <StatusChip tone="neutral" label={t('notChecked')} />} />
         ))}
         {mine.length > 0 && <>
           <Typography variant="subtitle1" sx={{ mt: 1 }}>{t('sessions')}</Typography>

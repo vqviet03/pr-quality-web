@@ -22,6 +22,8 @@ export function PullList() {
   useEffect(() => { const h = setTimeout(() => { if (q !== get('q')) set({ q }); }, 350); return () => clearTimeout(h); }, [q]); // eslint-disable-line react-hooks/exhaustive-deps
   const projects = useApi<any[]>('/v1/projects');
   const query = new URLSearchParams(Object.fromEntries(['q', 'state', 'author', 'severity', 'review', 'sort', 'dir', 'page', 'pageSize', 'tracking'].filter((k) => params.get(k)).map((k) => [k, params.get(k)!])));
+  // Open pull requests by default; merged and closed ones through the state filter.
+  if (!params.get('state')) query.set('state', 'open');
   if (!query.has('sort')) query.set('sort', 'created');
   if (!query.has('dir')) query.set('dir', 'desc');
   if (!query.has('pageSize')) query.set('pageSize', '10');
@@ -46,7 +48,7 @@ export function PullList() {
             <Select labelId="f-sort" label={t('sort')} value={get('sort', 'created')} onChange={(e) => set({ sort: e.target.value })}>
               <MenuItem value="updated">{t('sortUpdated')}</MenuItem><MenuItem value="created">{t('sortCreated')}</MenuItem><MenuItem value="number">{t('sortNumber')}</MenuItem><MenuItem value="findings">{t('sortFindings')}</MenuItem></Select></FormControl>
           <FormControl size="small"><InputLabel id="f-state">{t('prState')}</InputLabel>
-            <Select labelId="f-state" label={t('prState')} value={get('state', '')} onChange={(e) => set({ state: e.target.value })}><MenuItem value="">{tc('all')}</MenuItem><MenuItem value="open">{t('open')}</MenuItem><MenuItem value="closed">{t('closed')}</MenuItem><MenuItem value="merged">{t('merged')}</MenuItem></Select></FormControl>
+            <Select labelId="f-state" label={t('prState')} value={get('state', 'open')} onChange={(e) => set({ state: e.target.value === 'open' ? '' : e.target.value })}><MenuItem value="open">{t('open')}</MenuItem><MenuItem value="merged">{t('merged')}</MenuItem><MenuItem value="closed">{t('closed')}</MenuItem><MenuItem value="all">{tc('all')}</MenuItem></Select></FormControl>
           <FormControl size="small"><InputLabel id="f-review">{t('review')}</InputLabel>
             <Select labelId="f-review" label={t('review')} value={get('review')} onChange={(e) => set({ review: e.target.value })}><MenuItem value="">{tc('all')}</MenuItem>{['Completed', 'Verifying', 'WaitingQuota', 'Stale'].map((v) => <MenuItem key={v} value={v}>{ts(v as any)}</MenuItem>)}<MenuItem value="none">{t('notReviewed')}</MenuItem></Select></FormControl>
           <FormControl size="small"><InputLabel id="f-author">{t('author')}</InputLabel>

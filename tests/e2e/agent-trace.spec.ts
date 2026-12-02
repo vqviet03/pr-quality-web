@@ -7,8 +7,11 @@ test('the PR overview shows what the review agents did, step by step', async ({ 
   await page.goto(`/quality/${pr.id}`);
   await page.getByTestId('agent-trace-toggle').click();
   const trace = page.getByTestId('agent-trace');
-  await expect(trace.locator('[data-role="pr_reader"]')).toContainText('Đọc PR');
-  await expect(trace.locator('[data-role="reviewer"] [data-kind="done"]')).toBeVisible();
+  // Another test may have just started a new review: give it time to finish its steps.
+  // (A review run again on the same commit and description reuses the PR reading, so only the reviewer may appear.)
+  await expect(trace.locator('[data-role="reviewer"]').first()).toContainText('Review code', { timeout: 90_000 });
+  await expect(trace.locator('[data-role="reviewer"] [data-kind="start"]').first()).toBeVisible();
+  await expect(trace.locator('[data-role="reviewer"] [data-kind="done"]').first()).toBeVisible({ timeout: 90_000 });
 });
 
 test('PR list shows two main filters and folds the others', async ({ page }) => {

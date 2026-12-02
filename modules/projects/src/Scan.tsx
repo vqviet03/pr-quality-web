@@ -1,4 +1,4 @@
-import { Alert, FormControl, InputLabel, MenuItem, Select, Stack, TextField, Typography } from '@mui/material';
+import { Alert, Box, Checkbox, FormControl, FormControlLabel, InputLabel, MenuItem, Radio, RadioGroup, Select, Stack, TextField, Typography } from '@mui/material';
 import { useEffect, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { AgentTrace, ErrorState, GlassButton, LoadingState, PageHeader, RowItem, RunStatusChip, Section, SeverityChip, formatTime, shortSha } from '@prq/ui';
@@ -19,6 +19,12 @@ export function ScanPage() {
   const [form, setForm] = useState<{ schedule: string; hour: number; weekday: number; timeZone: string } | null>(null);
   const [error, setError] = useState<ApiError | null>(null);
   const [note, setNote] = useState<string | null>(null);
+  const [choosing, setChoosing] = useState(false);
+  const [opts, setOpts] = useState<{ targets: string[]; branch: string; paths: string; focus: string[]; depth: string; save: boolean } | null>(null);
+  useEffect(() => {
+    const o = q.data?.options;
+    if (o && !opts) setOpts({ targets: o.targets ?? ['code'], branch: o.branch ?? '', paths: (o.paths ?? []).join(', '), focus: o.focus ?? [], depth: o.depth ?? 'standard', save: false });
+  }, [q.data, opts]);
   useEffect(() => { if (q.data && !form) setForm(q.data.settings); }, [q.data, form]);
   if (q.isLoading || detail.isLoading) return <LoadingState />;
   if (q.error) return <ErrorState error={q.error} />;
@@ -28,10 +34,54 @@ export function ScanPage() {
   return (
     <>
       <PageHeader code="GIT-10" title={t('title')} subtitle={`${repo?.fullName ?? ''} · ${t('subtitle')}`}
-        actions={d.canScan ? <GlassButton data-testid="scan-now" onClick={() => act(() => api.post(`/v1/repos/${id}/scan`, {}), t('queued'))}>{t('runNow')}</GlassButton> : undefined} />
+        actions={d.canScan ? <GlassButton data-testid="scan-now" onClick={() => setChoosing((v) => !v)}>{t('runNow')}</GlassButton> : undefined} />
       {repo && <RepoTabs id={id!} canConfigure={repo.actions.includes('configure')} />}
       {note && <Alert severity="info" sx={{ mb: 2, borderRadius: 1 }} role="status">{note}</Alert>}
+      {choosing && opts && (
+        <Section title={t('choose')}>
+          <Stack spacing={1.5} data-testid="scan-options">
+            <Box>
+              <Typography variant="subtitle2">{t('targets')}</Typography>
+              <Stack direction="row" useFlexGap flexWrap="wrap">
+                {['code', 'structure', 'requirements'].map((k) => (
+                  <FormControlLabel key={k} control={<Checkbox checked={opts.targets.includes(k)} onChange={(e) => setOpts({ ...opts, targets: e.target.checked ? [...opts.targets, k] : opts.targets.filter((x) => x !== k) })} inputProps={{ 'data-testid': `target-${k}` } as any} />}
+                    label={<span>{t(`target.${k}` as any)}<Typography variant="caption" color="text.secondary" display="block">{t(`targetHint.${k}` as any)}</Typography></span>} />
+                ))}
+              </Stack>
+            </Box>
+            <Stack direction={{ xs: 'column', md: 'row' }} spacing={1.5}>
+              <TextField size="small" label={t('branch')} placeholder={d.defaultBranch} value={opts.branch} onChange={(e) => setOpts({ ...opts, branch: e.target.value })} helperText={t('branchHint', { branch: d.defaultBranch })} />
+              <TextField size="small" label={t('paths')} placeholder="src/, lib/api.ts" value={opts.paths} onChange={(e) => setOpts({ ...opts, paths: e.target.value })} helperText={t('pathsHint')} sx={{ flex: 1 }} inputProps={{ 'data-testid': 'scan-paths' }} />
+            </Stack>
+            {opts.targets.includes('code') && (
+              <Box>
+                <Typography variant="subtitle2">{t('focus')}</Typography>
+                <Stack direction="row" useFlexGap flexWrap="wrap">
+                  {(d.focusAreas as string[]).map((k) => (
+                    <FormControlLabel key={k} control={<Checkbox size="small" checked={opts.focus.includes(k)} onChange={(e) => setOpts({ ...opts, focus: e.target.checked ? [...opts.focus, k] : opts.focus.filter((x) => x !== k) })} />} label={t(`focusArea.${k}` as any)} />
+                  ))}
+                </Stack>
+              </Box>
+            )}
+            <Box>
+              <Typography variant="subtitle2">{t('depth')}</Typography>
+              <RadioGroup row value={opts.depth} onChange={(e) => setOpts({ ...opts, depth: e.target.value })}>
+                {(d.depths as string[]).map((k) => <FormControlLabel key={k} value={k} control={<Radio size="small" />} label={<span>{t(`depthLevel.${k}` as any)}<Typography variant="caption" color="text.secondary" display="block">{t(`depthHint.${k}` as any)}</Typography></span>} />)}
+              </RadioGroup>
+            </Box>
+            <FormControlLabel control={<Checkbox checked={opts.save} onChange={(e) => setOpts({ ...opts, save: e.target.checked })} />} label={t('saveDefault')} />
+            <Box><GlassButton data-testid="scan-start" disabled={opts.targets.length === 0} onClick={() => act(async () => {
+              await api.post(`/v1/repos/${id}/scan`, {
+                options: { branch: opts.branch.trim() || null, paths: opts.paths.split(',').map((x) => x.trim()).filter(Boolean), focus: opts.focus, depth: opts.depth, targets: opts.targets },
+                saveAsDefault: opts.save,
+              });
+              setChoosing(false);
+            }, t('queued'))}>{t('start')}</GlassButton></Box>
+          </Stack>
+        </Section>
+      )}
       {error && <ErrorState error={error} />}
+      {d.scanId && <Typography variant="body2" sx={{ mb: 1 }}><Box component="a" href={`/quality/${d.scanId}/requirements`} onClick={(e: any) => { e.preventDefault(); navigate(`/quality/${d.scanId}/requirements`); }}>{t('requirementsLink')}</Box> · <Box component="a" href={`/projects/${id}/map`} onClick={(e: any) => { e.preventDefault(); navigate(`/projects/${id}/map`); }}>{t('mapLink')}</Box></Typography>}
       <Section title={t('findings', { count: items.length })}>
         {items.length === 0 ? <Typography color="text.secondary">{t('noFindings')}</Typography> : items.map((f) => (
           <RowItem key={f.id} dataId={f.code} onClick={() => navigate(`/quality/${d.scanId}/findings/${f.id}`)} primary={`${f.code} · ${f.title}`}
