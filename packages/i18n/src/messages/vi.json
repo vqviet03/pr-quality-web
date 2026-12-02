@@ -493,7 +493,9 @@
       "codeIndexRunning": "Đang lập chỉ mục code",
       "codeIndexFailed": "Lập chỉ mục code lỗi",
       "codeIndexHint": "Chỉ mục nhánh chính dùng để phát hiện code lặp, không dùng AI. Mỗi lần push chỉ xử lý file đổi.",
-      "scan": "Quét toàn bộ repository"
+      "scan": "Quét toàn bộ repository",
+      "syncing": "Đang đồng bộ…",
+      "syncResult": "Đã đồng bộ {total} PR từ Git ({open} đang mở; {created} mới, {changed} cập nhật) lúc {time}. PR đã đóng hoặc merge được lưu lại nhưng không theo dõi; xem bằng bộ lọc trạng thái."
     },
     "triggers": {
       "title": "Cấu hình trigger",

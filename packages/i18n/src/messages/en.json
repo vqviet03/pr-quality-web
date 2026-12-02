@@ -493,7 +493,9 @@
       "codeIndexRunning": "Indexing code",
       "codeIndexFailed": "Code indexing failed",
       "codeIndexHint": "Index of the default branch, used to find copied code without AI. Each push processes only the changed files.",
-      "scan": "Scan the whole repository"
+      "scan": "Scan the whole repository",
+      "syncing": "Syncing…",
+      "syncResult": "Synced {total} pull requests from Git ({open} open; {created} new, {changed} updated) at {time}. Closed and merged ones are kept but not tracked; use the state filter to see them."
     },
     "triggers": {
       "title": "Trigger settings",
