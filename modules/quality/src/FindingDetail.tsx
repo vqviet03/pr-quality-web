@@ -1,7 +1,7 @@
 import { Alert, Box, Button, Chip, Link, Stack, TextField, Typography } from '@mui/material';
 import { useEffect, useRef, useState } from 'react';
 import { Link as RouterLink, useNavigate, useParams, useSearchParams } from 'react-router-dom';
-import { AgentTrace, CriterionChip, DiffView, EmptyState, ErrorState, ExternalLink, GlassButton, KeyValue, LoadingState, LogView, NavTabs, RunStatusChip, Section, SeverityChip, StatusChip, VerificationChip, formatTime, shortSha } from '@prq/ui';
+import { AgentTrace, SecurityPanel, CriterionChip, DiffView, EmptyState, ErrorState, ExternalLink, GlassButton, KeyValue, LoadingState, LogView, NavTabs, RunStatusChip, Section, SeverityChip, StatusChip, VerificationChip, formatTime, shortSha } from '@prq/ui';
 import { api, ApiError, useAction, useApi, useTz, useLiveText } from '@prq/api';
 import { useTranslations } from '@prq/i18n';
 import { usePr } from './PrLayout';
@@ -24,7 +24,7 @@ export function FindingDetail() {
       <Section>
         <Typography variant="h2" component="h2">{f.code} · {f.title}</Typography>
         <Typography variant="body2" color="text.secondary" sx={{ mb: 1 }}>PR #{pr.pr.number} · {f.filePath ?? '—'}{f.line ? `:${f.line}` : ''} · commit {shortSha(f.commitSha)}</Typography>
-        <Stack direction="row" spacing={0.75} useFlexGap flexWrap="wrap"><SeverityChip value={f.severity} /><VerificationChip value={f.verification} />{f.category === 'duplication' && <StatusChip tone="info" label={t('duplication')} title={t('duplicationHint')} />}{f.stale && <StatusChip tone="neutral" label={t('staleAt', { sha: shortSha(pr.pr.headSha) })} />}</Stack>
+        <Stack direction="row" spacing={0.75} useFlexGap flexWrap="wrap"><SeverityChip value={f.severity} /><VerificationChip value={f.verification} />{f.category === 'duplication' && <StatusChip tone="info" label={t('duplication')} title={t('duplicationHint')} />}{f.security?.cwe && <StatusChip tone="error" label={f.security.cwe.split(',')[0]} title={t('securityHint')} />}{f.stale && <StatusChip tone="neutral" label={t('staleAt', { sha: shortSha(pr.pr.headSha) })} />}</Stack>
       </Section>
       <NavTabs value={tab} onChange={(v) => setParams({ tab: v })} label={t('tabs')} items={TABS.map(([k]) => ({ value: k, label: t(`tab.${k}`) }))} />
       {tab === 'overview' && <OverviewTab d={d} />}
@@ -42,6 +42,7 @@ function OverviewTab({ d }: { d: any }) {
   const t = useTranslations('quality.finding');
   const f = d.finding;
   return (
+    <>
     <Section title={t('overview')}>
       <KeyValue items={[
         [t('symptom'), f.summary], [t('condition'), d.condition ?? '—'], [t('impact'), d.impact ?? '—'],
@@ -53,6 +54,8 @@ function OverviewTab({ d }: { d: any }) {
         ...(f.gitThread ? [[t('thread'), f.gitThread === 'resolved' ? t('threadResolved') : t('threadOpen')] as [string, string]] : []),
       ]} />
     </Section>
+    {f.security && <SecurityPanel detail={f.security} fileUrl={d.code?.webUrl ? (path: string, line: number) => path === d.code.path ? `${d.code.webUrl}#L${line}` : undefined : undefined} />}
+    </>
   );
 }
 

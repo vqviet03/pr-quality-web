@@ -1,7 +1,7 @@
 import { Alert, Box, Checkbox, FormControl, FormControlLabel, InputLabel, MenuItem, Radio, RadioGroup, Select, Stack, TextField, Typography } from '@mui/material';
 import { useEffect, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
-import { AgentTrace, ErrorState, GlassButton, LoadingState, PageHeader, RowItem, RunStatusChip, Section, SeverityChip, formatTime, shortSha } from '@prq/ui';
+import { AgentTrace, ErrorState, GlassButton, LoadingState, PageHeader, RowItem, RunStatusChip, Section, SeverityChip, formatTime, shortSha , SecurityCoverage } from '@prq/ui';
 import { api, useApi, useTz, type ApiError } from '@prq/api';
 import { useTranslations } from '@prq/i18n';
 import { RepoTabs } from './common';
@@ -88,6 +88,7 @@ export function ScanPage() {
             secondary={`${f.filePath ?? '—'}${f.line ? `:${f.line}` : ''}`} trailing={<SeverityChip value={f.severity} />} />
         ))}
       </Section>
+      {(() => { const r = d.runs.find((x: any) => x.status === 'Completed' && x.security); return r ? <SecurityCoverage report={r.security} checklist={d.securityChecklist} /> : null; })()}
       <Section title={t('schedule')}>
         <Typography variant="body2" color="text.secondary" sx={{ mb: 1 }}>{t('scheduleNote')}</Typography>
         <Typography sx={{ mb: 1.5 }} data-testid="next-run">{d.nextRunAt ? t('next', { time: formatTime(d.nextRunAt, tz) }) : t('noNext')}</Typography>
