@@ -132,6 +132,35 @@
         "system": "Hệ thống",
         "agent": "Agent"
       }
+    },
+    "filters": {
+      "more": "Thêm bộ lọc",
+      "moreActive": "Thêm bộ lọc ({count} đang dùng)",
+      "less": "Thu gọn bộ lọc"
+    },
+    "trace": {
+      "title": "Agent đã làm gì ({count} lượt)",
+      "kind": {
+        "start": "Bắt đầu",
+        "done": "Hoàn tất",
+        "error": "Lỗi"
+      },
+      "tool": {
+        "list_files": "Liệt kê file",
+        "read_file": "Đọc file",
+        "find_symbol": "Tìm khai báo",
+        "find_references": "Tìm chỗ dùng",
+        "search_code": "Tìm trong code"
+      },
+      "role": {
+        "pr_reader": "Đọc PR",
+        "reviewer": "Review code",
+        "verification_planner": "Lập kế hoạch kiểm chứng",
+        "explainer": "Trả lời câu hỏi",
+        "fix_proposer": "Đề xuất sửa",
+        "project_mapper": "Lập bản đồ dự án",
+        "runbox_env": "Môi trường Runbox"
+      }
     }
   },
   "shell": {

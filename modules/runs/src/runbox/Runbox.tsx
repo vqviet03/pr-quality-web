@@ -3,7 +3,7 @@ import ChevronRight from '@mui/icons-material/ChevronRight';
 import ChevronLeft from '@mui/icons-material/ChevronLeft';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
-import { DiffView, ErrorState, GlassButton, KeyValue, LoadingState, LogView, RunStatusChip, StatusChip, useIsMobile, shortSha, type LogLine } from '@prq/ui';
+import { AgentTrace, DiffView, ErrorState, GlassButton, KeyValue, LoadingState, LogView, RunStatusChip, StatusChip, useIsMobile, shortSha, type LogLine } from '@prq/ui';
 import { api, ApiError, useApi, useRunboxEvents, useTz } from '@prq/api';
 import { useTranslations } from '@prq/i18n';
 import { ActivityPanel, ChatPanel, EnvPanel } from './Panels';
@@ -136,6 +136,7 @@ export function Runbox() {
             onUseRequest={(r) => { setPrefill({ ...r }); setParams({ tab: 'test', tool: 'http' }); }} />}
           {tab === 'data' && <MocksTab sessionId={id!} ready={envStatus === 'Ready'} refreshKey={mockVersion} />}
           {tab === 'logs' && <Logs events={events} />}
+          <AgentTrace subject={`runbox:${id}`} />
           {tab === 'config' && settings && <Config cfg={cfg} s={s} settings={settings} saveSettings={saveSettings} />}
           {mobile && (
             <Box sx={{ mt: 2 }}>

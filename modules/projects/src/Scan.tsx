@@ -1,7 +1,7 @@
 import { Alert, FormControl, InputLabel, MenuItem, Select, Stack, TextField, Typography } from '@mui/material';
 import { useEffect, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
-import { ErrorState, GlassButton, LoadingState, PageHeader, RowItem, RunStatusChip, Section, SeverityChip, formatTime, shortSha } from '@prq/ui';
+import { AgentTrace, ErrorState, GlassButton, LoadingState, PageHeader, RowItem, RunStatusChip, Section, SeverityChip, formatTime, shortSha } from '@prq/ui';
 import { api, useApi, useTz, type ApiError } from '@prq/api';
 import { useTranslations } from '@prq/i18n';
 import { RepoTabs } from './common';
@@ -57,6 +57,7 @@ export function ScanPage() {
           </Stack>
         )}
       </Section>
+      <AgentTrace subject={d.runs[0] ? `review_run:${d.runs[0].id}` : null} />
       <Section title={t('runs')}>
         {d.runs.length === 0 ? <Typography color="text.secondary">{t('noRuns')}</Typography> : d.runs.map((r: any) => (
           <RowItem key={r.id} primary={r.summary ?? r.statusDetail ?? ''} secondary={t('runRow', { actor: r.actor, sha: shortSha(r.headSha), time: formatTime(r.createdAt, tz) })}

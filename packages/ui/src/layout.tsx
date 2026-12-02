@@ -1,7 +1,9 @@
-import { Box, Button, type ButtonProps, Card, Link, Stack, Tab, Tabs, Typography, useMediaQuery, useTheme } from '@mui/material';
+import { Box, Button, type ButtonProps, Card, Collapse, Link, Stack, Tab, Tabs, Typography, useMediaQuery, useTheme } from '@mui/material';
 import ArrowForward from '@mui/icons-material/ArrowForward';
 import OpenInNew from '@mui/icons-material/OpenInNew';
-import { forwardRef, type ReactNode } from 'react';
+import ExpandMore from '@mui/icons-material/ExpandMore';
+import ExpandLess from '@mui/icons-material/ExpandLess';
+import { forwardRef, useState, type ReactNode } from 'react';
 import { glass } from './theme';
 import { currentLocale, useTranslations } from '@prq/i18n';
 
@@ -124,5 +126,28 @@ export function NavTabs({ value, items, onChange, label }: { value: string | fal
     <Tabs value={value} onChange={(_, v) => onChange(v)} variant="scrollable" allowScrollButtonsMobile sx={{ mb: 2 }} aria-label={label}>
       {items.map((i) => <Tab key={i.value} value={i.value} label={i.label} />)}
     </Tabs>
+  );
+}
+
+/**
+ * Filters: the main ones (at most two) always shown; the rest folded under "More filters", opened automatically when one of
+ * them is set, so a shared link with filters still shows them.
+ */
+export function FilterBar({ main, more, activeMore = 0, extra }: { main: ReactNode; more?: ReactNode; activeMore?: number; extra?: ReactNode }) {
+  const t = useTranslations('ui.filters');
+  const [open, setOpen] = useState(activeMore > 0);
+  return (
+    <Box>
+      <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: '2fr 1fr auto' }, gap: 1.25, alignItems: 'center' }}>
+        {main}
+        {more && (
+          <Button size="small" onClick={() => setOpen((v) => !v)} aria-expanded={open} data-testid="more-filters" endIcon={open ? <ExpandLess /> : <ExpandMore />} sx={{ justifySelf: { xs: 'start', md: 'end' } }}>
+            {open ? t('less') : activeMore > 0 ? t('moreActive', { count: activeMore }) : t('more')}
+          </Button>
+        )}
+      </Box>
+      {more && <Collapse in={open} unmountOnExit><Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: '1fr 1fr', md: 'repeat(3, 1fr)' }, gap: 1.25, mt: 1.25 }}>{more}</Box></Collapse>}
+      {extra && <Box sx={{ mt: 1 }}>{extra}</Box>}
+    </Box>
   );
 }

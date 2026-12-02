@@ -1,7 +1,7 @@
 import { Alert, Box, Button, Checkbox, Chip, FormControlLabel, Radio, RadioGroup, Step, StepLabel, Stepper, Table, TableBody, TableCell, TableHead, TableRow, TextField, Typography, Stack } from '@mui/material';
 import { useEffect, useState } from 'react';
 import { Link as RouterLink, Navigate, useNavigate, useParams, useSearchParams } from 'react-router-dom';
-import { DiffView, ErrorState, ExternalLink, GlassButton, KeyValue, LoadingState, PageHeader, RowItem, RunStatusChip, Section, StatusChip, formatTime, shortSha } from '@prq/ui';
+import { AgentTrace, DiffView, ErrorState, ExternalLink, GlassButton, KeyValue, LoadingState, PageHeader, RowItem, RunStatusChip, Section, StatusChip, formatTime, shortSha } from '@prq/ui';
 import { api, ApiError, useAction, useApi, useMe, useTz } from '@prq/api';
 import { useTranslations } from '@prq/i18n';
 import { usePr } from './PrLayout';
@@ -161,6 +161,7 @@ export function FixProgress() {
       <Section title={t('step3')}><GlassButton data-testid="to-publish" disabled={!s.solution.accepted || !s.publishOptions.some((o: any) => o.available)} onClick={() => navigate(`/quality/${pr.pr.id}/fixes/${fix}/publish`)}>{t('confirm')}</GlassButton>
         {!s.publishOptions.some((o: any) => o.available) && <Typography variant="caption" color="text.secondary" display="block" sx={{ mt: 1 }}>{s.publishOptions[0]?.reason}</Typography>}
       </Section>
+      <AgentTrace subject={`solution:${s.solution.id}`} />
       <Thread s={s} canComment={can('comment')} refetch={() => q.refetch()} />
     </>
   );

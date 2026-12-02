@@ -2,7 +2,7 @@ import { Box, Button, FormControl, InputAdornment, InputLabel, MenuItem, Paginat
 import SearchIcon from '@mui/icons-material/Search';
 import { useEffect, useState } from 'react';
 import { Link as RouterLink, useNavigate, useSearchParams } from 'react-router-dom';
-import { EmptyState, ErrorState, GlassButton, LoadingState, PageHeader, PrStateChip, RowItem, RunStatusChip, Section, SeverityChip, StatusChip, formatTime } from '@prq/ui';
+import { EmptyState, ErrorState, GlassButton, FilterBar, LoadingState, PageHeader, PrStateChip, RowItem, RunStatusChip, Section, SeverityChip, StatusChip, formatTime } from '@prq/ui';
 import { useApi, useTz } from '@prq/api';
 import { useTranslations } from '@prq/i18n';
 
@@ -30,10 +30,13 @@ export function PullList() {
       <PageHeader code="REV-01" title={t('title')} subtitle={t('subtitle')}
         actions={<GlassButton component={RouterLink as any} to="/quality/new">{t('newReview')}</GlassButton>} />
       <Section title={tc('filters')}>
-        <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: '2fr 1fr 1fr 1fr' }, gap: 1.25 }}>
+        <FilterBar activeMore={['severity', 'sort', 'state', 'review', 'author', 'tracking'].filter((k) => params.get(k)).length}
+          main={<>
           <TextField label={t('search')} value={q} onChange={(e) => setQ(e.target.value)} InputProps={{ startAdornment: <InputAdornment position="start"><SearchIcon /></InputAdornment> }} />
           <FormControl size="small"><InputLabel id="f-repo">{tc('repository')}</InputLabel>
             <Select labelId="f-repo" label={tc('repository')} value={get('repo')} onChange={(e) => set({ repo: e.target.value })}><MenuItem value="">{tc('all')}</MenuItem>{(projects.data ?? []).map((p) => <MenuItem key={p.repo.id} value={p.repo.id}>{p.repo.fullName}</MenuItem>)}</Select></FormControl>
+          </>}
+          more={<>
           <FormControl size="small"><InputLabel id="f-sev">{t('hasFindings')}</InputLabel>
             <Select labelId="f-sev" label={t('hasFindings')} value={get('severity')} onChange={(e) => set({ severity: e.target.value })}><MenuItem value="">{t('anySeverity')}</MenuItem>{SEV.map((s) => <MenuItem key={s} value={s}>{s}</MenuItem>)}</Select></FormControl>
           <FormControl size="small"><InputLabel id="f-sort">{t('sort')}</InputLabel>
@@ -47,8 +50,8 @@ export function PullList() {
             <Select labelId="f-author" label={t('author')} value={get('author')} onChange={(e) => set({ author: e.target.value })}><MenuItem value="">{tc('all')}</MenuItem>{(list.data?.authors ?? []).map((a: string) => <MenuItem key={a} value={a}>@{a}</MenuItem>)}</Select></FormControl>
           <FormControl size="small"><InputLabel id="f-tracking">{t('tracking')}</InputLabel>
             <Select labelId="f-tracking" label={t('tracking')} value={get('tracking')} onChange={(e) => set({ tracking: e.target.value })}><MenuItem value="">{t('trackingAll')}</MenuItem><MenuItem value="tracked">{t('tracked')}</MenuItem><MenuItem value="untracked">{t('untracked')}</MenuItem></Select></FormControl>
-          {filtersActive && <Button onClick={() => { setQ(''); setParams({}); }}>{t('clear')}</Button>}
-        </Box>
+          </>}
+          extra={filtersActive ? <Button onClick={() => { setQ(''); setParams({}); }}>{t('clear')}</Button> : undefined} />
       </Section>
       {list.error && <ErrorState error={list.error} onRetry={() => list.refetch()} />}
       {list.isLoading ? <Box data-screen="STA-01"><LoadingState label={t('loading')} rows={4} /></Box> : list.data?.items.length === 0 ? (
