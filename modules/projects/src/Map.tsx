@@ -60,7 +60,7 @@ export function MapPage() {
       {pending && pending.status !== 'Failed' && <Alert severity="info" sx={{ mb: 2, borderRadius: 1 }} data-testid="map-pending">{t('pending', { branch: pending.branch, sha: shortSha(pending.commitSha), state: pending.status === 'Queued' ? t('stateQueued') : t('stateIndexing') })}</Alert>}
       {pending?.status === 'Failed' && <ErrorState error={{ code: 'map_failed', message: t('failed', { branch: pending.branch, sha: shortSha(pending.commitSha), error: pending.error ?? t('unknown') }) }} onRetry={() => refresh.mutate({})} />}
       {refresh.error && <ErrorState error={refresh.error} />}
-      {!current ? <EmptyState title={t('emptyTitle')} description={t('emptyBody')} /> : (
+      {!current ? <EmptyState title={t('emptyTitle')} description={t('emptyBody', { branch: detail.data.repo.defaultBranch })} /> : (
         <>
           <Tabs value={active?.kind ?? false} onChange={(_, v) => setParams({ section: v })} variant="scrollable" allowScrollButtonsMobile sx={{ mb: 2 }}>
             {sections.map((s) => <Tab key={s.kind} value={s.kind} label={`${s.title} (${s.items.length})`} />)}

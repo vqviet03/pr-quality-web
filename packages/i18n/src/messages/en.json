@@ -508,7 +508,7 @@
       "failed": "Analyzing the project on branch {branch} failed: {error}. The current map remains available.",
       "unknown": "unknown",
       "emptyTitle": "No map yet",
-      "emptyBody": "Click “Re-analyze project” to have the agent read the whole repository on the default branch (main) and map its structure and flows.",
+      "emptyBody": "Click “Re-analyze project” to have the agent read the whole repository on the default branch ({branch}) and map its structure and flows.",
       "entryPoints": "Entry points",
       "history": "Indexing history"
     },

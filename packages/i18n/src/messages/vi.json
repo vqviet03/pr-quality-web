@@ -508,7 +508,7 @@
       "failed": "Phân tích dự án trên nhánh {branch} lỗi: {error}. Bản hiện hành vẫn dùng được.",
       "unknown": "không rõ",
       "emptyTitle": "Chưa có bản đồ",
-      "emptyBody": "Bấm “Phân tích lại dự án” để agent đọc toàn bộ repository trên nhánh mặc định (main) và phân tích cấu trúc, luồng.",
+      "emptyBody": "Bấm “Phân tích lại dự án” để agent đọc toàn bộ repository trên nhánh mặc định ({branch}) và phân tích cấu trúc, luồng.",
       "entryPoints": "Điểm vào",
       "history": "Lịch sử lập chỉ mục"
     },
