@@ -35,7 +35,7 @@ test('a deep link without history goes up one level with the back button', async
 
 test('the whole repository is scanned on its own pages; each issue opens with the same finding features', async ({ page }, info) => {
   test.skip(info.project.name !== 'desktop', 'one scan per stack');
-  const { pr } = await reviewedPr();
+  const { pr, api } = await reviewedPr();
   await login(page, 'minh-tran');
   await page.goto(`/projects/${pr.repoId}`);
   await page.getByTestId('scan-repo').click();
@@ -56,6 +56,11 @@ test('the whole repository is scanned on its own pages; each issue opens with th
   await page.waitForURL(new RegExp(`/quality/scans/${pr.repoId}/findings/`));
   await expect(page.getByRole('tablist', { name: 'Chi tiết phát hiện' })).toBeVisible();
   await expect(page.getByRole('tablist', { name: 'Các trang của lượt quét' })).toBeVisible();
+  const finding = page.url().split('/').at(-1);
+  const { data: scan } = await (await api.get(`/v1/repos/${pr.repoId}/scan`)).json();
+  await page.goto(`/quality/${scan.scanId}/findings/${finding}`);
+  await page.waitForURL(`**/quality/scans/${pr.repoId}/findings/${finding}`);
+  await api.dispose();
   // The old address still works; schedule: weekly on Monday 03:00.
   await page.goto(`/projects/${pr.repoId}/scan`);
   await page.waitForURL(new RegExp(`/quality/scans/${pr.repoId}$`));

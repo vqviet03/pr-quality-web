@@ -999,7 +999,7 @@
       "verification": "App check",
       "estimate": "{files} source files in scope; this scan reads {changed} new or changed files (about {tokens} tokens). Unchanged files keep their results.",
       "maxCost": "Cost limit (USD)",
-      "maxCostHint": "The scan stops here and says how far it got; the next scan continues.",
+      "maxCostHint": "The scan stops starting new code batches at this amount. A batch already started may take the total above it.",
       "openFindings": "Findings ({count})",
       "allFindings": "See all",
       "label": "Full scan of {branch}"

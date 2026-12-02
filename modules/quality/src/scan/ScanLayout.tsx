@@ -7,13 +7,13 @@ import { useTranslations } from '@prq/i18n';
 import { EntryProvider, type PrData } from '../PrLayout';
 
 /** The repository's scan state (GET /v1/repos/:id/scan) for the scan pages. */
-interface ScanState { data: any; refetch: () => void; repo: any }
+interface ScanState { data: any; refetch: () => void; repoId: string }
 const ScanCtx = createContext<ScanState | null>(null);
 export const useScan = () => useContext(ScanCtx)!;
 
 const TABS = [['', 'overview'], ['findings', 'findings'], ['requirements', 'requirements'], ['solutions', 'solutions'], ['evidence', 'evidence']] as const;
 // Poll while a scan runs, or while its app check is going (not for an old check that never reported back).
-const active = (runs: any[]) => runs.some((r) => !['Completed', 'Failed', 'Stale', 'Cancelled'].includes(r.status)
+const active = (runs: any[]) => runs.some((r) => !['Completed', 'Failed', 'Stale', 'Cancelled', 'WaitingQuota'].includes(r.status)
   || (r.verifying && r.completedAt && Date.now() - new Date(r.completedAt).getTime() < 30 * 60_000));
 
 /**
@@ -21,7 +21,7 @@ const active = (runs: any[]) => runs.some((r) => !['Completed', 'Failed', 'Stale
  * evidence), built from the same parts as a pull request's pages; nothing here is tied to a pull request.
  */
 export function ScanLayout() {
-  const { repo } = useParams();
+  const { repo = '' } = useParams();
   const { pathname } = useLocation();
   const navigate = useNavigate();
   const t = useTranslations('quality.scan');
@@ -37,7 +37,7 @@ export function ScanLayout() {
   const tab = TABS.find(([k]) => k && rel.startsWith(k))?.[0] ?? (rel.startsWith('fixes') ? 'solutions' : rel === '' ? '' : false);
   const last = scan.data.runs[0];
   const count = Object.values(scan.data.findings as Record<string, number>).reduce((a, b) => a + b, 0);
-  const state = { data: scan.data, refetch: () => { scan.refetch(); entry.refetch(); }, repo: detail.data?.repo };
+  const state = { data: scan.data, refetch: () => { scan.refetch(); entry.refetch(); }, repoId: repo };
   return (
     <ScanCtx.Provider value={state}>
       <PageHeader code="SCAN" title={t('title')} subtitle={`${detail.data?.repo?.fullName ?? ''} · ${t('subtitle')}`}

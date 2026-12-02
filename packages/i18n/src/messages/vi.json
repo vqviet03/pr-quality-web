@@ -999,7 +999,7 @@
       "verification": "Chạy thử",
       "estimate": "Phạm vi có {files} file code; lần này cần đọc {changed} file mới hoặc đã đổi (khoảng {tokens} token). File không đổi giữ kết quả cũ.",
       "maxCost": "Giới hạn chi phí (USD)",
-      "maxCostHint": "Chạm mức này thì dừng và báo đã đọc tới đâu; lần quét sau đọc tiếp.",
+      "maxCostHint": "Chạm mức này thì không bắt đầu lô code mới. Chi phí của lô đang chạy có thể làm tổng vượt mức này.",
       "openFindings": "Phát hiện ({count})",
       "allFindings": "Xem tất cả",
       "label": "Quét toàn bộ nhánh {branch}"

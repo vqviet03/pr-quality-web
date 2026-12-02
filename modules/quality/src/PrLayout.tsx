@@ -1,6 +1,6 @@
 import { Alert, Box, Button, Stack } from '@mui/material';
 import { createContext, useContext, useState, type ReactNode } from 'react';
-import { Link as RouterLink, Outlet, useLocation, useNavigate, useParams } from 'react-router-dom';
+import { Link as RouterLink, Navigate, Outlet, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { ErrorState, GlassButton, LoadingState, NavTabs, PageHeader, PrStateChip, RunStatusChip, StatusChip, shortSha } from '@prq/ui';
 import { api, useAction, useApi, type ApiError } from '@prq/api';
 import { useTranslations } from '@prq/i18n';
@@ -23,7 +23,7 @@ const TABS = [['', 'overview'], ['requirements', 'requirements'], ['findings', '
 /** PR detail frame. Access is re-checked by the API on every deep link; denial shows ACL-03 without PR content. */
 export function PrLayout() {
   const { id } = useParams();
-  const { pathname } = useLocation();
+  const { pathname, search, hash } = useLocation();
   const navigate = useNavigate();
   const t = useTranslations('quality.pr');
   const ts = useTranslations('status.run');
@@ -48,6 +48,12 @@ export function PrLayout() {
   }
   const d = q.data!;
   const rel = pathname.replace(`/quality/${id}`, '').replace(/^\//, '');
+  // Search results, notifications and bookmarks can still use the scan's former PR-style URL.
+  if (d.pr.kind === 'repo_scan') {
+    const section = rel.split('/')[0];
+    const scanPath = ['findings', 'requirements', 'solutions', 'evidence', 'fixes'].includes(section) ? `/${rel}` : '';
+    return <Navigate replace to={{ pathname: `/quality/scans/${d.repo.id}${scanPath}`, search, hash }} />;
+  }
   const tab = TABS.find(([k]) => k && rel.startsWith(k))?.[0] ?? (rel.startsWith('fixes') ? 'solutions' : rel === '' ? '' : false);
   const run = d.latestRun;
   return (

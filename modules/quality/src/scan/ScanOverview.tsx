@@ -10,7 +10,7 @@ type Options = { targets: string[]; branch: string; paths: string; focus: string
 
 /** SCAN · /quality/scans/:repo — start a scan (what, how deep, cost limit), its progress, the schedule and earlier scans. */
 export function ScanOverview() {
-  const { data: d, refetch, repo } = useScan();
+  const { data: d, refetch, repoId } = useScan();
   const navigate = useNavigate();
   const tz = useTz();
   const t = useTranslations('projects.scan');
@@ -28,7 +28,7 @@ export function ScanOverview() {
   useEffect(() => { if (!form) setForm(d.settings); }, [d, form]);
   const act = async (f: () => Promise<unknown>, done: string) => { setError(null); setNote(null); try { await f(); setNote(done); refetch(); } catch (e) { setError(e as ApiError); } };
   const last = d.runs[0];
-  const running = last && !['Completed', 'Failed', 'Stale', 'Cancelled'].includes(last.status);
+  const running = last && !['Completed', 'Failed', 'Stale', 'Cancelled', 'WaitingQuota'].includes(last.status);
   const items: any[] = (top.data?.items ?? []).filter((f: any) => f.status === 'open' || f.status === 'fixing').slice(0, 5);
   const est = d.estimate;
   return (
@@ -94,7 +94,7 @@ export function ScanOverview() {
             <TextField size="small" type="number" label={ts('maxCost')} value={opts.maxCost} onChange={(e) => setOpts({ ...opts, maxCost: e.target.value })} helperText={ts('maxCostHint')} sx={{ maxWidth: 260 }} inputProps={{ min: 0.05, step: 0.05, 'data-testid': 'scan-max-cost' }} />
             <FormControlLabel control={<Checkbox checked={opts.save} onChange={(e) => setOpts({ ...opts, save: e.target.checked })} />} label={t('saveDefault')} />
             <Box><GlassButton data-testid="scan-start" disabled={opts.targets.length === 0} onClick={() => act(async () => {
-              await api.post(`/v1/repos/${repo?.id ?? d.repoId}/scan`, {
+              await api.post(`/v1/repos/${repoId}/scan`, {
                 options: { branch: opts.branch.trim() || null, paths: opts.paths.split(',').map((x) => x.trim()).filter(Boolean), focus: opts.focus, depth: opts.depth, targets: opts.targets, maxCostUsd: Number(opts.maxCost) || null },
                 saveAsDefault: opts.save,
               });
@@ -127,7 +127,7 @@ export function ScanOverview() {
               <Select labelId="sc-hour" label={t('hour')} value={form.hour} onChange={(e) => setForm({ ...form, hour: Number(e.target.value) })}>
                 {Array.from({ length: 24 }, (_, h) => <MenuItem key={h} value={h}>{`${String(h).padStart(2, '0')}:00`}</MenuItem>)}</Select></FormControl>}
             {form.schedule !== 'manual' && <TextField size="small" label={t('timeZone')} value={form.timeZone} onChange={(e) => setForm({ ...form, timeZone: e.target.value })} sx={{ maxWidth: 220 }} />}
-            <GlassButton data-testid="scan-save" onClick={() => act(() => api.put(`/v1/repos/${repo?.id}/scan-settings`, form), t('saved'))}>{t('save')}</GlassButton>
+            <GlassButton data-testid="scan-save" onClick={() => act(() => api.put(`/v1/repos/${repoId}/scan-settings`, form), t('saved'))}>{t('save')}</GlassButton>
           </Stack>
         )}
       </Section>
