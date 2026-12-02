@@ -131,7 +131,8 @@
         "http": "HTTP",
         "system": "System",
         "agent": "Agent"
-      }
+      },
+      "latest": "Jump to latest"
     },
     "filters": {
       "more": "More filters",

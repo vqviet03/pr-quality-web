@@ -1,5 +1,5 @@
 import { Box, Button, Chip, Link, Stack, ToggleButton, ToggleButtonGroup, Typography } from '@mui/material';
-import { Fragment, useMemo, useRef, useState, type ReactNode } from 'react';
+import { Fragment, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { useIsMobile } from './layout';
 import { useTranslations } from '@prq/i18n';
 
@@ -164,13 +164,19 @@ export function LogView({ lines, empty, height = 360, timeZone }: { lines: LogLi
   const [source, setSource] = useState<string>('all');
   const ref = useRef<HTMLDivElement>(null);
   const [cursor, setCursor] = useState<Record<string, number>>({});
+  // Follows the newest line like a terminal, unless the reader has scrolled up to read older lines.
+  const [follow, setFollow] = useState(true);
   const sources = Array.from(new Set(lines.map((l) => l.source)));
   const shown = lines.filter((l) => source === 'all' || l.source === source);
+  const toBottom = () => { const el = ref.current; if (el) el.scrollTop = el.scrollHeight; };
+  useLayoutEffect(() => { if (follow) toBottom(); }, [shown.length, source, follow]); // eslint-disable-line react-hooks/exhaustive-deps
+  const onScroll = () => { const el = ref.current; if (el) setFollow(el.scrollHeight - el.scrollTop - el.clientHeight < 24); };
   const jump = (level: string) => {
     const idx = shown.map((l, i) => (l.level === level ? i : -1)).filter((i) => i >= 0);
     if (idx.length === 0) return;
     const next = idx.find((i) => i > (cursor[level] ?? -1)) ?? idx[0];
     setCursor({ ...cursor, [level]: next });
+    setFollow(false);
     const el = ref.current?.querySelector<HTMLElement>(`[data-index="${next}"]`);
     el?.scrollIntoView({ block: 'center' }); el?.focus();
   };
@@ -185,9 +191,10 @@ export function LogView({ lines, empty, height = 360, timeZone }: { lines: LogLi
         <Button size="small" color="error" disabled={!count('error')} onClick={() => jump('error')}>{t('nextError', { count: count('error') })}</Button>
         <Button size="small" color="warning" disabled={!count('warn')} onClick={() => jump('warn')}>{t('warnings', { count: count('warn') })}</Button>
         <Button size="small" disabled={!count('debug')} onClick={() => jump('debug')}>{t('debug', { count: count('debug') })}</Button>
+        {!follow && shown.length > 0 && <Button size="small" data-testid="log-latest" onClick={() => { setFollow(true); toBottom(); }}>{t('latest')}</Button>}
       </Stack>
       {shown.length === 0 ? <Typography variant="body2" color="text.secondary">{empty ?? t('empty')}</Typography> : (
-        <Box ref={ref} sx={[codeSx, { maxHeight: height, p: 1 }]} role="log" aria-live="off">
+        <Box ref={ref} onScroll={onScroll} sx={[codeSx, { maxHeight: height, p: 1 }]} role="log" aria-live="off">
           {shown.map((l, i) => (
             <Box key={l.id ?? i} data-index={i} data-level={l.level} tabIndex={-1} sx={{ display: 'flex', gap: 1, color: levelColor[l.level] ?? '#e6eef8', '&:focus': { outline: '1px solid #ffd58a' } }}>
               {l.createdAt && <Box component="span" sx={{ color: '#8fa3b8', flexShrink: 0 }}>{clock(l.createdAt, timeZone)}</Box>}
