@@ -21,7 +21,10 @@ export function PullList() {
   const [q, setQ] = useState(get('q'));
   useEffect(() => { const h = setTimeout(() => { if (q !== get('q')) set({ q }); }, 350); return () => clearTimeout(h); }, [q]); // eslint-disable-line react-hooks/exhaustive-deps
   const projects = useApi<any[]>('/v1/projects');
-  const query = new URLSearchParams(Object.fromEntries(['q', 'state', 'author', 'severity', 'review', 'sort', 'dir', 'page', 'tracking'].filter((k) => params.get(k)).map((k) => [k, params.get(k)!])));
+  const query = new URLSearchParams(Object.fromEntries(['q', 'state', 'author', 'severity', 'review', 'sort', 'dir', 'page', 'pageSize', 'tracking'].filter((k) => params.get(k)).map((k) => [k, params.get(k)!])));
+  if (!query.has('sort')) query.set('sort', 'created');
+  if (!query.has('dir')) query.set('dir', 'desc');
+  if (!query.has('pageSize')) query.set('pageSize', '10');
   if (params.get('repo')) query.set('repoId', params.get('repo')!);
   const list = useApi<any>(`/v1/pulls?${query.toString()}`);
   const filtersActive = ['q', 'repo', 'state', 'author', 'severity', 'review', 'tracking'].some((k) => params.get(k));
@@ -40,7 +43,7 @@ export function PullList() {
           <FormControl size="small"><InputLabel id="f-sev">{t('hasFindings')}</InputLabel>
             <Select labelId="f-sev" label={t('hasFindings')} value={get('severity')} onChange={(e) => set({ severity: e.target.value })}><MenuItem value="">{t('anySeverity')}</MenuItem>{SEV.map((s) => <MenuItem key={s} value={s}>{s}</MenuItem>)}</Select></FormControl>
           <FormControl size="small"><InputLabel id="f-sort">{t('sort')}</InputLabel>
-            <Select labelId="f-sort" label={t('sort')} value={get('sort', 'updated')} onChange={(e) => set({ sort: e.target.value })}>
+            <Select labelId="f-sort" label={t('sort')} value={get('sort', 'created')} onChange={(e) => set({ sort: e.target.value })}>
               <MenuItem value="updated">{t('sortUpdated')}</MenuItem><MenuItem value="created">{t('sortCreated')}</MenuItem><MenuItem value="number">{t('sortNumber')}</MenuItem><MenuItem value="findings">{t('sortFindings')}</MenuItem></Select></FormControl>
           <FormControl size="small"><InputLabel id="f-state">{t('prState')}</InputLabel>
             <Select labelId="f-state" label={t('prState')} value={get('state', '')} onChange={(e) => set({ state: e.target.value })}><MenuItem value="">{tc('all')}</MenuItem><MenuItem value="open">{t('open')}</MenuItem><MenuItem value="closed">{t('closed')}</MenuItem><MenuItem value="merged">{t('merged')}</MenuItem></Select></FormControl>
@@ -71,7 +74,17 @@ export function PullList() {
                 {SEV.filter((s) => p.findings[s] > 0).map((s) => <Stack key={s} direction="row" alignItems="center" spacing={0.25}><SeverityChip value={s} /><Typography variant="body2" aria-label={t('count', { count: p.findings[s] })}>×{p.findings[s]}</Typography></Stack>)}
               </>} />
           ))}
-          {list.data.total > list.data.pageSize && <Pagination sx={{ mt: 1 }} page={list.data.page} count={Math.ceil(list.data.total / list.data.pageSize)} onChange={(_, pg) => set({ page: String(pg) })} />}
+          {list.data.total > 0 && (
+            <Stack direction={{ xs: 'column', sm: 'row' }} alignItems={{ xs: 'stretch', sm: 'center' }} justifyContent="space-between" spacing={1} sx={{ mt: 1 }}>
+              <Pagination size="small" page={list.data.page} count={Math.max(1, Math.ceil(list.data.total / list.data.pageSize))} onChange={(_, pg) => set({ page: String(pg) })} />
+              <FormControl size="small" sx={{ minWidth: 132 }}>
+                <InputLabel id="pr-page-size-bottom">{t('pageSize')}</InputLabel>
+                <Select labelId="pr-page-size-bottom" label={t('pageSize')} value={String(list.data.pageSize)} onChange={(e) => set({ pageSize: e.target.value })}>
+                  {[10, 20, 50, 100].map((n) => <MenuItem key={n} value={String(n)}>{n}</MenuItem>)}
+                </Select>
+              </FormControl>
+            </Stack>
+          )}
         </Section>
       )}
     </>
