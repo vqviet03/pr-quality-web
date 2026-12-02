@@ -1184,7 +1184,8 @@
         "scenario_rerun_started": "Chạy lại kịch bản",
         "scenario_started": "Bắt đầu kịch bản",
         "scenario_finished": "Kết quả kịch bản",
-        "user_change_created": "Bạn tạo thay đổi"
+        "user_change_created": "Bạn tạo thay đổi",
+        "agent_lookup": "Tra cứu"
       }
     },
     "env": {
