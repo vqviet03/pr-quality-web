@@ -1127,12 +1127,14 @@
       "title": "{code} · Runbox session ended",
       "body": "The session {reason}. Its environment, connections and access were revoked. Applied changes remain visible under the solution.",
       "reason": {
-        "expired": "reached its 20-minute limit",
+        "expired": "reached its time limit",
         "heartbeat_lost": "lost the browser heartbeat",
         "tab_closed": "closed because you left the tab",
-        "stopped_by_owner": "was stopped by you",
+        "stopped_by_owner": "was stopped",
         "runner_restarted": "ended because the runner restarted",
-        "other": "was closed"
+        "other": "was closed",
+        "left": "stopped because everyone left the session",
+        "idle": "stopped after 30 minutes without activity"
       },
       "reopen": "Open a new session",
       "backToPr": "Back to PR"
@@ -1145,7 +1147,7 @@
       "label": "Runbox",
       "data": "Mock data"
     },
-    "remaining": "{time} left · closes when you leave the tab",
+    "remaining": "Stops in {time} without activity",
     "connection": {
       "open": "Realtime",
       "reconnecting": "Reconnecting",

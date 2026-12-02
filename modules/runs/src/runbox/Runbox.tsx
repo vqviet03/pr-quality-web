@@ -37,14 +37,33 @@ export function Runbox() {
   const [steps, setSteps] = useState<{ nonce: number; target: GuideTarget } | null>(null);
   useEffect(() => { if (q.data && !settings) setSettings(q.data.session.settings); }, [q.data, settings]);
 
-  // Heartbeat keeps the session alive; the server reclaims it when heartbeats stop or after its one-hour lifetime.
+  // This view reports every 15 s, saying whether the person did something here (or in the preview) since the last report.
+  // The session stops when every view has left (this screen left or the tab closed; other tabs or people keep it) or after
+  // 30 minutes without activity.
+  const viewer = useMemo(() => (crypto.randomUUID?.() ?? `${Date.now()}-${Math.random()}`).slice(0, 64), []);
   useEffect(() => {
     if (!q.data || ended) return;
-    const beat = async () => { try { const r = await api.post<any>(`/v1/runbox/${id}/heartbeat`); setRemaining(r.remainingSeconds); } catch (e) { if ((e as ApiError).code === 'session_ended') { setExpired(true); q.refetch(); } } };
+    let active = true;
+    const mark = () => { active = true; };
+    const onMsg = (e: MessageEvent) => { if (e.data?.prqActivity) active = true; };
+    const kinds = ['pointerdown', 'keydown', 'wheel', 'touchstart'] as const;
+    kinds.forEach((k) => window.addEventListener(k, mark, { capture: true, passive: true }));
+    window.addEventListener('message', onMsg);
+    const beat = async () => {
+      const was = active; active = false;
+      try { const r = await api.post<any>(`/v1/runbox/${id}/heartbeat?viewer=${encodeURIComponent(viewer)}&active=${was}`); setRemaining(r.remainingSeconds); }
+      catch (e) { if ((e as ApiError).code === 'session_ended') { setExpired(true); q.refetch(); } }
+    };
     beat(); const h = setInterval(beat, 15_000);
-    const close = () => navigator.sendBeacon?.(api.url(`/v1/runbox/${id}/close`));
-    window.addEventListener('pagehide', close);
-    return () => { clearInterval(h); window.removeEventListener('pagehide', close); };
+    const leave = () => navigator.sendBeacon?.(api.url(`/v1/runbox/${id}/close?viewer=${encodeURIComponent(viewer)}`));
+    window.addEventListener('pagehide', leave);
+    return () => {
+      clearInterval(h);
+      kinds.forEach((k) => window.removeEventListener(k, mark, { capture: true }));
+      window.removeEventListener('message', onMsg);
+      window.removeEventListener('pagehide', leave);
+      leave();   // leaving the Runbox screen (or this session) inside the app
+    };
   }, [q.data?.session.id, ended]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { const t = setInterval(() => { setNow(Date.now()); setRemaining((r) => (r == null ? r : Math.max(0, r - 1))); }, 1000); return () => clearInterval(t); }, []);
   useEffect(() => { if (events.some((e) => e.type === 'session.ended')) { setExpired(true); q.refetch(); } }, [events.length]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -79,7 +98,7 @@ export function Runbox() {
 
   if (ended || expired) {
     const reopen = async () => { try { const r = await api.post<any>('/v1/runbox', { prId: s.prId, solutionId: s.solutionId, draftVersion: s.draftVersion }); navigate(`/runs/${r.id}/preview?tab=test`); } catch (e) { setError(e as ApiError); } };
-    const reasonKey = ['expired', 'heartbeat_lost', 'tab_closed', 'stopped_by_owner', 'runner_restarted'].includes(s.endReason) ? s.endReason : 'other';
+    const reasonKey = ['expired', 'heartbeat_lost', 'tab_closed', 'left', 'idle', 'stopped_by_owner', 'runner_restarted'].includes(s.endReason) ? s.endReason : 'other';
     return (
       <Card sx={{ p: 2.25 }} data-screen="STA-07">
         <Typography variant="h2" component="h1">{t('ended.title', { code: s.code })}</Typography>
