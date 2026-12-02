@@ -139,8 +139,8 @@ export function Shell({ children }: { children: ReactNode }) {
             <MenuItem onClick={logout}>{t('logout')}</MenuItem>
           </Menu>
         </Box>
-        {/* The Runbox workspace (preview, logs, agent) uses the whole width; other pages keep a readable measure. */}
-        <Box id="main" component="main" tabIndex={-1} sx={{ outline: 'none', maxWidth: /^\/runs\/[^/]+\/preview/.test(pathname) ? 'none' : 1240 }}>{children}</Box>
+        {/* Every screen uses the full width of the window next to the menu. */}
+        <Box id="main" component="main" tabIndex={-1} sx={{ outline: 'none', width: '100%', minWidth: 0 }}>{children}</Box>
       </Box>
     </Box>
   );
