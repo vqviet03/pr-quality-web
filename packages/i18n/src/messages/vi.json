@@ -714,14 +714,12 @@
       },
       "depth": "Độ sâu",
       "depthLevel": {
-        "quick": "Nhanh",
-        "standard": "Chuẩn",
-        "deep": "Kỹ"
+        "full": "Toàn bộ",
+        "quick": "Nhanh"
       },
       "depthHint": {
-        "quick": "Ít token nhất, tối đa 8 vấn đề",
-        "standard": "Cân bằng, tối đa 15 vấn đề",
-        "deep": "Đọc nhiều hơn, tối đa 25 vấn đề, tốn token hơn"
+        "full": "Đọc mọi file code theo lô; lần sau chỉ đọc file đã đổi",
+        "quick": "Chỉ đọc một phần file lớn nhất, ít token, có thể bỏ sót"
       },
       "saveDefault": "Lưu làm mặc định (dùng cho cả lịch quét)",
       "start": "Bắt đầu quét",
@@ -763,8 +761,6 @@
       "tracked": "Đang theo dõi",
       "untracked": "Không theo dõi",
       "trackingAll": "Tất cả",
-      "scanRow": "{repo} · quét toàn bộ nhánh {branch}",
-      "scanTitle": "Quét toàn bộ repository",
       "pageSize": "Số mục mỗi trang"
     },
     "newReview": {
@@ -804,12 +800,10 @@
       },
       "findingsTab": "Phát hiện ({count})",
       "rerun": "Chạy lại review",
-      "rescan": "Quét lại repository",
       "untrack": "Bỏ theo dõi",
       "track": "Theo dõi lại",
       "untrackedNote": "PR này đã bị bỏ khỏi danh sách theo dõi: không tự review khi có commit mới. Dữ liệu cũ vẫn giữ.",
-      "queued": "Đã xếp hàng chạy lại.",
-      "scanNote": "Kết quả quét toàn bộ nhánh mặc định, không gắn với pull request nào."
+      "queued": "Đã xếp hàng chạy lại."
     },
     "overview": {
       "author": "Người tạo: {name} (@{login}) · PR {state}",
@@ -1019,6 +1013,33 @@
       "comments": "{count} bình luận",
       "accepted": "Đã chấp nhận: {name}",
       "activity": "Hoạt động {time}"
+    },
+    "scan": {
+      "title": "Quét toàn bộ repository",
+      "subtitle": "Tìm lỗi tiềm ẩn trong toàn bộ code, không gắn với pull request nào.",
+      "backToProject": "Về dự án",
+      "tabs": "Các trang của lượt quét",
+      "tab": {
+        "overview": "Tổng quan",
+        "findings": "Phát hiện",
+        "requirements": "Yêu cầu",
+        "solutions": "Giải pháp",
+        "evidence": "Bằng chứng"
+      },
+      "findingsTab": "Phát hiện ({count})",
+      "commit": "Commit {sha}",
+      "coverage": "Đã đọc {read}/{total} file",
+      "noScanTitle": "Chưa quét lần nào",
+      "noScanBody": "Bấm \"Quét ngay\" ở tab Tổng quan để quét toàn bộ repository.",
+      "lastScan": "Lượt quét gần nhất",
+      "filesRead": "Đã đọc {read}/{total} file · {unchanged} file không đổi, giữ kết quả cũ",
+      "verification": "Chạy thử",
+      "estimate": "Phạm vi có {files} file code; lần này cần đọc {changed} file mới hoặc đã đổi (khoảng {tokens} token). File không đổi giữ kết quả cũ.",
+      "maxCost": "Giới hạn chi phí (USD)",
+      "maxCostHint": "Chạm mức này thì không bắt đầu lô code mới. Chi phí của lô đang chạy có thể làm tổng vượt mức này.",
+      "openFindings": "Phát hiện ({count})",
+      "allFindings": "Xem tất cả",
+      "label": "Quét toàn bộ nhánh {branch}"
     }
   },
   "fix": {

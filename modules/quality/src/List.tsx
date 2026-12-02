@@ -75,13 +75,13 @@ export function PullList() {
             </Stack>
           )}
           {list.data.items.map((p: any) => (
-            <RowItem key={p.id} dataId={`pr-${p.number}`} onClick={() => navigate(`/quality/${p.id}`)} primary={p.kind === 'repo_scan' ? t('scanTitle') : `#${p.number} · ${p.title}`}
+            <RowItem key={p.id} dataId={`pr-${p.number}`} onClick={() => navigate(`/quality/${p.id}`)} primary={`#${p.number} · ${p.title}`}
               secondary={<>
-                <span>{p.kind === 'repo_scan' ? t('scanRow', { repo: p.repo, branch: p.headBranch }) : t('row1', { repo: p.repo, name: p.author.name ?? p.author.login, login: p.author.login, head: p.headBranch, base: p.baseBranch })}</span><br />
+                <span>{t('row1', { repo: p.repo, name: p.author.name ?? p.author.login, login: p.author.login, head: p.headBranch, base: p.baseBranch })}</span><br />
                 <span>{t('row2', { created: formatTime(p.createdAt, tz), updated: formatTime(p.updatedAt, tz) })}</span>
               </>}
               trailing={<>
-                {p.kind !== 'repo_scan' && <PrStateChip value={p.state} />}
+                <PrStateChip value={p.state} />
                 {!p.tracked && <StatusChip tone="neutral" label={t('untracked')} />}
                 {p.review ? <RunStatusChip value={p.review.stale ? 'Stale' : p.review.status} /> : <StatusChip tone="neutral" label={t('notReviewed')} />}
                 {SEV.filter((s) => p.findings[s] > 0).map((s) => <Stack key={s} direction="row" alignItems="center" spacing={0.25}><SeverityChip value={s} /><Typography variant="body2" aria-label={t('count', { count: p.findings[s] })}>×{p.findings[s]}</Typography></Stack>)}
