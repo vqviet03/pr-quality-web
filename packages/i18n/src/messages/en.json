@@ -163,6 +163,42 @@
         "runbox_env": "Runbox environment",
         "runner": "App run on the runner"
       }
+    },
+    "security": {
+      "title": "Security",
+      "cwe": "Weakness (CWE)",
+      "rule": "Detection rule",
+      "source": "Data enters at",
+      "sink": "Harm happens at",
+      "attack": "Attack",
+      "preconditions": "Preconditions",
+      "fix": "Fix",
+      "check": "Cross-check",
+      "trace": "Data path",
+      "confidence": {
+        "high": "High confidence",
+        "medium": "Medium confidence",
+        "low": "Low confidence",
+        "pattern": "Pattern match (to confirm)"
+      },
+      "refutation": {
+        "confirmed": "Cross-checked: holds",
+        "plausible": "Cross-check: may hold"
+      },
+      "coverageTitle": "Security review coverage",
+      "notRun": "No security review ran for this run.",
+      "countChecked": "Checked {n}",
+      "countNa": "Not applicable {n}",
+      "countNotChecked": "Not checked {n}",
+      "scope": "{scope} · fixed rules scanned {scanned}/{inScope} files · agent read {read} more files · {rules} rules",
+      "status": {
+        "checked": "Checked",
+        "not_applicable": "Not applicable",
+        "not_checked": "Not checked"
+      },
+      "notCovered": "Not checked (not to be read as safe)",
+      "boundaries": "Trust boundaries identified",
+      "rejected": "Dropped after cross-check ({n})"
     }
   },
   "shell": {
@@ -927,7 +963,8 @@
       "thread": "Git thread",
       "threadResolved": "resolved",
       "threadOpen": "open",
-      "retry": "Retry"
+      "retry": "Retry",
+      "securityHint": "Security weakness; see the Security section below."
     },
     "evidence": {
       "byCriterion": "By criterion",

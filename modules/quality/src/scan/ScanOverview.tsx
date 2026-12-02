@@ -1,7 +1,7 @@
 import { Alert, Box, Checkbox, FormControl, FormControlLabel, InputLabel, LinearProgress, MenuItem, Radio, RadioGroup, Select, Stack, TextField, Typography } from '@mui/material';
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { AgentTrace, ErrorState, GlassButton, RowItem, RunStatusChip, Section, SeverityChip, formatTime, shortSha } from '@prq/ui';
+import { AgentTrace, ErrorState, GlassButton, RowItem, RunStatusChip, Section, SecurityCoverage, SeverityChip, formatTime, shortSha } from '@prq/ui';
 import { api, useApi, useTz, type ApiError } from '@prq/api';
 import { useTranslations } from '@prq/i18n';
 import { useScan } from './ScanLayout';
@@ -31,6 +31,7 @@ export function ScanOverview() {
   const running = last && !['Completed', 'Failed', 'Stale', 'Cancelled', 'WaitingQuota'].includes(last.status);
   const items: any[] = (top.data?.items ?? []).filter((f: any) => f.status === 'open' || f.status === 'fixing').slice(0, 5);
   const est = d.estimate;
+  const securityRun = d.runs.find((r: any) => r.status === 'Completed' && r.security);
   return (
     <>
       {note && <Alert severity="info" sx={{ mb: 2, borderRadius: 1 }} role="status">{note}</Alert>}
@@ -111,6 +112,7 @@ export function ScanOverview() {
             secondary={`${f.filePath ?? '—'}${f.line ? `:${f.line}` : ''}`} trailing={<SeverityChip value={f.severity} />} />
         ))}
       </Section>
+      {securityRun && <SecurityCoverage report={securityRun.security} checklist={d.securityChecklist} />}
 
       <Section title={t('schedule')}>
         <Typography variant="body2" color="text.secondary" sx={{ mb: 1 }}>{t('scheduleNote')}</Typography>

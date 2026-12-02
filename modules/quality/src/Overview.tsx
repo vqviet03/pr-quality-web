@@ -1,6 +1,6 @@
 import { Box, Link, Stack, Typography } from '@mui/material';
 import { Link as RouterLink, useNavigate } from 'react-router-dom';
-import { AgentTrace, CriterionChip, ExternalLink, GlassButton, KeyValue, RunStatusChip, Section, SeverityChip, StatusChip, formatTime, shortSha } from '@prq/ui';
+import { AgentTrace, SecurityCoverage, CriterionChip, ExternalLink, GlassButton, KeyValue, RunStatusChip, Section, SeverityChip, StatusChip, formatTime, shortSha } from '@prq/ui';
 import { useAction, useTz } from '@prq/api';
 import { useTranslations } from '@prq/i18n';
 import { usePr } from './PrLayout';
@@ -58,6 +58,7 @@ export function PrOverview() {
           ]} />
         ) : <Typography color="text.secondary">{t('noReview')}</Typography>}
       </Section>
+      {run && <SecurityCoverage report={run.security} checklist={run.securityChecklist} />}
       <AgentTrace subject={d.latestRun ? `review_run:${d.latestRun.id}` : null} />
     </Box>
   );

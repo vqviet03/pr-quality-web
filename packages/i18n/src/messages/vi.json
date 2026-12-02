@@ -163,6 +163,42 @@
         "runbox_env": "Môi trường Runbox",
         "runner": "Chạy app trên runner"
       }
+    },
+    "security": {
+      "title": "Bảo mật",
+      "cwe": "Loại điểm yếu (CWE)",
+      "rule": "Luật phát hiện",
+      "source": "Dữ liệu đi vào từ",
+      "sink": "Gây hại tại",
+      "attack": "Cách tấn công",
+      "preconditions": "Điều kiện",
+      "fix": "Cách sửa",
+      "check": "Kiểm tra chéo",
+      "trace": "Đường đi của dữ liệu",
+      "confidence": {
+        "high": "Độ tin cậy cao",
+        "medium": "Độ tin cậy vừa",
+        "low": "Độ tin cậy thấp",
+        "pattern": "Khớp mẫu (cần xác nhận)"
+      },
+      "refutation": {
+        "confirmed": "Đã kiểm tra chéo: đúng",
+        "plausible": "Kiểm tra chéo: có thể đúng"
+      },
+      "coverageTitle": "Phạm vi rà soát bảo mật",
+      "notRun": "Lượt này chưa chạy rà soát bảo mật.",
+      "countChecked": "Đã kiểm tra {n}",
+      "countNa": "Không áp dụng {n}",
+      "countNotChecked": "Chưa kiểm tra {n}",
+      "scope": "{scope} · luật cố định quét {scanned}/{inScope} file · agent đọc thêm {read} file · {rules} luật",
+      "status": {
+        "checked": "Đã kiểm tra",
+        "not_applicable": "Không áp dụng",
+        "not_checked": "Chưa kiểm tra"
+      },
+      "notCovered": "Chưa được kiểm tra (không coi là an toàn)",
+      "boundaries": "Ranh giới tin cậy đã xác định",
+      "rejected": "Đã loại sau kiểm tra chéo ({n})"
     }
   },
   "shell": {
@@ -927,7 +963,8 @@
       "thread": "Luồng trên Git",
       "threadResolved": "đã resolve",
       "threadOpen": "đang mở",
-      "retry": "Thử lại"
+      "retry": "Thử lại",
+      "securityHint": "Lỗ hổng bảo mật; xem phần Bảo mật bên dưới."
     },
     "evidence": {
       "byCriterion": "Theo tiêu chí",
