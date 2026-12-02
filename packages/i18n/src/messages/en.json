@@ -497,7 +497,9 @@
       "webhookResync": "Reinstall webhook",
       "webhookResyncHint": "Writes the app's current webhook secret into the Git webhook (after the secret changed or deliveries fail with 401).",
       "webhookUpdated": "The Git webhook now uses the current secret; events reach the app again.",
-      "webhookCreated": "Webhook created on Git."
+      "webhookCreated": "Webhook created on Git.",
+      "syncing": "Syncing…",
+      "syncResult": "Synced {total} pull requests from Git ({open} open; {created} new, {changed} updated) at {time}. Closed and merged ones are kept but not tracked; use the state filter to see them."
     },
     "triggers": {
       "title": "Trigger settings",

@@ -497,7 +497,9 @@
       "webhookResync": "Cài lại webhook",
       "webhookResyncHint": "Ghi khóa webhook hiện tại của app vào webhook trên Git (dùng khi đổi khóa hoặc webhook báo lỗi 401).",
       "webhookUpdated": "Đã cập nhật webhook trên Git với khóa hiện tại. Git sẽ gửi sự kiện tới app bình thường.",
-      "webhookCreated": "Đã tạo webhook trên Git."
+      "webhookCreated": "Đã tạo webhook trên Git.",
+      "syncing": "Đang đồng bộ…",
+      "syncResult": "Đã đồng bộ {total} PR từ Git ({open} đang mở; {created} mới, {changed} cập nhật) lúc {time}. PR đã đóng hoặc merge được lưu lại nhưng không theo dõi; xem bằng bộ lọc trạng thái."
     },
     "triggers": {
       "title": "Cấu hình trigger",
