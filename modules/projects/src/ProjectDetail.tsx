@@ -1,4 +1,4 @@
-import { Button, Chip, FormControl, FormControlLabel, InputLabel, MenuItem, Select, Stack, Switch, Typography } from '@mui/material';
+import { Alert, Button, Chip, FormControl, FormControlLabel, InputLabel, MenuItem, Select, Stack, Switch, Typography } from '@mui/material';
 import { useNavigate, useParams } from 'react-router-dom';
 import { ErrorState, ExternalLink, GlassButton, KeyValue, LoadingState, PageHeader, RowItem, RunStatusChip, Section, StatusChip, formatTime, shortSha } from '@prq/ui';
 import { useAction, useApi, useTz } from '@prq/api';
@@ -18,6 +18,7 @@ export function ProjectDetail() {
   const runs = useApi<any>(`/v1/projects/${id}/trigger-runs`);
   const pulls = useApi<any>(`/v1/pulls?repoId=${id}&pageSize=5`);
   const sync = useAction('post', `/v1/projects/${id}/sync`, ['/v1/pulls', `/v1/projects/${id}`]);
+  const webhook = useAction<any, any>('post', `/v1/projects/${id}/webhook`, [`/v1/projects/${id}`]);
   const settings = useAction<any>('patch', `/v1/projects/${id}`, [`/v1/projects/${id}`]);
   if (detail.isLoading) return <LoadingState />;
   if (detail.error) return <><PageHeader code="GIT-03" title={t('title')} /><ErrorState error={detail.error} /></>;
@@ -28,8 +29,11 @@ export function ProjectDetail() {
       <PageHeader code="GIT-03" title={repo.fullName} subtitle={t('subtitle', { server: repo.server.name, branch: repo.defaultBranch })}
         meta={<Stack direction="row" spacing={1} useFlexGap flexWrap="wrap"><StatusChip tone={accessTone[repo.access]} label={tc(`access.${repo.access}` as any)} /><StatusChip tone={repo.webhookInstalled ? 'success' : 'warn'} label={repo.webhookInstalled ? t('webhookOk') : t('webhookMissing')} />{d.codeIndex && <StatusChip data-testid="code-index" tone={d.codeIndex.status === 'Ready' ? 'success' : d.codeIndex.status === 'Failed' ? 'error' : 'info'} label={d.codeIndex.status === 'Ready' ? t('codeIndexReady', { files: d.codeIndex.files, sha: shortSha(d.codeIndex.commitSha) }) : d.codeIndex.status === 'Failed' ? t('codeIndexFailed') : t('codeIndexRunning')} title={t('codeIndexHint')} />}</Stack>}
         actions={<><GlassButton onClick={() => sync.mutate({})} disabled={sync.isPending}>{t('sync')}</GlassButton>
+          {repo.actions.includes('configure') && <GlassButton arrow={false} data-testid="webhook-resync" disabled={webhook.isPending} onClick={() => webhook.mutate({})} title={t('webhookResyncHint')}>{t('webhookResync')}</GlassButton>}
           <GlassButton arrow={false} data-testid="scan-repo" onClick={() => navigate(`/quality/scans/${id}`)}>{t('scan')}</GlassButton><ExternalLink href={repo.webUrl}>{tc('openOnGit')}</ExternalLink></>} />
       <RepoTabs id={id!} canConfigure={canConfigure} />
+      {webhook.data && <Alert severity="success" sx={{ mb: 2 }} onClose={() => webhook.reset()}>{t(webhook.data.outcome === 'created' ? 'webhookCreated' : 'webhookUpdated')}</Alert>}
+      {webhook.error && <ErrorState error={webhook.error} />}
       <Section title={t('pulls', { count: d.openPulls })} actions={<Button onClick={() => navigate(`/quality?repo=${id}`)}>{tc('seeAll')}</Button>}>
         {pulls.data?.items.length === 0 && <Typography color="text.secondary">{t('noPulls')}</Typography>}
         {pulls.data?.items.map((p: any) => (

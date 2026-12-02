@@ -1,4 +1,4 @@
-import { Box, Button, Stack, TextField, Typography } from '@mui/material';
+import { Alert, Box, Button, Stack, TextField, Typography } from '@mui/material';
 import { useState } from 'react';
 import { ErrorState, GlassButton, LoadingState, PageHeader, RowItem, Section, StatusChip, formatTime } from '@prq/ui';
 import { useTranslations } from '@prq/i18n';
@@ -11,7 +11,7 @@ export function SecretsPage() {
   const t = useTranslations('admin.secrets');
   const tz = useTz();
   const q = useApi<SecretRow[]>('/v1/admin/secrets');
-  const save = useAction<{ name: string; value: string }>('put', (b) => `/v1/admin/secrets/${encodeURIComponent(b.name)}`, ['/v1/admin/secrets']);
+  const save = useAction<{ name: string; value: string }, any>('put', (b) => `/v1/admin/secrets/${encodeURIComponent(b.name)}`, ['/v1/admin/secrets']);
   const remove = useAction<string>('delete', (n) => `/v1/admin/secrets/${encodeURIComponent(n)}`, ['/v1/admin/secrets']);
   const [editing, setEditing] = useState<string | null>(null);
   const [value, setValue] = useState('');
@@ -53,6 +53,12 @@ export function SecretsPage() {
           </Box>
         ))}
         {[save, remove].map((a, i) => a.error && <ErrorState key={i} error={a.error} />)}
+        {save.data?.webhooks?.length > 0 && (
+          <Alert severity={save.data.webhooks.some((w: any) => w.outcome === 'failed') ? 'warning' : 'success'} sx={{ mt: 1 }} data-testid="webhook-sync" onClose={() => save.reset()}>
+            <Typography variant="body2" sx={{ fontWeight: 600 }}>{t('webhooksSynced')}</Typography>
+            {save.data.webhooks.map((w: any) => <Typography key={w.repoId} variant="body2" sx={{ overflowWrap: 'anywhere' }}>{w.repo}: {w.outcome === 'failed' ? t('webhookFailed', { error: w.error }) : t(`webhook.${w.outcome}` as any)}</Typography>)}
+          </Alert>
+        )}
       </Section>
       <Section title={t('add')}>
         <Typography variant="body2" color="text.secondary" sx={{ mb: 1 }}>{t('addHint')}</Typography>

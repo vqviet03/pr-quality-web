@@ -493,7 +493,11 @@
       "codeIndexRunning": "Indexing code",
       "codeIndexFailed": "Code indexing failed",
       "codeIndexHint": "Index of the default branch, used to find copied code without AI. Each push processes only the changed files.",
-      "scan": "Scan the whole repository"
+      "scan": "Scan the whole repository",
+      "webhookResync": "Reinstall webhook",
+      "webhookResyncHint": "Writes the app's current webhook secret into the Git webhook (after the secret changed or deliveries fail with 401).",
+      "webhookUpdated": "The Git webhook now uses the current secret; events reach the app again.",
+      "webhookCreated": "Webhook created on Git."
     },
     "triggers": {
       "title": "Trigger settings",
@@ -1784,6 +1788,12 @@
         "git_webhook": "Webhook secret of {name}",
         "git_app_token": "Bot token of {name}",
         "ai_api_key": "API key of {name}"
+      },
+      "webhooksSynced": "Git webhooks updated with the new secret:",
+      "webhookFailed": "not updated ({error})",
+      "webhook": {
+        "updated": "updated",
+        "created": "created"
       }
     },
     "costs": {
