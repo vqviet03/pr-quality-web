@@ -796,7 +796,9 @@
         "resolved": "Resolved",
         "dismissed": "Dismissed"
       },
-      "duplication": "Copied code"
+      "duplication": "Copied code",
+      "fixedAt": "Fixed in {sha}",
+      "resolvedOnGit": "Resolved on Git"
     },
     "finding": {
       "tabs": "Finding details",
@@ -881,7 +883,14 @@
       "byUser": "Requested by {name}",
       "acceptedBy": "Accepted: {name}",
       "comments": "{count} comments",
-      "openThread": "Open solution and discussion"
+      "openThread": "Open solution and discussion",
+      "resolution": "Resolution",
+      "resolvedReview": "The review of commit {sha} found it fixed",
+      "resolvedGit": "Resolved on Git",
+      "resolvedUser": "Closed in the portal",
+      "thread": "Git thread",
+      "threadResolved": "resolved",
+      "threadOpen": "open"
     },
     "evidence": {
       "byCriterion": "By criterion",

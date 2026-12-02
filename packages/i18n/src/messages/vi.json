@@ -796,7 +796,9 @@
         "resolved": "Đã xử lý",
         "dismissed": "Bỏ qua"
       },
-      "duplication": "Code lặp"
+      "duplication": "Code lặp",
+      "fixedAt": "Đã sửa ở {sha}",
+      "resolvedOnGit": "Resolve trên Git"
     },
     "finding": {
       "tabs": "Chi tiết phát hiện",
@@ -881,7 +883,14 @@
       "byUser": "Do {name} yêu cầu",
       "acceptedBy": "Đã chấp nhận: {name}",
       "comments": "{count} bình luận",
-      "openThread": "Mở giải pháp và thảo luận"
+      "openThread": "Mở giải pháp và thảo luận",
+      "resolution": "Xử lý",
+      "resolvedReview": "Lần review commit {sha} thấy đã sửa",
+      "resolvedGit": "Đã resolve trên Git",
+      "resolvedUser": "Đã đóng trong portal",
+      "thread": "Luồng trên Git",
+      "threadResolved": "đã resolve",
+      "threadOpen": "đang mở"
     },
     "evidence": {
       "byCriterion": "Theo tiêu chí",
