@@ -61,6 +61,17 @@ export function PullList() {
         <Box data-screen="STA-02"><EmptyState title={filtersActive ? t('emptyFiltered') : t('empty')} description={filtersActive ? t('emptyFilteredBody') : t('emptyBody')} action={<GlassButton component={RouterLink as any} to="/projects">{t('openProjects')}</GlassButton>} /></Box>
       ) : list.data && (
         <Section title={tc('resultsCount', { count: list.data.total })}>
+          {list.data.total > 0 && (
+            <Stack direction={{ xs: 'column', sm: 'row' }} alignItems={{ xs: 'stretch', sm: 'center' }} justifyContent="space-between" spacing={1} sx={{ mb: 1 }}>
+              <Pagination size="small" page={list.data.page} count={Math.max(1, Math.ceil(list.data.total / list.data.pageSize))} onChange={(_, pg) => set({ page: String(pg) })} />
+              <FormControl size="small" sx={{ minWidth: 132 }}>
+                <InputLabel id="pr-page-size-top">{t('pageSize')}</InputLabel>
+                <Select labelId="pr-page-size-top" label={t('pageSize')} value={String(list.data.pageSize)} onChange={(e) => set({ pageSize: e.target.value })}>
+                  {[10, 20, 50, 100].map((n) => <MenuItem key={n} value={String(n)}>{n}</MenuItem>)}
+                </Select>
+              </FormControl>
+            </Stack>
+          )}
           {list.data.items.map((p: any) => (
             <RowItem key={p.id} dataId={`pr-${p.number}`} onClick={() => navigate(`/quality/${p.id}`)} primary={p.kind === 'repo_scan' ? t('scanTitle') : `#${p.number} · ${p.title}`}
               secondary={<>
