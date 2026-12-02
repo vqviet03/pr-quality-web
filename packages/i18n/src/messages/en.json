@@ -367,7 +367,8 @@
       "triggers": "Triggers",
       "checks": "Test scenarios",
       "label": "Repository dashboard",
-      "access": "Access"
+      "access": "Access",
+      "scan": "Scan"
     },
     "list": {
       "title": "Projects",
@@ -425,8 +426,7 @@
       "codeIndexRunning": "Indexing code",
       "codeIndexFailed": "Code indexing failed",
       "codeIndexHint": "Index of the default branch, used to find copied code without AI. Each push processes only the changed files.",
-      "scan": "Scan the whole repository",
-      "scanQueued": "Scan queued. Results and solutions appear under \"Full repository scan\" in the PR list."
+      "scan": "Scan the whole repository"
     },
     "triggers": {
       "title": "Trigger settings",
@@ -584,6 +584,41 @@
         "configureHint": "Triggers, scenarios, environment (needs Git admin)",
         "manage_rolesHint": "Roles, groups and assignments (needs Git admin)"
       }
+    },
+    "scan": {
+      "title": "Full project scan",
+      "subtitle": "Find potential issues across the whole default branch, without a pull request.",
+      "runNow": "Scan now",
+      "queued": "Scan queued. Results appear here when done.",
+      "onlyAdmins": "Only the repository's admins can scan or schedule scans.",
+      "schedule": "Schedule",
+      "scheduleNote": "By default it only scans when you press \"Scan now\". You can scan automatically every day or week.",
+      "mode": {
+        "manual": "Manual",
+        "daily": "Daily",
+        "weekly": "Weekly"
+      },
+      "hour": "Hour",
+      "weekday": "Day",
+      "timeZone": "Time zone",
+      "save": "Save schedule",
+      "saved": "Schedule saved.",
+      "next": "Next automatic scan: {time}",
+      "noNext": "No automatic scan (manual).",
+      "runs": "Scans",
+      "noRuns": "Not scanned yet.",
+      "runRow": "{actor} · commit {sha} · {time}",
+      "findings": "Potential issues ({count})",
+      "noFindings": "No issues from the latest scan.",
+      "days": {
+        "0": "Sunday",
+        "1": "Monday",
+        "2": "Tuesday",
+        "3": "Wednesday",
+        "4": "Thursday",
+        "5": "Friday",
+        "6": "Saturday"
+      }
     }
   },
   "quality": {
@@ -618,7 +653,7 @@
       "count": "{count} findings",
       "tracking": "Tracking",
       "tracked": "Tracked",
-      "untracked": "Untracked",
+      "untracked": "Not tracked",
       "trackingAll": "All",
       "scanRow": "{repo} · full scan of {branch}",
       "scanTitle": "Full repository scan"

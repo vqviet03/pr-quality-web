@@ -52,7 +52,7 @@ export function RowItem({ primary, secondary, trailing, onClick, href, selected,
         <Typography variant="subtitle1" sx={{ overflowWrap: 'anywhere' }}>{primary}</Typography>
         {secondary && <Typography variant="body2" color="text.secondary" component="div" sx={{ overflowWrap: 'anywhere' }}>{secondary}</Typography>}
       </Box>
-      {trailing && <Stack direction="row" spacing={0.75} useFlexGap flexWrap="wrap" sx={{ flexShrink: 0 }}>{trailing}</Stack>}
+      {trailing && <Stack direction="row" spacing={0.75} useFlexGap flexWrap="wrap" sx={{ flexShrink: 1, minWidth: 0, maxWidth: { xs: '100%', sm: '45%' }, justifyContent: { sm: 'flex-end' }, '& .MuiChip-root': { maxWidth: '100%' } }}>{trailing}</Stack>}
     </Box>
   );
 }
