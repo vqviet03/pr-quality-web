@@ -21,37 +21,60 @@ const loaded = (frame: HTMLIFrameElement) => new Promise<void>((resolve) => {
   setTimeout(done, 15_000);
 });
 
-/** Runs a place-to-check's steps inside the same-origin preview document: click, fill, select, wait, goto. */
-async function runSteps(frame: HTMLIFrameElement, steps: { action: string; selector?: string | null; value?: string | null; note?: string | null }[], log: (level: string, text: string) => void, m: StepMessages) {
+let commandId = 0;
+const previewPorts = new WeakMap<HTMLIFrameElement, MessagePort>();
+type PreviewStep = { action: string; selector?: string | null; value?: string | null; note?: string | null };
+
+function sendPreviewCommand(frame: HTMLIFrameElement | null, action: string) {
+  if (frame) previewPorts.get(frame)?.postMessage({ prqPreviewCommand: { action } });
+}
+
+async function runPreviewCommand(frame: HTMLIFrameElement, step: PreviewStep): Promise<string> {
+  for (let i = 0; i < 10 && !previewPorts.has(frame) && frame.isConnected; i++) await sleep(100);
+  const port = previewPorts.get(frame);
+  if (!port) return 'error';
+  const id = ++commandId;
+  return new Promise((resolve) => {
+    const finish = (result: string) => {
+      port.removeEventListener('message', onMessage);
+      clearTimeout(timeout);
+      resolve(result);
+    };
+    const onMessage = (e: MessageEvent) => {
+      const response = e.data?.prqPreviewResult;
+      if (response?.id === id) finish(response.result);
+    };
+    const timeout = setTimeout(() => finish('error'), 4000);
+    port.addEventListener('message', onMessage);
+    port.postMessage({ prqPreviewCommand: { ...step, id } });
+  });
+}
+
+function previewUrl(base: string, route: string) {
+  const root = new URL(base, window.location.origin);
+  const target = new URL('./' + route.replace(/^\/+/, ''), root);
+  return target.origin === root.origin && target.pathname.startsWith(root.pathname) ? target.href : root.href;
+}
+
+async function runSteps(frame: HTMLIFrameElement, base: string, steps: PreviewStep[], log: (level: string, text: string) => void, m: StepMessages) {
   for (const [i, s] of steps.entries()) {
-    const doc = frame.contentDocument;
-    if (!doc) { log('error', m.unreachable); return; }
+    if (!frame.isConnected) return;
     const label = s.note ?? `${s.action} ${s.selector ?? ''}`;
-    const find = async () => { for (let k = 0; k < 20; k++) { const el = s.selector ? doc.querySelector(s.selector) : null; if (el) return el as HTMLElement; await sleep(150); } return null; };
-    try {
-      if (s.action === 'wait') { await sleep(Math.min(Number(s.value) || 500, 10_000)); log('info', m.done(i + 1, label)); continue; }
-      if (s.action === 'goto') {
-        // A real navigation (works without a client-side router); relative to the preview's <base>, then wait for the page.
-        const next = loaded(frame);
-        frame.contentWindow?.location.assign((s.value ?? '/').replace(/^\//, ''));
-        await next;
-        log('info', m.done(i + 1, label));
-        continue;
-      }
-      const el = await find();
-      if (!el) { log('error', m.notFound(i + 1, s.selector ?? '', label)); continue; }
-      el.scrollIntoView({ block: 'center' });
-      if (s.action === 'click') el.click();
-      else if (s.action === 'fill' || s.action === 'select') {
-        const input = el as HTMLInputElement;
-        const proto = Object.getPrototypeOf(input);
-        Object.getOwnPropertyDescriptor(proto, 'value')?.set?.call(input, s.value ?? '');
-        input.dispatchEvent(new Event('input', { bubbles: true }));
-        input.dispatchEvent(new Event('change', { bubbles: true }));
-      }
-      log('info', m.done(i + 1, label));
+    if (s.action === 'wait') {
+      await sleep(Math.min(Number(s.value) || 500, 10_000));
+    } else if (s.action === 'goto') {
+      const next = loaded(frame);
+      previewPorts.get(frame)?.close();
+      previewPorts.delete(frame);
+      frame.src = previewUrl(base, s.value ?? '/');
+      await next;
+    } else {
+      const result = await runPreviewCommand(frame, s);
+      if (result === 'missing') { log('error', m.notFound(i + 1, s.selector ?? '', label)); continue; }
+      if (result !== 'done') { log('error', m.failed(i + 1, m.unreachable)); continue; }
       await sleep(250);
-    } catch (e) { log('error', m.failed(i + 1, (e as Error).message)); }
+    }
+    log('info', m.done(i + 1, label));
   }
 }
 
@@ -76,33 +99,42 @@ export function WebTool({ sessionId, previewBase, routes, viewports, settings, s
     return () => ro.disconnect();
   }, []);
   useEffect(() => {
-    const onMsg = (e: MessageEvent) => { if (e.source === frame.current?.contentWindow && e.data?.prqConsole) setLines((l) => [...l.slice(-199), { level: e.data.level, text: e.data.text, v: envVersion }]); };
+    const onMsg = (e: MessageEvent) => {
+      const current = frame.current;
+      if (!current || e.source !== current.contentWindow || e.origin !== 'null') return;
+      if (e.data?.prqPreviewReady === previewBase && e.ports[0]) {
+        previewPorts.get(current)?.close();
+        previewPorts.set(current, e.ports[0]);
+        e.ports[0].start();
+      }
+      if (e.data?.prqConsole && typeof e.data.text === 'string')
+        setLines((l) => [...l.slice(-199), { level: e.data.level, text: e.data.text, v: envVersion }]);
+    };
     window.addEventListener('message', onMsg); return () => window.removeEventListener('message', onMsg);
-  }, [envVersion]);
+  }, [envVersion, previewBase]);
   // A place-to-check sets the route (and viewport) through the session settings; follow it.
   useEffect(() => { if (settings.route && settings.route !== route) setRoute(settings.route); }, [settings.route]); // eslint-disable-line react-hooks/exhaustive-deps
   const ranFor = useRef<number | null>(null);
   const onFrameLoad = () => {
-    if (!steps || ranFor.current === steps.nonce || !frame.current) return;
+    if (!steps || route !== steps.target.route || status !== 'Ready' || ranFor.current === steps.nonce || !frame.current) return;
     ranFor.current = steps.nonce;
     setLines((l) => [...l.slice(-199), { level: 'info', text: `▶ ${steps.target.title}`, v: envVersion }]);
-    void runSteps(frame.current, steps.target.steps, (level, text) => setLines((l) => [...l.slice(-199), { level, text, v: envVersion }]), {
+    void runSteps(frame.current, previewBase, steps.target.steps, (level, text) => setLines((l) => [...l.slice(-199), { level, text, v: envVersion }]), {
       notFound: (n, selector, label) => t('step.notFound', { n, selector, label }), done: (n, label) => t('step.done', { n, label }),
       failed: (n, error) => t('step.failed', { n, error }), unreachable: t('step.unreachable'),
     });
     if (steps.target.steps.length > 0) setConsoleOpen(true);
   };
-  useEffect(() => { if (steps && frame.current?.contentDocument?.readyState === 'complete' && route === steps.target.route) onFrameLoad(); }, [steps?.nonce]); // eslint-disable-line react-hooks/exhaustive-deps
   const scale = width > 0 ? Math.min(1, width / vw) : 1;
-  const src = `${previewBase}${route.replace(/^\//, '')}`;
+  const src = previewUrl(previewBase, route);
   const ready = status === 'Ready';
   const screenshot = async () => { await api.post(`/v1/runbox/${sessionId}/screenshot`, { route, viewport: [vw, vh] }); setShot(t('screenshotSent')); };
   return (
     <Card sx={{ p: { xs: 1, sm: 1.5 } }} component="section" aria-label={t('label')}>
       <Stack direction="row" spacing={0.5} alignItems="center" useFlexGap flexWrap="wrap" sx={{ mb: 0.75 }}>
-        <Tooltip title={t('back')}><IconButton size="small" aria-label={t('back')} onClick={() => frame.current?.contentWindow?.history.back()}><ArrowBack fontSize="small" /></IconButton></Tooltip>
-        <Tooltip title={t('forward')}><IconButton size="small" aria-label={t('forward')} onClick={() => frame.current?.contentWindow?.history.forward()}><ArrowForwardIcon fontSize="small" /></IconButton></Tooltip>
-        <Tooltip title={t('reload')}><IconButton size="small" aria-label={t('reload')} onClick={() => frame.current?.contentWindow?.location.reload()}><Refresh fontSize="small" /></IconButton></Tooltip>
+        <Tooltip title={t('back')}><IconButton size="small" aria-label={t('back')} onClick={() => sendPreviewCommand(frame.current, 'back')}><ArrowBack fontSize="small" /></IconButton></Tooltip>
+        <Tooltip title={t('forward')}><IconButton size="small" aria-label={t('forward')} onClick={() => sendPreviewCommand(frame.current, 'forward')}><ArrowForwardIcon fontSize="small" /></IconButton></Tooltip>
+        <Tooltip title={t('reload')}><IconButton size="small" aria-label={t('reload')} onClick={() => sendPreviewCommand(frame.current, 'reload')}><Refresh fontSize="small" /></IconButton></Tooltip>
         <FormControl size="small" sx={{ minWidth: 150, flex: 1 }}>
           <InputLabel id="rb-route">{t('route')}</InputLabel>
           <Select labelId="rb-route" label={t('route')} value={route} onChange={(e) => { setRoute(e.target.value); saveSettings({ ...settings, route: e.target.value }); }}>{[...new Set([...routes, route])].map((r) => <MenuItem key={r} value={r}>{r}</MenuItem>)}</Select>
@@ -116,13 +148,13 @@ export function WebTool({ sessionId, previewBase, routes, viewports, settings, s
         <Typography variant="caption" color="text.secondary">{t('info', { w: vw, h: vh, scale: scale < 1 ? t('scaled', { percent: Math.round(scale * 100) }) : '', version: envVersion })}</Typography>
         <Button size="small" startIcon={<PhotoCamera />} onClick={screenshot} disabled={!ready}>{t('screenshot')}</Button>
         <Button size="small" startIcon={<Terminal />} onClick={() => setConsoleOpen((o) => !o)}>{t('console', { count: lines.length })}</Button>
-        <Button size="small" startIcon={<OpenInNew />} href={src} target="_blank" rel="noopener">{t('openTab')}</Button>
+        <Button size="small" startIcon={<OpenInNew />} href={src} target="_blank" rel="noopener noreferrer">{t('openTab')}</Button>
       </Stack>
       {shot && <Alert severity="info" onClose={() => setShot(null)} sx={{ mb: 1, borderRadius: 1 }}>{shot}</Alert>}
       <Box ref={box} sx={{ width: '100%', overflow: 'hidden' }}>
         <Box sx={(t) => ({ width: vw * scale, height: vh * scale, border: `1px solid ${t.palette.prq.line}`, borderRadius: 1, overflow: 'hidden', position: 'relative', bgcolor: '#fff', mx: 'auto' })}>
           {!ready && <Box sx={{ position: 'absolute', inset: 0, zIndex: 1, display: 'grid', placeItems: 'center', bgcolor: 'rgba(237,245,255,0.85)' }}><StatusChip tone={status === 'Failed' ? 'error' : 'info'} label={status === 'Failed' ? t('failed') : status === 'Restarting' ? t('restarting') : t('starting')} /></Box>}
-          <iframe ref={frame} key={`${reloadKey}-${route}-${steps?.nonce ?? 0}`} title={t('iframe')} src={src} data-testid="runbox-preview" onLoad={onFrameLoad}
+          <iframe ref={frame} key={`${reloadKey}-${route}-${steps?.nonce ?? 0}`} title={t('iframe')} src={src} data-testid="runbox-preview" sandbox="allow-scripts allow-forms" referrerPolicy="no-referrer" onLoad={onFrameLoad}
             style={{ width: vw, height: vh, border: 0, transform: `scale(${scale})`, transformOrigin: '0 0', display: 'block' }} />
         </Box>
       </Box>
