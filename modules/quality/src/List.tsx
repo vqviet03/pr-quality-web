@@ -46,7 +46,7 @@ export function PullList() {
           <FormControl size="small"><InputLabel id="f-author">{t('author')}</InputLabel>
             <Select labelId="f-author" label={t('author')} value={get('author')} onChange={(e) => set({ author: e.target.value })}><MenuItem value="">{tc('all')}</MenuItem>{(list.data?.authors ?? []).map((a: string) => <MenuItem key={a} value={a}>@{a}</MenuItem>)}</Select></FormControl>
           <FormControl size="small"><InputLabel id="f-tracking">{t('tracking')}</InputLabel>
-            <Select labelId="f-tracking" label={t('tracking')} value={get('tracking')} onChange={(e) => set({ tracking: e.target.value })}><MenuItem value="">{t('tracked')}</MenuItem><MenuItem value="untracked">{t('untracked')}</MenuItem><MenuItem value="all">{t('trackingAll')}</MenuItem></Select></FormControl>
+            <Select labelId="f-tracking" label={t('tracking')} value={get('tracking')} onChange={(e) => set({ tracking: e.target.value })}><MenuItem value="">{t('trackingAll')}</MenuItem><MenuItem value="tracked">{t('tracked')}</MenuItem><MenuItem value="untracked">{t('untracked')}</MenuItem></Select></FormControl>
           {filtersActive && <Button onClick={() => { setQ(''); setParams({}); }}>{t('clear')}</Button>}
         </Box>
       </Section>

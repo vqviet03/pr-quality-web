@@ -367,7 +367,8 @@
       "triggers": "Trigger",
       "checks": "Kịch bản kiểm thử",
       "label": "Dashboard repository",
-      "access": "Phân quyền"
+      "access": "Phân quyền",
+      "scan": "Quét dự án"
     },
     "list": {
       "title": "Danh sách dự án",
@@ -425,8 +426,7 @@
       "codeIndexRunning": "Đang lập chỉ mục code",
       "codeIndexFailed": "Lập chỉ mục code lỗi",
       "codeIndexHint": "Chỉ mục nhánh chính dùng để phát hiện code lặp, không dùng AI. Mỗi lần push chỉ xử lý file đổi.",
-      "scan": "Quét toàn bộ repository",
-      "scanQueued": "Đã xếp hàng quét. Kết quả và giải pháp xuất hiện ở mục \"Quét toàn bộ repository\" trong danh sách PR."
+      "scan": "Quét toàn bộ repository"
     },
     "triggers": {
       "title": "Cấu hình trigger",
@@ -584,6 +584,41 @@
         "configureHint": "Trigger, kịch bản, môi trường (cần admin Git)",
         "manage_rolesHint": "Vai trò, nhóm, phân quyền (cần admin Git)"
       }
+    },
+    "scan": {
+      "title": "Quét toàn bộ dự án",
+      "subtitle": "Tìm lỗi tiềm ẩn trong toàn bộ nhánh mặc định, không cần PR.",
+      "runNow": "Quét ngay",
+      "queued": "Đã xếp hàng quét. Kết quả hiện ở đây khi xong.",
+      "onlyAdmins": "Chỉ admin của repository mới quét hoặc đặt lịch quét.",
+      "schedule": "Lịch quét",
+      "scheduleNote": "Mặc định chỉ quét khi bấm \"Quét ngay\". Có thể đặt quét tự động hằng ngày hoặc hằng tuần.",
+      "mode": {
+        "manual": "Thủ công",
+        "daily": "Hằng ngày",
+        "weekly": "Hằng tuần"
+      },
+      "hour": "Giờ",
+      "weekday": "Thứ",
+      "timeZone": "Múi giờ",
+      "save": "Lưu lịch",
+      "saved": "Đã lưu lịch quét.",
+      "next": "Lần quét tự động tiếp theo: {time}",
+      "noNext": "Không có lần quét tự động (thủ công).",
+      "runs": "Các lần quét",
+      "noRuns": "Chưa quét lần nào.",
+      "runRow": "{actor} · commit {sha} · {time}",
+      "findings": "Lỗi tiềm ẩn ({count})",
+      "noFindings": "Chưa có lỗi nào từ lần quét gần nhất.",
+      "days": {
+        "0": "Chủ nhật",
+        "1": "Thứ hai",
+        "2": "Thứ ba",
+        "3": "Thứ tư",
+        "4": "Thứ năm",
+        "5": "Thứ sáu",
+        "6": "Thứ bảy"
+      }
     }
   },
   "quality": {
@@ -618,7 +653,7 @@
       "count": "{count} phát hiện",
       "tracking": "Theo dõi",
       "tracked": "Đang theo dõi",
-      "untracked": "Đã bỏ theo dõi",
+      "untracked": "Không theo dõi",
       "trackingAll": "Tất cả",
       "scanRow": "{repo} · quét toàn bộ nhánh {branch}",
       "scanTitle": "Quét toàn bộ repository"
