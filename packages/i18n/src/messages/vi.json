@@ -1127,12 +1127,14 @@
       "title": "{code} · Phiên Runbox đã kết thúc",
       "body": "Phiên {reason}. Môi trường, kết nối và quyền truy cập đã được thu hồi. Thay đổi đã áp dụng vẫn xem được ở Test & Mock của giải pháp.",
       "reason": {
-        "expired": "đã hết thời hạn 20 phút",
+        "expired": "đã hết thời hạn",
         "heartbeat_lost": "mất tín hiệu từ trình duyệt",
         "tab_closed": "đóng vì bạn đã rời tab",
-        "stopped_by_owner": "đã được bạn dừng",
+        "stopped_by_owner": "đã được dừng",
         "runner_restarted": "kết thúc vì runner khởi động lại",
-        "other": "đã đóng"
+        "other": "đã đóng",
+        "left": "đã dừng vì mọi người đã rời phiên",
+        "idle": "đã dừng sau 30 phút không có thao tác"
       },
       "reopen": "Mở phiên mới",
       "backToPr": "Về PR"
@@ -1145,7 +1147,7 @@
       "label": "Runbox",
       "data": "Mock dữ liệu"
     },
-    "remaining": "Còn {time} · tự đóng khi rời tab",
+    "remaining": "Tự dừng sau {time} nếu không thao tác",
     "connection": {
       "open": "Realtime",
       "reconnecting": "Đang kết nối lại",
