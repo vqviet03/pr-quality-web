@@ -160,7 +160,8 @@
         "explainer": "Trả lời câu hỏi",
         "fix_proposer": "Đề xuất sửa",
         "project_mapper": "Lập bản đồ dự án",
-        "runbox_env": "Môi trường Runbox"
+        "runbox_env": "Môi trường Runbox",
+        "runner": "Chạy app trên runner"
       }
     }
   },
@@ -948,7 +949,9 @@
       "noArtifacts": "Chưa có ảnh/trace cho lượt này.",
       "meta": "Phiên bản {version} · commit {sha} · {time} · hết hạn lưu {expires}",
       "expired": "Ảnh đã hết hạn lưu theo chính sách",
-      "download": "Tải {name}"
+      "download": "Tải {name}",
+      "screens": "Ảnh chụp màn hình (chạy trên dữ liệu mock)",
+      "noScreens": "Chưa có ảnh chụp: môi trường chạy thử của repository chưa sẵn sàng hoặc dự án không có màn hình."
     },
     "history": {
       "runs": "Lượt review",
