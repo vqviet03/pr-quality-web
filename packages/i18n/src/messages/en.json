@@ -1182,7 +1182,8 @@
         "scenario_rerun_started": "Re-run scenarios",
         "scenario_started": "Scenario started",
         "scenario_finished": "Scenario result",
-        "user_change_created": "You created a change"
+        "user_change_created": "You created a change",
+        "agent_lookup": "Look up"
       }
     },
     "env": {
