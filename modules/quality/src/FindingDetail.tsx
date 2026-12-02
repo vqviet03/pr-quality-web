@@ -49,6 +49,8 @@ function OverviewTab({ d }: { d: any }) {
         [t('time'), formatTime(f.createdAt, tz)],
         [t('criterion'), d.requirement ? <Stack key="r" direction="row" spacing={1} alignItems="center" useFlexGap flexWrap="wrap"><span>{d.requirement.code} · {d.requirement.text}</span><CriterionChip value={d.requirement.status} /></Stack> : '—'],
         [t('gitComment'), <ExternalLink key="g" href={f.gitCommentUrl}>{f.gitCommentUrl ? t('openComment') : t('notPosted')}</ExternalLink>],
+        ...(f.resolvedBy ? [[t('resolution'), f.resolvedBy === 'review' ? t('resolvedReview', { sha: shortSha(f.resolvedSha) }) : f.resolvedBy === 'git' ? t('resolvedGit') : t('resolvedUser')] as [string, string]] : []),
+        ...(f.gitThread ? [[t('thread'), f.gitThread === 'resolved' ? t('threadResolved') : t('threadOpen')] as [string, string]] : []),
       ]} />
     </Section>
   );
