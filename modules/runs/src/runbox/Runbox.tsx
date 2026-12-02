@@ -15,6 +15,10 @@ const fmt = (s: number) => `${String(Math.floor(s / 60)).padStart(2, '0')}:${Str
 /** RUN-05 · /runs/:id/preview?tab=config|test|data|mocks|logs&tool=web|terminal|http — owner-only server-side Runbox. */
 export function Runbox() {
   const { id } = useParams();
+  return <RunboxSession key={id} id={id} />;
+}
+
+function RunboxSession({ id }: { id: string | undefined }) {
   const [params, setParams] = useSearchParams();
   const tab = params.get('tab') ?? 'test';
   const mobile = useIsMobile();
@@ -45,7 +49,8 @@ export function Runbox() {
     if (!q.data || ended) return;
     let active = true;
     const mark = () => { active = true; };
-    const onMsg = (e: MessageEvent) => { if (e.data?.prqActivity) active = true; };
+    const onMsg = (e: MessageEvent) => { const preview = document.querySelector<HTMLIFrameElement>('iframe[data-testid="runbox-preview"]');
+      if (preview && e.source === preview.contentWindow && e.origin === 'null' && e.data?.prqActivity) active = true; };
     const kinds = ['pointerdown', 'keydown', 'wheel', 'touchstart'] as const;
     kinds.forEach((k) => window.addEventListener(k, mark, { capture: true, passive: true }));
     window.addEventListener('message', onMsg);
