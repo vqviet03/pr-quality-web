@@ -686,7 +686,8 @@
       "untracked": "Không theo dõi",
       "trackingAll": "Tất cả",
       "scanRow": "{repo} · quét toàn bộ nhánh {branch}",
-      "scanTitle": "Quét toàn bộ repository"
+      "scanTitle": "Quét toàn bộ repository",
+      "pageSize": "Số mục mỗi trang"
     },
     "newReview": {
       "title": "Khởi tạo lượt review",
