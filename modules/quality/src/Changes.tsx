@@ -7,14 +7,14 @@ import { usePr } from './PrLayout';
 
 /** PR-CHG · /quality/:id/changes — the pull request diff with the code blocks the AI flagged and why. */
 export function ChangesPage() {
-  const { data: pr } = usePr();
+  const { data: pr, base } = usePr();
   const navigate = useNavigate();
   const t = useTranslations('quality.changes');
   const q = useApi<any>(`/v1/pulls/${pr.pr.id}/diff`);
   if (q.isLoading) return <LoadingState />;
   if (q.error) return <ErrorState error={q.error} />;
   const d = q.data!;
-  const open = (a: DiffAnnotation) => a.findingId && navigate(`/quality/${pr.pr.id}/findings/${a.findingId}`);
+  const open = (a: DiffAnnotation) => a.findingId && navigate(`${base}/findings/${a.findingId}`);
   return (
     <>
       <Section title={t('title')}>

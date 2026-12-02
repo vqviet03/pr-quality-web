@@ -21,7 +21,7 @@ function FixSteps({ s }: { s: any }) {
 }
 
 function FixHeader({ s, code, title }: { s: any; code: string; title: string }) {
-  const { data: pr } = usePr();
+  const { base } = usePr();
   const t = useTranslations('fix');
   const tf = useTranslations('quality.finding');
   return (
@@ -34,7 +34,7 @@ function FixHeader({ s, code, title }: { s: any; code: string; title: string }) 
           <Chip size="small" label={t('base', { sha: shortSha(s.drafts[0]?.baseSha ?? s.solution.baseSha) })} /><Chip size="small" label={t('head', { sha: shortSha(s.pr.headSha) })} />
         </Stack>} />
       <FixSteps s={s} />
-      {s.needsRecheck && code !== 'FIX-05' && <Alert severity="warning" sx={{ mb: 2, borderRadius: 1 }} action={<Button color="inherit" component={RouterLink} to={`/quality/${pr.pr.id}/fixes/${s.solution.id}/recheck`}>{t('recheck')}</Button>}>{t('moved')}</Alert>}
+      {s.needsRecheck && code !== 'FIX-05' && <Alert severity="warning" sx={{ mb: 2, borderRadius: 1 }} action={<Button color="inherit" component={RouterLink} to={`${base}/fixes/${s.solution.id}/recheck`}>{t('recheck')}</Button>}>{t('moved')}</Alert>}
     </>
   );
 }
@@ -42,9 +42,9 @@ function FixHeader({ s, code, title }: { s: any; code: string; title: string }) 
 /** Old links to the removed scope step open the solution itself (a solution is always limited to its repository). */
 export function FixLegacyScope() {
   const [params] = useSearchParams();
-  const { data: pr } = usePr();
+  const { base } = usePr();
   const id = params.get('solution');
-  return <Navigate to={id ? `/quality/${pr.pr.id}/fixes/${id}` : `/quality/${pr.pr.id}/solutions`} replace />;
+  return <Navigate to={id ? `${base}/fixes/${id}` : `${base}/solutions`} replace />;
 }
 
 /** Discussion on a solution: everyone who can read the repository can follow and reply. */
@@ -98,7 +98,7 @@ function CodeEditor({ s, onDone }: { s: any; onDone: () => void }) {
 /** FIX-02 · /quality/:id/fixes/:fix — the solution as a thread: accept, code (editable), required checks, Runbox and discussion. */
 export function FixProgress() {
   const { fix } = useParams();
-  const { data: pr } = usePr();
+  const { data: pr, base } = usePr();
   const tz = useTz();
   const navigate = useNavigate();
   const t = useTranslations('fix.progress');
@@ -136,7 +136,7 @@ export function FixProgress() {
       <Section title={t('code')} actions={<Stack direction="row" spacing={1}>
         {can('edit_code') && draft && !editing && <Button size="small" onClick={() => setEditing(true)}>{t('editCode')}</Button>}
         {can('runbox') && <GlassButton size="small" onClick={openRunbox} disabled={!draft}>{t('openRunbox')}</GlassButton>}
-        <Button size="small" component={RouterLink} to={`/quality/${pr.pr.id}/fixes/${fix}/diff`}>{t('viewDiff')}</Button></Stack>}>
+        <Button size="small" component={RouterLink} to={`${base}/fixes/${fix}/diff`}>{t('viewDiff')}</Button></Stack>}>
         {editing ? <CodeEditor s={s} onDone={() => { setEditing(false); q.refetch(); }} />
           : draft?.files.map((f: any) => <DiffView key={f.path} path={f.path} language={f.language} lines={f.diff} beforeLabel={td('before', { sha: shortSha(draft.baseSha) })} afterLabel={td('after', { label: `${s.solution.label}·v${draft.version}` })} />)}
         {s.drafts.map((d: any) => (
@@ -155,10 +155,10 @@ export function FixProgress() {
           <GlassButton disabled={verify.isPending || !can('runbox') || !draft || draft?.verificationStatus === 'running'} onClick={() => verify.mutate({})}>{draft?.verificationStatus === 'running' ? t('checking') : t('runChecks')}</GlassButton>
         </>}
         {verify.error && <ErrorState error={verify.error} />}
-        {draft?.verificationSummary && <Alert severity={draft.verificationStatus === 'passed' ? 'success' : 'warning'} sx={{ mt: 1.5, borderRadius: 1 }}>{draft.verificationStatus === 'passed' ? t('noRegression') : t('regression', { list: draft.verificationSummary.regressions.join(', ') || t('none') })} <RouterLink to={`/quality/${pr.pr.id}/fixes/${fix}/diff`}>{t('compare')}</RouterLink></Alert>}
+        {draft?.verificationSummary && <Alert severity={draft.verificationStatus === 'passed' ? 'success' : 'warning'} sx={{ mt: 1.5, borderRadius: 1 }}>{draft.verificationStatus === 'passed' ? t('noRegression') : t('regression', { list: draft.verificationSummary.regressions.join(', ') || t('none') })} <RouterLink to={`${base}/fixes/${fix}/diff`}>{t('compare')}</RouterLink></Alert>}
         {s.runs.length > 0 && <Box sx={{ mt: 1.5 }}>{s.runs.map((r: any) => <RowItem key={r.id} onClick={() => navigate(`/runs/${r.id}`)} primary={t('version', { version: r.versionLabel })} secondary={r.triggeredBy} trailing={<RunStatusChip value={r.status} />} />)}</Box>}
       </Section>
-      <Section title={t('step3')}><GlassButton data-testid="to-publish" disabled={!s.solution.accepted || !s.publishOptions.some((o: any) => o.available)} onClick={() => navigate(`/quality/${pr.pr.id}/fixes/${fix}/publish`)}>{t('confirm')}</GlassButton>
+      <Section title={t('step3')}><GlassButton data-testid="to-publish" disabled={!s.solution.accepted || !s.publishOptions.some((o: any) => o.available)} onClick={() => navigate(`${base}/fixes/${fix}/publish`)}>{t('confirm')}</GlassButton>
         {!s.publishOptions.some((o: any) => o.available) && <Typography variant="caption" color="text.secondary" display="block" sx={{ mt: 1 }}>{s.publishOptions[0]?.reason}</Typography>}
       </Section>
       <AgentTrace subject={`solution:${s.solution.id}`} />
@@ -212,7 +212,7 @@ export function FixDiff() {
 /** FIX-04 · /quality/:id/fixes/:fix/publish — new branch + PR or a commit on the current branch, with AI-written, editable Git texts. */
 export function FixPublish() {
   const { fix } = useParams();
-  const { data: pr } = usePr();
+  const { data: pr, base } = usePr();
   const me = useMe();
   const navigate = useNavigate();
   const t = useTranslations('fix.publish');
@@ -272,7 +272,7 @@ export function FixPublish() {
         <KeyValue items={[[t('repository'), pr.repo.fullName], [t('baseCommit'), shortSha(d?.baseSha)], [t('targetBranch'), newPr ? `${texts.branch} → ${s.pr.headBranch}` : s.pr.headBranch], [t('patchHash'), d?.patchHash ?? '—'], [t('approver'), me.data?.displayName ?? ''], [t('draftVersion'), d ? `${s.solution.label}·v${d.version}` : '—']]} />
         <Typography variant="caption" color="text.secondary" display="block" sx={{ mt: 1 }}>{t('recheckNote')}</Typography>
         <FormControlLabel sx={{ mt: 1 }} control={<Checkbox checked={confirmed} onChange={(e) => setConfirmed(e.target.checked)} />} label={t('confirm')} />
-        {error && <ErrorState error={error} action={error.code === 'base_changed' ? <Button color="inherit" size="small" onClick={() => navigate(`/quality/${pr.pr.id}/fixes/${fix}/recheck`)}>{t('recheck')}</Button> : undefined} />}
+        {error && <ErrorState error={error} action={error.code === 'base_changed' ? <Button color="inherit" size="small" onClick={() => navigate(`${base}/fixes/${fix}/recheck`)}>{t('recheck')}</Button> : undefined} />}
         <Box><GlassButton data-testid="publish" disabled={!confirmed || busy || !s.publishOptions.find((o: any) => o.action === action)?.available || Boolean(done)} onClick={publish}>{busy ? t('writing') : t('write')}</GlassButton></Box>
       </Section>
     </>
@@ -282,7 +282,7 @@ export function FixPublish() {
 /** FIX-05 · /quality/:id/fixes/:fix/recheck — branch moved: keep the draft, rebuild on the new head, verify again. */
 export function FixRecheck() {
   const { fix } = useParams();
-  const { data: pr } = usePr();
+  const { base } = usePr();
   const navigate = useNavigate();
   const t = useTranslations('fix.recheck');
   const q = useSolution(fix);
@@ -298,7 +298,7 @@ export function FixRecheck() {
         <Typography sx={{ my: 1 }}>{t('note')}</Typography>
         {rebase.error && <ErrorState error={rebase.error} />}
         <Stack direction="row" spacing={1}>
-          <GlassButton disabled={!s.needsRecheck || rebase.isPending} onClick={() => rebase.mutate({}, { onSuccess: () => navigate(`/quality/${pr.pr.id}/fixes/${fix}`) })}>{t('rebase')}</GlassButton>
+          <GlassButton disabled={!s.needsRecheck || rebase.isPending} onClick={() => rebase.mutate({}, { onSuccess: () => navigate(`${base}/fixes/${fix}`) })}>{t('rebase')}</GlassButton>
           {!s.needsRecheck && <StatusChip tone="success" label={t('upToDate')} />}
         </Stack>
       </Section>

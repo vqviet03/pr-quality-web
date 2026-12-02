@@ -716,14 +716,12 @@
       },
       "depth": "Depth",
       "depthLevel": {
-        "quick": "Quick",
-        "standard": "Standard",
-        "deep": "Deep"
+        "full": "Whole repository",
+        "quick": "Quick"
       },
       "depthHint": {
-        "quick": "Fewest tokens, up to 8 issues",
-        "standard": "Balanced, up to 15 issues",
-        "deep": "Reads more, up to 25 issues, more tokens"
+        "full": "Reads every source file in batches; next time only changed files",
+        "quick": "Reads part of the largest files only; cheap, may miss problems"
       },
       "saveDefault": "Save as default (also for scheduled scans)",
       "start": "Start scan",
@@ -765,8 +763,6 @@
       "tracked": "Tracked",
       "untracked": "Not tracked",
       "trackingAll": "All",
-      "scanRow": "{repo} · full scan of {branch}",
-      "scanTitle": "Full repository scan",
       "pageSize": "Items per page"
     },
     "newReview": {
@@ -806,12 +802,10 @@
       },
       "findingsTab": "Findings ({count})",
       "rerun": "Run review again",
-      "rescan": "Scan repository again",
       "untrack": "Stop tracking",
       "track": "Track again",
       "untrackedNote": "This PR was removed from the tracked list: new commits are not reviewed automatically. Earlier data is kept.",
-      "queued": "Queued to run again.",
-      "scanNote": "Results of a full scan of the default branch, not tied to any pull request."
+      "queued": "Queued to run again."
     },
     "overview": {
       "author": "Author: {name} (@{login}) · PR {state}",
@@ -1021,6 +1015,33 @@
       "comments": "{count} comments",
       "accepted": "Accepted: {name}",
       "activity": "Activity {time}"
+    },
+    "scan": {
+      "title": "Full repository scan",
+      "subtitle": "Potential problems in all the code, not tied to a pull request.",
+      "backToProject": "Back to project",
+      "tabs": "Scan pages",
+      "tab": {
+        "overview": "Overview",
+        "findings": "Findings",
+        "requirements": "Requirements",
+        "solutions": "Solutions",
+        "evidence": "Evidence"
+      },
+      "findingsTab": "Findings ({count})",
+      "commit": "Commit {sha}",
+      "coverage": "Read {read}/{total} files",
+      "noScanTitle": "Not scanned yet",
+      "noScanBody": "Use \"Scan now\" on the Overview tab to scan the whole repository.",
+      "lastScan": "Latest scan",
+      "filesRead": "Read {read}/{total} files · {unchanged} unchanged files kept their results",
+      "verification": "App check",
+      "estimate": "{files} source files in scope; this scan reads {changed} new or changed files (about {tokens} tokens). Unchanged files keep their results.",
+      "maxCost": "Cost limit (USD)",
+      "maxCostHint": "The scan stops starting new code batches at this amount. A batch already started may take the total above it.",
+      "openFindings": "Findings ({count})",
+      "allFindings": "See all",
+      "label": "Full scan of {branch}"
     }
   },
   "fix": {

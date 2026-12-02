@@ -7,7 +7,7 @@ import { usePr } from './PrLayout';
 
 /** PR-SOL · /quality/:id/solutions — every solution of the PR as a thread anyone who can read the repository can follow. */
 export function SolutionsPage() {
-  const { data: pr } = usePr();
+  const { data: pr, base } = usePr();
   const navigate = useNavigate();
   const tz = useTz();
   const t = useTranslations('quality.solutions');
@@ -20,7 +20,7 @@ export function SolutionsPage() {
       <Typography variant="body2" color="text.secondary" sx={{ mb: 1 }}>{t('note')}</Typography>
       {q.data!.length === 0 && <Typography color="text.secondary">{t('empty')}</Typography>}
       {q.data!.map((s) => (
-        <RowItem key={s.id} onClick={() => navigate(`/quality/${pr.pr.id}/fixes/${s.id}`)}
+        <RowItem key={s.id} onClick={() => navigate(`${base}/fixes/${s.id}`)}
           primary={`${s.finding?.code ?? ''} · ${s.label} · ${s.title || s.finding?.title || ''}`}
           secondary={[s.author.kind === 'ai' ? tf('aiSuggestion') : tf('byUser', { name: s.author.name }), s.accepted ? t('accepted', { name: s.accepted.name }) : null, t('comments', { count: s.comments }), t('activity', { time: formatTime(s.lastActivity, tz) })].filter(Boolean).join(' · ')}
           trailing={<Stack direction="row" spacing={0.5}>{s.finding && <SeverityChip value={s.finding.severity} />}{s.author.kind === 'ai' && !s.accepted && <StatusChip tone="info" label={tf('aiSuggestion')} />}<RunStatusChip value={s.status} /></Stack>} />
