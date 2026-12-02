@@ -131,7 +131,8 @@
         "http": "HTTP",
         "system": "Hệ thống",
         "agent": "Agent"
-      }
+      },
+      "latest": "Xuống dòng mới nhất"
     },
     "filters": {
       "more": "Thêm bộ lọc",

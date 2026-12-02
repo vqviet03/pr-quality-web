@@ -19,12 +19,18 @@ import { useLocaleSwitch, useTranslations, locales } from '@prq/i18n';
 import Translate from '@mui/icons-material/Translate';
 import ArrowBack from '@mui/icons-material/ArrowBack';
 
+/** Admin pages and the permission each needs (same list as the admin module): the menu shows Admin when any is held. */
+const ADMIN_PERMISSIONS = ['members.manage', 'roles.manage', 'git.servers', 'providers.manage', 'secrets.manage', 'usage.view', 'retention.manage', 'audit.view', 'ops.health'];
+type MeLike = { gitLinked: boolean; permissions: string[] } | undefined;
+/** Repository screens need a linked Git account (the API decides per repository); a management account without one has none. */
+const repoScreens = (me: MeLike) => !!me?.gitLinked;
+
 const NAV = [
-  { to: '/', key: 'overview', icon: <Dashboard />, match: (p: string) => p === '/' },
-  { to: '/projects', key: 'projects', icon: <Folder />, match: (p: string) => p.startsWith('/projects') },
-  { to: '/quality', key: 'quality', icon: <RateReview />, match: (p: string) => p.startsWith('/quality') },
-  { to: '/runs', key: 'runs', icon: <PlayArrow />, match: (p: string) => p.startsWith('/runs') || p.startsWith('/activity') },
-  { to: '/admin', key: 'admin', icon: <Settings />, match: (p: string) => p.startsWith('/admin') },
+  { to: '/', key: 'overview', icon: <Dashboard />, match: (p: string) => p === '/', show: (_: MeLike) => true },
+  { to: '/projects', key: 'projects', icon: <Folder />, match: (p: string) => p.startsWith('/projects'), show: repoScreens },
+  { to: '/quality', key: 'quality', icon: <RateReview />, match: (p: string) => p.startsWith('/quality'), show: repoScreens },
+  { to: '/runs', key: 'runs', icon: <PlayArrow />, match: (p: string) => p.startsWith('/runs') || p.startsWith('/activity'), show: repoScreens },
+  { to: '/admin', key: 'admin', icon: <Settings />, match: (p: string) => p.startsWith('/admin'), show: (me: MeLike) => !!me?.permissions.some((x) => ADMIN_PERMISSIONS.includes(x)) },
 ];
 const DRAWER = 216;
 
@@ -38,7 +44,7 @@ function NavContent({ onNavigate }: { onNavigate?: () => void }) {
       <Typography variant="h2" component="div" sx={{ color: 'primary.main' }}>PQ / PR Quality</Typography>
       <Typography variant="body2" color="text.secondary" sx={{ mb: 1.5 }}>{org ? t('workspace', { name: org.name }) : t('noWorkspace')}</Typography>
       <List disablePadding>
-        {NAV.map((n) => {
+        {NAV.filter((n) => n.show(me.data)).map((n) => {
           const active = n.match(pathname);
           return (
             <ListItemButton key={n.to} component={RouterLink} to={n.to} onClick={onNavigate} selected={active} aria-current={active ? 'page' : undefined}
@@ -49,10 +55,10 @@ function NavContent({ onNavigate }: { onNavigate?: () => void }) {
           );
         })}
       </List>
-      <ListItemButton component={RouterLink} to="/ask" onClick={onNavigate} selected={pathname.startsWith('/ask')} sx={(t) => ({ mt: 0.5, flexGrow: 0, '&.Mui-selected': { bgcolor: t.palette.prq.primary } })}>
+      {repoScreens(me.data) && <ListItemButton component={RouterLink} to="/ask" onClick={onNavigate} selected={pathname.startsWith('/ask')} sx={(t) => ({ mt: 0.5, flexGrow: 0, '&.Mui-selected': { bgcolor: t.palette.prq.primary } })}>
         <ListItemIcon sx={{ minWidth: 34, color: 'primary.main' }}><Forum /></ListItemIcon>
         <ListItemText primary={t('nav.ask')} primaryTypographyProps={{ fontWeight: 600, fontSize: 'inherit' }} />
-      </ListItemButton>
+      </ListItemButton>}
     </Box>
   );
 }
@@ -133,7 +139,8 @@ export function Shell({ children }: { children: ReactNode }) {
             <MenuItem onClick={logout}>{t('logout')}</MenuItem>
           </Menu>
         </Box>
-        <Box id="main" component="main" tabIndex={-1} sx={{ outline: 'none', maxWidth: 1240 }}>{children}</Box>
+        {/* The Runbox workspace (preview, logs, agent) uses the whole width; other pages keep a readable measure. */}
+        <Box id="main" component="main" tabIndex={-1} sx={{ outline: 'none', maxWidth: /^\/runs\/[^/]+\/preview/.test(pathname) ? 'none' : 1240 }}>{children}</Box>
       </Box>
     </Box>
   );
