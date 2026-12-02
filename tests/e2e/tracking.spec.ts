@@ -41,6 +41,10 @@ test('the whole project is scanned from its Scan tab; each issue opens with the 
   await page.getByTestId('scan-repo').click();
   await page.waitForURL(/\/scan$/);
   await page.getByTestId('scan-now').click();
+  // Choose what to scan first (defaults: code, whole repository).
+  await expect(page.getByTestId('scan-options')).toBeVisible();
+  await expect(page.getByTestId('target-code')).toBeChecked();
+  await page.getByTestId('scan-start').click();
   const first = page.locator('[data-id^="S-"]').first();
   await expect(first).toBeVisible({ timeout: 90_000 });
   await first.click();

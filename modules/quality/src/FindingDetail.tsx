@@ -133,7 +133,12 @@ function SolutionsTab({ d }: { d: any }) {
       {q.data!.map((s) => (
         <Section key={s.id} title={t('solution', { label: s.label, title: s.title || t('proposingTitle') })} actions={<Stack direction="row" spacing={0.5} useFlexGap flexWrap="wrap">{s.recommended && <StatusChip tone="success" label={t('recommended')} />}<StatusChip tone={s.author.kind === 'ai' ? 'info' : 'neutral'} label={s.author.kind === 'ai' ? t('aiSuggestion') : t('byUser', { name: s.author.name })} />{s.accepted && <StatusChip tone="success" label={t('acceptedBy', { name: s.accepted.name })} />}<RunStatusChip value={s.status} />{s.stale && <StatusChip tone="warn" label={t('recheck')} />}</Stack>}>
           {s.status === 'Proposing' && <Typography color="text.secondary" sx={{ mb: 1 }}>{t('proposingNote')}</Typography>}
-          {s.status === 'ProposalFailed' ? <Typography color="error" sx={{ mb: 1 }}>{t('proposalFailed', { error: s.rationale })}</Typography> : <Typography sx={{ mb: 1 }}>{s.rationale}</Typography>}
+          {s.status === 'ProposalFailed' ? (
+            <Stack direction="row" spacing={1} alignItems="center" useFlexGap flexWrap="wrap" sx={{ mb: 1 }}>
+              <Typography color="error">{t('proposalFailed', { error: s.rationale })}</Typography>
+              {pr.access.actions.includes('ai_edit') && <Button size="small" data-testid={`retry-${s.label}`} onClick={async () => { setError(null); try { await api.post(`/v1/solutions/${s.id}/retry`, {}); await q.refetch(); } catch (e) { setError(e as ApiError); } }}>{t('retry')}</Button>}
+            </Stack>
+          ) : <Typography sx={{ mb: 1 }}>{s.rationale}</Typography>}
           <KeyValue items={[[t('scope'), s.scope.join(', ') || '—'], [t('acceptance'), s.acceptance.join('; ')], [t('draft'), s.draft ? t('draftValue', { version: s.draft.version, hash: s.draft.patchHash.slice(0, 12) }) : t('noDraft')]]} />
           {s.draft?.files.map((f: any) => <Box key={f.path} sx={{ mt: 1.5 }}><DiffView path={f.path} language={f.language} lines={f.diff} beforeLabel={t('before', { sha: shortSha(s.baseSha) })} afterLabel={t('after', { sha: s.label })} /></Box>)}
           <Stack direction="row" spacing={1} useFlexGap flexWrap="wrap" sx={{ mt: 1 }}>

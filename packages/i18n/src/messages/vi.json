@@ -648,7 +648,48 @@
         "4": "Thứ năm",
         "5": "Thứ sáu",
         "6": "Thứ bảy"
-      }
+      },
+      "choose": "Chọn nội dung quét",
+      "targets": "Quét những gì",
+      "target": {
+        "code": "Code",
+        "structure": "Cấu trúc dự án",
+        "requirements": "Yêu cầu của dự án"
+      },
+      "targetHint": {
+        "code": "Tìm lỗi tiềm ẩn trong code",
+        "structure": "Lập/cập nhật bản đồ dự án: module, luồng chính, điểm vào",
+        "requirements": "Đọc README, docs, file đặc tả → danh sách yêu cầu, đối chiếu với code"
+      },
+      "branch": "Nhánh",
+      "branchHint": "Để trống: {branch}",
+      "paths": "Thư mục / file",
+      "pathsHint": "Cách nhau bằng dấu phẩy. Để trống: toàn bộ repository",
+      "focus": "Trọng tâm khi quét code",
+      "focusArea": {
+        "bugs": "Lỗi logic",
+        "security": "Bảo mật",
+        "performance": "Hiệu năng",
+        "error_handling": "Xử lý lỗi",
+        "duplication": "Code trùng lặp",
+        "debug_leftovers": "Code debug còn sót",
+        "maintainability": "Khả năng bảo trì"
+      },
+      "depth": "Độ sâu",
+      "depthLevel": {
+        "quick": "Nhanh",
+        "standard": "Chuẩn",
+        "deep": "Kỹ"
+      },
+      "depthHint": {
+        "quick": "Ít token nhất, tối đa 8 vấn đề",
+        "standard": "Cân bằng, tối đa 15 vấn đề",
+        "deep": "Đọc nhiều hơn, tối đa 25 vấn đề, tốn token hơn"
+      },
+      "saveDefault": "Lưu làm mặc định (dùng cho cả lịch quét)",
+      "start": "Bắt đầu quét",
+      "requirementsLink": "Xem yêu cầu của dự án",
+      "mapLink": "Xem bản đồ dự án"
     }
   },
   "quality": {
@@ -890,7 +931,8 @@
       "resolvedUser": "Đã đóng trong portal",
       "thread": "Luồng trên Git",
       "threadResolved": "đã resolve",
-      "threadOpen": "đang mở"
+      "threadOpen": "đang mở",
+      "retry": "Thử lại"
     },
     "evidence": {
       "byCriterion": "Theo tiêu chí",
@@ -999,7 +1041,8 @@
       "save": "Lưu thành bản nháp mới",
       "cancel": "Hủy",
       "noRequired": "Repository chưa có kịch bản bắt buộc: chấp nhận xong là có thể ghi Git.",
-      "scopeRepo": "Phạm vi: chỉ repository {repo}. Không thể sửa file ngoài repository hoặc .git."
+      "scopeRepo": "Phạm vi: chỉ repository {repo}. Không thể sửa file ngoài repository hoặc .git.",
+      "notChecked": "Chưa kiểm tra"
     },
     "diff": {
       "title": "Duyệt diff và kiểm thử",

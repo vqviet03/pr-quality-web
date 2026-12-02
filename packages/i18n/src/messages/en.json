@@ -648,7 +648,48 @@
         "4": "Thursday",
         "5": "Friday",
         "6": "Saturday"
-      }
+      },
+      "choose": "Choose what to scan",
+      "targets": "What to scan",
+      "target": {
+        "code": "Code",
+        "structure": "Project structure",
+        "requirements": "Project requirements"
+      },
+      "targetHint": {
+        "code": "Find potential issues in the code",
+        "structure": "Build/update the project map: modules, main flows, entry points",
+        "requirements": "Read README, docs, specs → requirements, checked against the code"
+      },
+      "branch": "Branch",
+      "branchHint": "Empty: {branch}",
+      "paths": "Folders / files",
+      "pathsHint": "Comma separated. Empty: whole repository",
+      "focus": "Code scan focus",
+      "focusArea": {
+        "bugs": "Logic bugs",
+        "security": "Security",
+        "performance": "Performance",
+        "error_handling": "Error handling",
+        "duplication": "Duplication",
+        "debug_leftovers": "Leftover debug code",
+        "maintainability": "Maintainability"
+      },
+      "depth": "Depth",
+      "depthLevel": {
+        "quick": "Quick",
+        "standard": "Standard",
+        "deep": "Deep"
+      },
+      "depthHint": {
+        "quick": "Fewest tokens, up to 8 issues",
+        "standard": "Balanced, up to 15 issues",
+        "deep": "Reads more, up to 25 issues, more tokens"
+      },
+      "saveDefault": "Save as default (also for scheduled scans)",
+      "start": "Start scan",
+      "requirementsLink": "Project requirements",
+      "mapLink": "Project map"
     }
   },
   "quality": {
@@ -890,7 +931,8 @@
       "resolvedUser": "Closed in the portal",
       "thread": "Git thread",
       "threadResolved": "resolved",
-      "threadOpen": "open"
+      "threadOpen": "open",
+      "retry": "Retry"
     },
     "evidence": {
       "byCriterion": "By criterion",
@@ -999,7 +1041,8 @@
       "save": "Save as new draft",
       "cancel": "Cancel",
       "noRequired": "The repository has no required scenarios: once accepted it can be written to Git.",
-      "scopeRepo": "Scope: repository {repo} only. Files outside the repository or in .git cannot be changed."
+      "scopeRepo": "Scope: repository {repo} only. Files outside the repository or in .git cannot be changed.",
+      "notChecked": "Not checked"
     },
     "diff": {
       "title": "Review diff and tests",
