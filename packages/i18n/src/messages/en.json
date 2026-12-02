@@ -686,7 +686,8 @@
       "untracked": "Not tracked",
       "trackingAll": "All",
       "scanRow": "{repo} · full scan of {branch}",
-      "scanTitle": "Full repository scan"
+      "scanTitle": "Full repository scan",
+      "pageSize": "Items per page"
     },
     "newReview": {
       "title": "Start a review",
