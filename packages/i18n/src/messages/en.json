@@ -132,6 +132,35 @@
         "system": "System",
         "agent": "Agent"
       }
+    },
+    "filters": {
+      "more": "More filters",
+      "moreActive": "More filters ({count} on)",
+      "less": "Fewer filters"
+    },
+    "trace": {
+      "title": "What the agents did ({count} runs)",
+      "kind": {
+        "start": "Started",
+        "done": "Done",
+        "error": "Error"
+      },
+      "tool": {
+        "list_files": "List files",
+        "read_file": "Read file",
+        "find_symbol": "Find declaration",
+        "find_references": "Find uses",
+        "search_code": "Search code"
+      },
+      "role": {
+        "pr_reader": "Read PR",
+        "reviewer": "Review code",
+        "verification_planner": "Plan verification",
+        "explainer": "Answer question",
+        "fix_proposer": "Propose fix",
+        "project_mapper": "Map project",
+        "runbox_env": "Runbox environment"
+      }
     }
   },
   "shell": {

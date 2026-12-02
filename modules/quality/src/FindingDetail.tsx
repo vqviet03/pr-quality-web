@@ -1,7 +1,7 @@
 import { Alert, Box, Button, Chip, Link, Stack, TextField, Typography } from '@mui/material';
 import { useEffect, useRef, useState } from 'react';
 import { Link as RouterLink, useNavigate, useParams, useSearchParams } from 'react-router-dom';
-import { CriterionChip, DiffView, EmptyState, ErrorState, ExternalLink, GlassButton, KeyValue, LoadingState, LogView, NavTabs, RunStatusChip, Section, SeverityChip, StatusChip, VerificationChip, formatTime, shortSha } from '@prq/ui';
+import { AgentTrace, CriterionChip, DiffView, EmptyState, ErrorState, ExternalLink, GlassButton, KeyValue, LoadingState, LogView, NavTabs, RunStatusChip, Section, SeverityChip, StatusChip, VerificationChip, formatTime, shortSha } from '@prq/ui';
 import { api, ApiError, useAction, useApi, useTz, useLiveText } from '@prq/api';
 import { useTranslations } from '@prq/i18n';
 import { usePr } from './PrLayout';
@@ -177,6 +177,7 @@ function AgentTab({ d }: { d: any }) {
     catch (e) { setError(e as ApiError); } finally { setPending(null); }
   };
   return (
+    <>
     <Section title={t('agentTitle')}>
       <Box role="log" aria-live="polite" sx={{ maxHeight: 420, overflow: 'auto', mb: 1.5 }}>
         {(msgs.data ?? []).length === 0 && !pending && <Typography color="text.secondary">{t('agentHint')}</Typography>}
@@ -202,6 +203,8 @@ function AgentTab({ d }: { d: any }) {
         <GlassButton onClick={send} disabled={!text.trim() || Boolean(pending) || !pr.access.actions.includes('ai_chat')}>{t('send')}</GlassButton>
       </Stack>
     </Section>
+    <AgentTrace subject={`finding:${d.finding.id}`} />
+    </>
   );
 }
 
