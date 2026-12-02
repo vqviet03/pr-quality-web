@@ -1,5 +1,5 @@
 import { Alert, Box, Button, Stack } from '@mui/material';
-import { createContext, useContext, useState } from 'react';
+import { createContext, useContext, useState, type ReactNode } from 'react';
 import { Link as RouterLink, Outlet, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { ErrorState, GlassButton, LoadingState, NavTabs, PageHeader, PrStateChip, RunStatusChip, StatusChip, shortSha } from '@prq/ui';
 import { api, useAction, useApi, type ApiError } from '@prq/api';
@@ -12,8 +12,11 @@ export interface PrData {
   latestRun: any; shownRun: any; criteria: Record<string, number>; findings: Record<string, number>; topFinding: any;
   links: { pull: string; review?: string; topFindingComment?: string; commit: string };
 }
-const Ctx = createContext<{ data: PrData; refetch: () => void } | null>(null);
+/** The entry the pages show (a pull request, or a repository's scan), where its pages live (base path) and how it is named. */
+interface Entry { data: PrData; refetch: () => void; base: string; label: string }
+const Ctx = createContext<Entry | null>(null);
 export const usePr = () => useContext(Ctx)!;
+export function EntryProvider({ value, children }: { value: Entry; children: ReactNode }) { return <Ctx.Provider value={value}>{children}</Ctx.Provider>; }
 
 const TABS = [['', 'overview'], ['requirements', 'requirements'], ['findings', 'findings'], ['changes', 'changes'], ['solutions', 'solutions'], ['evidence', 'evidence'], ['history', 'history']] as const;
 
@@ -48,15 +51,14 @@ export function PrLayout() {
   const tab = TABS.find(([k]) => k && rel.startsWith(k))?.[0] ?? (rel.startsWith('fixes') ? 'solutions' : rel === '' ? '' : false);
   const run = d.latestRun;
   return (
-    <Ctx.Provider value={{ data: d, refetch: () => q.refetch() }}>
-      <PageHeader title={d.pr.kind === 'repo_scan' ? d.pr.title : `#${d.pr.number} · ${d.pr.title}`} subtitle={d.pr.kind === 'repo_scan' ? t('scanNote') : t('subtitle')}
+    <Ctx.Provider value={{ data: d, refetch: () => q.refetch(), base: `/quality/${id}`, label: `PR #${d.pr.number}` }}>
+      <PageHeader title={`#${d.pr.number} · ${d.pr.title}`} subtitle={t('subtitle')}
         actions={d.access.actions.includes('trigger') ? <>
-          {/* Scanning the repository again is a repository setting: only its owners (Git admin) can. */}
-          {(d.pr.kind !== 'repo_scan' || d.access.actions.includes('configure')) && <GlassButton size="small" data-testid="rerun" disabled={rerun.isPending} onClick={() => rerun.mutate({}, { onSuccess: () => q.refetch() })}>{d.pr.kind === 'repo_scan' ? t('rescan') : t('rerun')}</GlassButton>}
-          {d.pr.kind !== 'repo_scan' && <Button size="small" data-testid="tracking" disabled={busy} onClick={() => tracking(!d.pr.tracked)}>{d.pr.tracked ? t('untrack') : t('track')}</Button>}
+          <GlassButton size="small" data-testid="rerun" disabled={rerun.isPending} onClick={() => rerun.mutate({}, { onSuccess: () => q.refetch() })}>{t('rerun')}</GlassButton>
+          <Button size="small" data-testid="tracking" disabled={busy} onClick={() => tracking(!d.pr.tracked)}>{d.pr.tracked ? t('untrack') : t('track')}</Button>
         </> : undefined}
         meta={<Stack direction="row" spacing={1} useFlexGap flexWrap="wrap">
-          {d.pr.kind !== 'repo_scan' && <PrStateChip value={d.pr.state} />}
+          <PrStateChip value={d.pr.state} />
           <StatusChip tone={d.access.state === 'operate' ? 'success' : 'info'} label={d.access.state === 'operate' ? t('canAct') : t('readOnly')} />
           {run && <RunStatusChip value={run.stale ? 'Stale' : run.status} />}
           <StatusChip tone="neutral" label={t('version', { sha: shortSha(d.pr.headSha), version: d.pr.descVersion })} />

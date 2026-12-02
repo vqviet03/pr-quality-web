@@ -7,7 +7,7 @@ import { usePr } from './PrLayout';
 
 /** REV-05 · /quality/:id/findings — severity and verification are separate attributes (color + label + icon). */
 export function FindingsPage() {
-  const { data: d } = usePr();
+  const { data: d, base } = usePr();
   const tz = useTz();
   const t = useTranslations('quality.findings');
   const tc = useTranslations('common');
@@ -23,7 +23,7 @@ export function FindingsPage() {
       <FormControl size="small" sx={{ minWidth: 180 }}><InputLabel id="fs">{t('severity')}</InputLabel>
         <Select labelId="fs" label={t('severity')} value={sev} onChange={(e) => setParams(e.target.value ? { severity: e.target.value } : {})}><MenuItem value="">{tc('all')}</MenuItem>{['critical', 'high', 'medium', 'low', 'info'].map((s) => <MenuItem key={s} value={s}>{tsev(s as any)}</MenuItem>)}</Select></FormControl>}>
       {q.data.items.length === 0 ? <EmptyState title={t('emptyTitle')} description={t('emptyBody')} /> : q.data.items.map((f: any) => (
-        <RowItem key={f.id} dataId={f.code} onClick={() => navigate(`/quality/${d.pr.id}/findings/${f.id}`)} primary={`${f.code} · ${f.title}`}
+        <RowItem key={f.id} dataId={f.code} onClick={() => navigate(`${base}/findings/${f.id}`)} primary={`${f.code} · ${f.title}`}
           secondary={t('row', { file: `${f.filePath ?? t('noFile')}${f.line ? `:${f.line}` : ''}`, sha: shortSha(f.commitSha), time: formatTime(f.createdAt, tz) })}
           trailing={<Stack direction="row" spacing={0.5} useFlexGap flexWrap="wrap"><SeverityChip value={f.severity} /><VerificationChip value={f.verification} />
             {f.category === 'duplication' && <StatusChip tone="info" label={t('duplication')} />}{f.resolvedBy === 'review' && f.resolvedSha && <StatusChip tone="success" label={t('fixedAt', { sha: shortSha(f.resolvedSha) })} />}{f.resolvedBy === 'git' && <StatusChip tone="success" label={t('resolvedOnGit')} />}{f.stale && <StatusChip tone="neutral" label={t('stale')} />}{f.status !== 'open' && <StatusChip tone="info" label={t(`status.${f.status as 'fixing' | 'resolved' | 'dismissed'}`)} />}</Stack>} />

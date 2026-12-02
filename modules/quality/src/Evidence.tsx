@@ -8,7 +8,7 @@ import { ArtifactGrid } from './FindingDetail';
 
 /** REV-07 · /quality/:id/evidence — per criterion and per run; shows what is missing. */
 export function EvidencePage() {
-  const { data: pr } = usePr();
+  const { data: pr, base } = usePr();
   const tz = useTz();
   const navigate = useNavigate();
   const t = useTranslations('quality.evidence');
@@ -22,7 +22,7 @@ export function EvidencePage() {
         {(d.screens ?? []).length === 0 ? <Typography variant="body2" color="text.secondary">{t('noScreens')}</Typography> : d.screens.map((sc: any) => (
           <Box key={sc.name} sx={{ mb: 1.5 }}>
             <Typography variant="subtitle2" sx={{ mb: 0.5 }}>{sc.name}</Typography>
-            {sc.images.length === 0 ? <StatusChip tone="neutral" label={sc.status} /> : <ArtifactGrid artifacts={sc.images} prId={pr.pr.id} />}
+            {sc.images.length === 0 ? <StatusChip tone="neutral" label={sc.status} /> : <ArtifactGrid artifacts={sc.images} base={base} />}
           </Box>
         ))}
       </Section>
@@ -39,7 +39,7 @@ export function EvidencePage() {
         <Section key={r.run.id} title={t('runTitle', { version: r.run.versionLabel })} actions={<Stack direction="row" spacing={0.5}>{r.stale && <StatusChip tone="neutral" label={t('oldVersion')} />}<RunStatusChip value={r.run.status} /><Button size="small" onClick={() => navigate(`/runs/${r.run.id}`)}>{t('details')}</Button></Stack>}>
           <Typography variant="body2" color="text.secondary" sx={{ mb: 1 }}>{formatTime(r.run.createdAt, tz)} · {r.run.triggeredBy}</Typography>
           <Stack direction="row" spacing={0.5} useFlexGap flexWrap="wrap" sx={{ mb: 1 }}>{r.run.results.map((x: any) => <Chip key={x.scenarioId} size="small" label={`${x.name}: ${x.status}`} color={x.status === 'passed' ? 'success' : x.status === 'failed' ? 'error' : 'default'} variant="outlined" />)}</Stack>
-          {r.artifacts.length === 0 ? <Typography variant="body2" color="text.secondary">{t('noArtifacts')}</Typography> : <ArtifactGrid artifacts={r.artifacts} prId={pr.pr.id} />}
+          {r.artifacts.length === 0 ? <Typography variant="body2" color="text.secondary">{t('noArtifacts')}</Typography> : <ArtifactGrid artifacts={r.artifacts} base={base} />}
         </Section>
       ))}
     </>

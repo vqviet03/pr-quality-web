@@ -12,7 +12,7 @@ export function PrOverview() {
   const navigate = useNavigate();
   const t = useTranslations('quality.overview');
   const trigger = useAction<any, any>('post', `/v1/pulls/${d.pr.id}/review`, ['/v1/pulls']);
-  const canTrigger = d.access.actions.includes((d.pr as any).kind === 'repo_scan' ? 'configure' : 'trigger');
+  const canTrigger = d.access.actions.includes('trigger');
   const run = d.shownRun;
   return (
     <Box data-screen={d.access.state === 'operate' ? 'ACL-02' : 'ACL-01'}>
@@ -21,7 +21,7 @@ export function PrOverview() {
         <Typography variant="body2" color="text.secondary">{t('times', { created: formatTime(d.pr.createdAt, tz), updated: formatTime(d.pr.updatedAt, tz) })}</Typography>
         <Typography variant="body2" color="text.secondary" sx={{ mb: 1 }}>{d.pr.headBranch} → {d.pr.baseBranch} · {shortSha(d.pr.headSha)} · {d.repo.server.name}</Typography>
         <Stack spacing={0.5}>
-          <ExternalLink href={d.links.pull}>{(d.pr as any).kind === 'repo_scan' ? d.pr.headBranch : t('openPull', { number: d.pr.number })}</ExternalLink>
+          <ExternalLink href={d.links.pull}>{t('openPull', { number: d.pr.number })}</ExternalLink>
           <ExternalLink href={d.links.review}>{t('openReview')}</ExternalLink>
           {d.topFinding && <ExternalLink href={d.links.topFindingComment}>{t('openComment', { code: d.topFinding.code })}</ExternalLink>}
         </Stack>

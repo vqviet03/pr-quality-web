@@ -18,7 +18,7 @@ export function RepoTabs({ id, canConfigure }: { id: string; canConfigure: boole
     { to: `/projects/${id}`, label: t('overview') },
     { to: `/quality?repo=${id}`, label: t('pulls') },
     { to: `/projects/${id}/map`, label: t('map') },
-    { to: `/projects/${id}/scan`, label: t('scan') },
+    { to: `/quality/scans/${id}`, label: t('scan') },
     { to: `/projects/${id}/access`, label: t('access') },
     ...(canConfigure ? [{ to: `/projects/${id}/settings/triggers`, label: t('triggers') }, { to: `/projects/${id}/settings/checks`, label: t('checks') }] : []),
   ];
