@@ -57,10 +57,10 @@ export function MapPage() {
         meta={current && <Stack direction="row" spacing={1} useFlexGap flexWrap="wrap"><Chip size="small" label={tc('branch', { name: current.branch })} /><Chip size="small" label={tc('commit', { sha: shortSha(current.commitSha) })} component="a" href={current.links.commit} clickable target="_blank" /><Chip size="small" label={t('updated', { time: formatTime(current.completedAt, tz) })} /><StatusChip tone="success" label={t('indexed')} /></Stack>}
         actions={<GlassButton onClick={() => refresh.mutate({})} disabled={refresh.isPending || pending?.status === 'Indexing'}>{t('refresh')}</GlassButton>} />
       <RepoTabs id={id!} canConfigure={detail.data.repo.actions.includes('configure')} />
-      {pending && pending.status !== 'Failed' && <Alert severity="info" sx={{ mb: 2, borderRadius: 1 }} data-testid="map-pending">{t('pending', { sha: shortSha(pending.commitSha), state: pending.status === 'Queued' ? t('stateQueued') : t('stateIndexing') })}</Alert>}
-      {pending?.status === 'Failed' && <ErrorState error={{ code: 'map_failed', message: t('failed', { sha: shortSha(pending.commitSha), error: pending.error ?? t('unknown') }) }} onRetry={() => refresh.mutate({})} />}
+      {pending && pending.status !== 'Failed' && <Alert severity="info" sx={{ mb: 2, borderRadius: 1 }} data-testid="map-pending">{t('pending', { branch: pending.branch, sha: shortSha(pending.commitSha), state: pending.status === 'Queued' ? t('stateQueued') : t('stateIndexing') })}</Alert>}
+      {pending?.status === 'Failed' && <ErrorState error={{ code: 'map_failed', message: t('failed', { branch: pending.branch, sha: shortSha(pending.commitSha), error: pending.error ?? t('unknown') }) }} onRetry={() => refresh.mutate({})} />}
       {refresh.error && <ErrorState error={refresh.error} />}
-      {!current ? <EmptyState title={t('emptyTitle')} description={t('emptyBody')} /> : (
+      {!current ? <EmptyState title={t('emptyTitle')} description={t('emptyBody', { branch: detail.data.repo.defaultBranch })} /> : (
         <>
           <Tabs value={active?.kind ?? false} onChange={(_, v) => setParams({ section: v })} variant="scrollable" allowScrollButtonsMobile sx={{ mb: 2 }}>
             {sections.map((s) => <Tab key={s.kind} value={s.kind} label={`${s.title} (${s.items.length})`} />)}
