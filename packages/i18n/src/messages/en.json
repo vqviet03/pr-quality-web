@@ -160,7 +160,8 @@
         "explainer": "Answer question",
         "fix_proposer": "Propose fix",
         "project_mapper": "Map project",
-        "runbox_env": "Runbox environment"
+        "runbox_env": "Runbox environment",
+        "runner": "App run on the runner"
       }
     }
   },
@@ -948,7 +949,9 @@
       "noArtifacts": "No screenshots or traces for this run.",
       "meta": "Version {version} · commit {sha} · {time} · expires {expires}",
       "expired": "Image removed by retention policy",
-      "download": "Download {name}"
+      "download": "Download {name}",
+      "screens": "Screenshots (app run on mock data)",
+      "noScreens": "No screenshots yet: the repository has no ready test environment, or the project has no screens."
     },
     "history": {
       "runs": "Reviews",

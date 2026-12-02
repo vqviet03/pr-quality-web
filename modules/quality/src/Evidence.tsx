@@ -18,6 +18,14 @@ export function EvidencePage() {
   const d = q.data;
   return (
     <>
+      <Section title={t('screens')}>
+        {(d.screens ?? []).length === 0 ? <Typography variant="body2" color="text.secondary">{t('noScreens')}</Typography> : d.screens.map((sc: any) => (
+          <Box key={sc.name} sx={{ mb: 1.5 }}>
+            <Typography variant="subtitle2" sx={{ mb: 0.5 }}>{sc.name}</Typography>
+            {sc.images.length === 0 ? <StatusChip tone="neutral" label={sc.status} /> : <ArtifactGrid artifacts={sc.images} prId={pr.pr.id} />}
+          </Box>
+        ))}
+      </Section>
       <Section title={t('byCriterion')}>
         {d.criteria.map((c: any) => (
           <RowItem key={c.code} primary={`${c.code} · ${c.text}`} secondary={c.missing ? t('missing', { reason: c.missing }) : c.evidence.map((e: any) => `${e.type === 'ci' ? t('ci') : t('run')} ${e.name} (${e.versionLabel})`).join(' · ') || t('fromSource')} trailing={<CriterionChip value={c.status} />} />
