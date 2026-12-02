@@ -494,6 +494,10 @@
       "codeIndexFailed": "Lập chỉ mục code lỗi",
       "codeIndexHint": "Chỉ mục nhánh chính dùng để phát hiện code lặp, không dùng AI. Mỗi lần push chỉ xử lý file đổi.",
       "scan": "Quét toàn bộ repository",
+      "webhookResync": "Cài lại webhook",
+      "webhookResyncHint": "Ghi khóa webhook hiện tại của app vào webhook trên Git (dùng khi đổi khóa hoặc webhook báo lỗi 401).",
+      "webhookUpdated": "Đã cập nhật webhook trên Git với khóa hiện tại. Git sẽ gửi sự kiện tới app bình thường.",
+      "webhookCreated": "Đã tạo webhook trên Git.",
       "syncing": "Đang đồng bộ…",
       "syncResult": "Đã đồng bộ {total} PR từ Git ({open} đang mở; {created} mới, {changed} cập nhật) lúc {time}. PR đã đóng hoặc merge được lưu lại nhưng không theo dõi; xem bằng bộ lọc trạng thái."
     },
@@ -1786,6 +1790,12 @@
         "git_webhook": "Webhook secret của {name}",
         "git_app_token": "Token bot của {name}",
         "ai_api_key": "API key của {name}"
+      },
+      "webhooksSynced": "Đã cập nhật webhook trên Git với khóa mới:",
+      "webhookFailed": "chưa cập nhật được ({error})",
+      "webhook": {
+        "updated": "đã cập nhật",
+        "created": "đã tạo mới"
       }
     },
     "costs": {
