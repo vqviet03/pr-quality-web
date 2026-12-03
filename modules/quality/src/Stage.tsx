@@ -44,7 +44,9 @@ function BrowserScene({ s }: { s: Extract<Scene, { kind: 'browser' }> }) {
     return () => { clearTimeout(move); clearTimeout(click); };
   }, [s]);
   return (
-    <Box sx={{ position: 'relative', borderRadius: 1, overflow: 'hidden', border: '1px solid', borderColor: 'divider', bgcolor: 'background.default' }}>
+    // Phone frames stay phone-sized; any frame fits in about two thirds of the screen height.
+    <Box sx={{ position: 'relative', borderRadius: 1, overflow: 'hidden', border: '1px solid', borderColor: 'divider', bgcolor: 'background.default', mx: 'auto',
+      width: '100%', maxWidth: `min(${s.viewport[0] <= 600 ? 340 : 1280}px, calc(65vh * ${s.viewport[0] / s.viewport[1]}))` }}>
       <Box sx={{ px: 1, py: 0.5, fontSize: 12, color: 'text.secondary', borderBottom: '1px solid', borderColor: 'divider', fontFamily: 'monospace' }}>● ● ● {s.viewport[0]}×{s.viewport[1]}</Box>
       <Box sx={{ position: 'relative' }}>
         <Box component="img" src={api.url(s.frame)} alt="" sx={{ width: '100%', display: 'block' }} />
