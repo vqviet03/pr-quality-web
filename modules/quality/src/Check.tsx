@@ -26,7 +26,7 @@ function Side({ side, ev, note, reproduce }: { side: 'before' | 'after'; ev: any
         <StatusChip tone={color === 'success' ? 'success' : color === 'error' ? 'error' : color === 'warning' ? 'warn' : 'neutral'} label={label} />
       </Stack>
       {note && <Box sx={{ mt: 0.5 }}><AiContent text={note} /></Box>}
-      {ev?.error && <Typography variant="body2" sx={{ mt: 0.5, color: `${color === 'divider' ? 'text' : color}.main`, wordBreak: 'break-word' }}>{ev.error}</Typography>}
+      {ev?.error && !note?.includes(ev.error) && <Typography variant="body2" sx={{ mt: 0.5, color: `${color === 'divider' ? 'text' : color}.main`, wordBreak: 'break-word' }}>{ev.error}</Typography>}
       {(ev?.images ?? []).length > 0 && (
         <Stack direction="row" spacing={1} sx={{ mt: 1 }} useFlexGap flexWrap="wrap">
           {ev.images.map((img: any) => (
@@ -111,7 +111,8 @@ export function AgentCheck({ s, onChange }: { s: any; onChange: () => void }) {
           {(c.impacts ?? []).map((i: any) => (
             <Box key={i.id} data-testid={`impact-${i.id}`} sx={{ p: 1.5, border: '1px solid', borderColor: 'divider', borderRadius: 1 }}>
               <Stack direction="row" spacing={1} alignItems="center" useFlexGap flexWrap="wrap">
-                <StatusChip tone={i.reproduce ? 'warn' : 'neutral'} label={i.reproduce ? t('repro.title') : t(`kind.${i.kind}` as any)} />
+                <StatusChip tone="neutral" label={t(`kind.${i.kind}` as any)} />
+                {i.reproduce && <StatusChip tone="warn" label={t('repro.title')} />}
                 <Typography sx={{ fontWeight: 600, wordBreak: 'break-word' }}>{i.target}</Typography>
                 <StatusChip tone={tone(i.status)} label={i.status === 'pending' && c.status === 'Unverified' ? t('status.Unverified') : t(`verdict.${i.status}` as any)} />
               </Stack>

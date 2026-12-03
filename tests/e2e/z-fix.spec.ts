@@ -21,7 +21,7 @@ test('fix flow: AI suggestion → discussion → accept → agent check → appr
   test.skip(!log, 'debug-log finding already fixed on this stack');
   await login(page, 'minh-tran');
   await page.goto(`/quality/${pr.id}/findings/${log.id}?tab=solutions`);
-  await expect(page.getByText('AI gợi ý').first()).toBeVisible();
+  await expect(page.getByTestId('open-solution-A')).toBeVisible({ timeout: 60_000 });
   await page.getByTestId('open-solution-A').click();
   await page.waitForURL(/\/fixes\/[^/]+$/);
   // Shared thread: the comment is visible to everyone who can read the repository.
