@@ -40,6 +40,8 @@ export function RunboxEnvSection({ repoId, canConfigure }: { repoId: string; can
       {d.configured && (
         <KeyValue items={[
           [t('runtime'), p.runtime ?? '—'],
+          [t('runner'), p.runnerKind === 'vm' ? t('runnerVm') : t('runnerDefault')],
+          [t('browserRoles'), (d.browserRoleNames ?? []).join(', ') || '—'],
           [t('workDir'), p.workDir || t('root')],
           [t('install'), p.installCommand ? `${p.installCommand}${p.cachePaths?.length ? t('cached', { paths: p.cachePaths.join(', ') }) : ''}` : '—'],
           [t('build'), p.buildCommand ?? '—'],

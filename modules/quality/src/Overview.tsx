@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { Box, Link, Stack, Typography } from '@mui/material';
 import { Link as RouterLink, useNavigate } from 'react-router-dom';
 import { AiContent, AgentTrace, SecurityCoverage, CriterionChip, ExternalLink, GlassButton, KeyValue, RunStatusChip, Section, SeverityChip, StatusChip, formatTime, shortSha } from '@prq/ui';
@@ -53,6 +54,7 @@ export function PrOverview() {
             [t('used'), t('usedValue', { sha: shortSha(run.headSha), version: run.descVersion })],
             [t('trigger'), `${run.trigger} · ${run.actor} · ${formatTime(run.createdAt, tz)}`],
             [t('summary'), run.summary ? <AiContent text={run.summary} /> : '—'],
+            ...(run.verificationDetail ? [[t('verification'), <AiContent text={run.verificationDetail} />] as [string, ReactNode]] : []),
             [t('diffCoverageLabel'), run.diffFilesTotal == null || run.diffFilesLoaded == null
               ? t('diffCoverageUnknown')
               : t(run.diffFilesLoaded < run.diffFilesTotal ? 'diffCoveragePartial' : 'diffCoverage', { loaded: run.diffFilesLoaded, total: run.diffFilesTotal })],
