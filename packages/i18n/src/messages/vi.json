@@ -58,7 +58,11 @@
       "Published": "Đã ghi Git",
       "NeedsRecheck": "Cần kiểm tra lại",
       "Proposing": "AI đang đề xuất",
-      "ProposalFailed": "Đề xuất lỗi"
+      "ProposalFailed": "Đề xuất lỗi",
+      "Checking": "Agent đang kiểm tra",
+      "Checked": "Agent kiểm tra đạt",
+      "CheckFailed": "Agent kiểm tra chưa đạt",
+      "Reworking": "Đang soạn giải pháp bổ sung"
     },
     "pr": {
       "open": "Đang mở",
@@ -1054,9 +1058,10 @@
   },
   "fix": {
     "steps": {
-      "verify": "Kiểm tra",
-      "publish": "Ghi Git",
-      "accept": "Chấp nhận"
+      "accept": "Chấp nhận",
+      "check": "Agent kiểm tra",
+      "approve": "Duyệt kết quả",
+      "publish": "Ghi Git"
     },
     "subtitle": "{code} · {title} · Giải pháp {label}",
     "base": "gốc {sha}",
@@ -1098,7 +1103,7 @@
       "none": "không",
       "compare": "Xem trước/sau",
       "version": "Phiên bản {version}",
-      "step3": "Bước 3 · Ghi Git",
+      "step3": "Ghi Git",
       "confirm": "Xác nhận thao tác Git",
       "accept": "Bước 1 · Chấp nhận",
       "notAccepted": "Chưa ai chấp nhận: đây là gợi ý của AI.",
@@ -1162,7 +1167,14 @@
       "commitMessage": "Commit message",
       "prTitle": "Tiêu đề PR",
       "prBody": "Mô tả PR",
-      "markerNote": "Hệ thống thêm một dòng mã đối soát vào cuối để không ghi trùng khi bị gián đoạn."
+      "markerNote": "Hệ thống thêm một dòng mã đối soát vào cuối để không ghi trùng khi bị gián đoạn.",
+      "trusted": "Tin tưởng AI: điền sẵn tất cả",
+      "next": "Tiếp tục: {step}",
+      "stepName": {
+        "branch": "tên nhánh",
+        "commit": "nội dung commit",
+        "pr": "nội dung PR"
+      }
     },
     "thread": {
       "title": "Thảo luận",
@@ -1171,6 +1183,55 @@
       "send": "Gửi",
       "ai": "AI gợi ý",
       "you": "Bạn"
+    },
+    "check": {
+      "title": "Agent kiểm tra bản sửa",
+      "trust": "Tin tưởng AI",
+      "intro": "Agent đọc phần đã sửa, đoán phần bị ảnh hưởng, tự chạy app và kiểm tra đúng các phần đó, sửa tiếp nếu chưa đạt. Bạn chỉ cần xem và duyệt.",
+      "trustOn": "Đang tin tưởng AI: agent làm liền các bước, kết quả đạt được tự duyệt; bạn vẫn xác nhận lần cuối trước khi ghi Git.",
+      "start": "Kiểm tra",
+      "again": "Kiểm tra lại",
+      "stop": "Dừng",
+      "needAccept": "Chấp nhận giải pháp trước khi kiểm tra.",
+      "status": {
+        "Running": "Đang kiểm tra",
+        "Passed": "Đạt",
+        "Failed": "Chưa đạt",
+        "Stopped": "Đã dừng"
+      },
+      "meta": "Bản sửa v{version} · vòng {round}/{max} · {time}",
+      "outdated": "Bản sửa đã đổi sau lượt này",
+      "noApp": "Không chạy được app: {reason}. Agent kết luận dựa trên code.",
+      "kind": {
+        "ui": "Màn hình",
+        "api": "API",
+        "command": "Lệnh",
+        "logic": "Logic"
+      },
+      "verdict": {
+        "pass": "Đạt",
+        "fail": "Không đạt",
+        "pending": "Đang kiểm tra"
+      },
+      "run": {
+        "passed": "đạt",
+        "failed": "không đạt",
+        "error": "lỗi",
+        "skipped": "không chạy"
+      },
+      "before": "Code cũ: {status}",
+      "after": "Bản sửa: {status}",
+      "steps": "Agent đã làm",
+      "approve": "Duyệt kết quả",
+      "approveDenied": "Cần quyền chấp nhận giải pháp để duyệt.",
+      "approved": "{name} đã duyệt kết quả lúc {time}.",
+      "approvedTrust": "Tự duyệt vì {name} tin tưởng AI.",
+      "latent": "Rà lại vấn đề tiềm ẩn",
+      "latentBusy": "Đang rà lại…",
+      "latentNone": "Agent rà lại và không thấy vấn đề tiềm ẩn.",
+      "latentFound": "Agent thấy {count} vấn đề tiềm ẩn:",
+      "reworkNote": "Hướng sửa thêm (không bắt buộc)",
+      "rework": "Làm lại với giải pháp bổ sung"
     }
   },
   "runs": {

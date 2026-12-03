@@ -58,7 +58,11 @@
       "Published": "Published",
       "NeedsRecheck": "Needs recheck",
       "Proposing": "AI proposing",
-      "ProposalFailed": "Proposal failed"
+      "ProposalFailed": "Proposal failed",
+      "Checking": "Agent checking",
+      "Checked": "Agent check passed",
+      "CheckFailed": "Agent check failed",
+      "Reworking": "Writing an additional fix"
     },
     "pr": {
       "open": "Open",
@@ -1054,9 +1058,10 @@
   },
   "fix": {
     "steps": {
-      "verify": "Check",
-      "publish": "Write to Git",
-      "accept": "Accept"
+      "accept": "Accept",
+      "check": "Agent check",
+      "approve": "Approve result",
+      "publish": "Write Git"
     },
     "subtitle": "{code} · {title} · Solution {label}",
     "base": "base {sha}",
@@ -1098,7 +1103,7 @@
       "none": "none",
       "compare": "Compare before/after",
       "version": "Version {version}",
-      "step3": "Step 3 · Write to Git",
+      "step3": "Write to Git",
       "confirm": "Confirm Git action",
       "accept": "Step 1 · Accept",
       "notAccepted": "Nobody has accepted it yet: this is an AI suggestion.",
@@ -1162,7 +1167,14 @@
       "commitMessage": "Commit message",
       "prTitle": "PR title",
       "prBody": "PR description",
-      "markerNote": "A reconciliation line is appended so an interrupted write is never done twice."
+      "markerNote": "A reconciliation line is appended so an interrupted write is never done twice.",
+      "trusted": "Trusting the AI: all filled in",
+      "next": "Continue: {step}",
+      "stepName": {
+        "branch": "branch name",
+        "commit": "commit message",
+        "pr": "pull request"
+      }
     },
     "thread": {
       "title": "Discussion",
@@ -1171,6 +1183,55 @@
       "send": "Send",
       "ai": "AI suggestion",
       "you": "You"
+    },
+    "check": {
+      "title": "Agent checks the fix",
+      "trust": "Trust the AI",
+      "intro": "The agent reads the change, works out what it affects, runs the app and checks exactly those parts, and fixes what fails. You only look and approve.",
+      "trustOn": "Trusting the AI: the agent goes through the steps, a passed result is approved for you; you still confirm before Git is written.",
+      "start": "Check",
+      "again": "Check again",
+      "stop": "Stop",
+      "needAccept": "Accept the solution before checking it.",
+      "status": {
+        "Running": "Checking",
+        "Passed": "Passed",
+        "Failed": "Not passed",
+        "Stopped": "Stopped"
+      },
+      "meta": "Fix v{version} · round {round}/{max} · {time}",
+      "outdated": "The fix changed after this check",
+      "noApp": "The app could not run: {reason}. The agent judged from the code.",
+      "kind": {
+        "ui": "Screen",
+        "api": "API",
+        "command": "Command",
+        "logic": "Logic"
+      },
+      "verdict": {
+        "pass": "Passed",
+        "fail": "Failed",
+        "pending": "Checking"
+      },
+      "run": {
+        "passed": "passed",
+        "failed": "failed",
+        "error": "error",
+        "skipped": "not run"
+      },
+      "before": "Old code: {status}",
+      "after": "Fix: {status}",
+      "steps": "What the agent did",
+      "approve": "Approve result",
+      "approveDenied": "Approving needs the right to accept solutions.",
+      "approved": "{name} approved the result at {time}.",
+      "approvedTrust": "Approved because {name} trusts the AI.",
+      "latent": "Look for latent problems",
+      "latentBusy": "Looking…",
+      "latentNone": "The agent looked again and found no latent problems.",
+      "latentFound": "The agent found {count} latent problems:",
+      "reworkNote": "More guidance (optional)",
+      "rework": "Start over with an additional fix"
     }
   },
   "runs": {

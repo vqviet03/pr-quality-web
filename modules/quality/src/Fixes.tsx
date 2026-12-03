@@ -5,6 +5,7 @@ import { AiContent, AgentTrace, DiffView, ErrorState, ExternalLink, GlassButton,
 import { api, ApiError, useAction, useApi, useMe, useTz } from '@prq/api';
 import { useTranslations } from '@prq/i18n';
 import { usePr } from './PrLayout';
+import { AgentCheck } from './Check';
 
 function useSolution(id?: string | null) {
   return useApi<any>(id ? `/v1/solutions/${id}` : null);
@@ -12,10 +13,12 @@ function useSolution(id?: string | null) {
 
 function FixSteps({ s }: { s: any }) {
   const t = useTranslations('fix.steps');
-  const step = s.operations.some((o: any) => o.status === 'Done') ? 3 : s.drafts[0]?.verificationStatus === 'passed' || (s.solution.accepted && !s.requiredChecks) ? 2 : s.solution.accepted ? 1 : 0;
+  const c = s.check;
+  const current = c && s.drafts[0] && c.draftVersion === s.drafts[0].version;
+  const step = s.operations.some((o: any) => o.status === 'Done') ? 4 : current && c.status === 'Passed' && c.approved ? 3 : current && c.status === 'Passed' ? 2 : s.solution.accepted ? 1 : 0;
   return (
     <Stepper activeStep={step} alternativeLabel sx={{ mb: 2, '& .MuiStepLabel-label': { fontSize: { xs: 11, sm: 13 } } }}>
-      {(['accept', 'verify', 'publish'] as const).map((k) => <Step key={k}><StepLabel>{t(k)}</StepLabel></Step>)}
+      {(['accept', 'check', 'approve', 'publish'] as const).map((k) => <Step key={k}><StepLabel>{t(k)}</StepLabel></Step>)}
     </Stepper>
   );
 }
@@ -104,7 +107,6 @@ export function FixProgress() {
   const t = useTranslations('fix.progress');
   const td = useTranslations('fix.diff');
   const q = useSolution(fix);
-  const verify = useAction('post', `/v1/solutions/${fix}/verify`, [`/v1/solutions/${fix}`]);
   const accept = useAction('post', `/v1/solutions/${fix}/accept`, [`/v1/solutions/${fix}`]);
   const sessions = useApi<any[]>('/v1/runbox');
   const fromRunbox = useAction<{ sessionId: string }>('post', `/v1/solutions/${fix}/drafts/from-runbox`, [`/v1/solutions/${fix}`]);
@@ -149,15 +151,7 @@ export function FixProgress() {
         </>}
         {fromRunbox.error && <ErrorState error={fromRunbox.error} />}
       </Section>
-      <Section title={t('step2')}>
-        {!s.requiredChecks ? <Typography variant="body2" color="text.secondary">{t('noRequired')}</Typography> : <>
-          <Typography variant="body2" color="text.secondary" sx={{ mb: 1 }}>{t('step2Note')}</Typography>
-          <GlassButton disabled={verify.isPending || !can('runbox') || !draft || draft?.verificationStatus === 'running'} onClick={() => verify.mutate({})}>{draft?.verificationStatus === 'running' ? t('checking') : t('runChecks')}</GlassButton>
-        </>}
-        {verify.error && <ErrorState error={verify.error} />}
-        {draft?.verificationSummary && <Alert severity={draft.verificationStatus === 'passed' ? 'success' : 'warning'} sx={{ mt: 1.5, borderRadius: 1 }}>{draft.verificationStatus === 'passed' ? t('noRegression') : t('regression', { list: draft.verificationSummary.regressions.join(', ') || t('none') })} <RouterLink to={`${base}/fixes/${fix}/diff`}>{t('compare')}</RouterLink></Alert>}
-        {s.runs.length > 0 && <Box sx={{ mt: 1.5 }}>{s.runs.map((r: any) => <RowItem key={r.id} onClick={() => navigate(`/runs/${r.id}`)} primary={t('version', { version: r.versionLabel })} secondary={r.triggeredBy} trailing={<RunStatusChip value={r.status} />} />)}</Box>}
-      </Section>
+      <AgentCheck s={s} onChange={() => q.refetch()} />
       <Section title={t('step3')}><GlassButton data-testid="to-publish" disabled={!s.solution.accepted || !s.publishOptions.some((o: any) => o.available)} onClick={() => navigate(`${base}/fixes/${fix}/publish`)}>{t('confirm')}</GlassButton>
         {!s.publishOptions.some((o: any) => o.available) && <Typography variant="caption" color="text.secondary" display="block" sx={{ mt: 1 }}>{s.publishOptions[0]?.reason}</Typography>}
       </Section>
@@ -220,13 +214,17 @@ export function FixPublish() {
   const [action, setAction] = useState<string | null>(null);
   const [texts, setTexts] = useState<{ branch: string; commitMessage: string; prTitle: string; prBody: string } | null>(null);
   const [confirmed, setConfirmed] = useState(false);
+  const settings = useApi<any>('/v1/fix-settings');
+  // Without trust in the AI, each Git text is shown and confirmed in turn before the next; with it, all at once.
+  const [stage, setStage] = useState(0);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<ApiError | null>(null);
   const [result, setResult] = useState<any>(null);
   useEffect(() => {
     if (!q.data) return;
     setTexts((x) => x ?? { branch: q.data.git.branch ?? '', commitMessage: q.data.git.commitMessage ?? '', prTitle: q.data.git.prTitle ?? '', prBody: q.data.git.prBody ?? '' });
-    setAction((x) => x ?? q.data.publishOptions.find((o: any) => o.available)?.action ?? 'new_branch_pr');
+    // Default: a pull request's fix is a commit on that pull request; a scan's fix a new branch and pull request.
+    setAction((x) => x ?? (q.data.publishOptions.find((o: any) => o.action === q.data.defaultAction && o.available) ?? q.data.publishOptions.find((o: any) => o.available))?.action ?? q.data.defaultAction ?? 'new_branch_pr');
   }, [q.data]);
   if (q.isLoading || !texts || !action) return <LoadingState />;
   if (q.error) return <ErrorState error={q.error} />;
@@ -234,6 +232,10 @@ export function FixPublish() {
   const done = s.operations.find((o: any) => o.status === 'Done');
   const newPr = action === 'new_branch_pr';
   const set = (k: keyof typeof texts) => (e: any) => setTexts({ ...texts, [k]: e.target.value });
+  const trust = Boolean(settings.data?.trustAi);
+  const steps = newPr ? ['branch', 'commit', 'pr'] : ['commit'];
+  const shown = trust ? steps.length - 1 : Math.min(stage, steps.length - 1);
+  const ready = trust || stage >= steps.length - 1;
   const publish = async () => {
     setBusy(true); setError(null);
     try {
@@ -259,22 +261,29 @@ export function FixPublish() {
           ))}
         </RadioGroup>
       </Section>
-      <Section title={t('texts')}>
+      <Section title={t('texts')} actions={trust ? <StatusChip tone="info" label={t('trusted')} /> : undefined}>
         <Stack spacing={1.5}>
-          {newPr && <TextField label={t('branch')} value={texts.branch} onChange={set('branch')} inputProps={{ 'data-testid': 'git-branch', maxLength: 100 }} />}
-          <TextField label={t('commitMessage')} value={texts.commitMessage} onChange={set('commitMessage')} multiline minRows={2} inputProps={{ 'data-testid': 'git-commit', maxLength: 4000 }} />
-          {newPr && <TextField label={t('prTitle')} value={texts.prTitle} onChange={set('prTitle')} inputProps={{ 'data-testid': 'git-pr-title', maxLength: 200 }} />}
-          {newPr && <TextField label={t('prBody')} value={texts.prBody} onChange={set('prBody')} multiline minRows={4} inputProps={{ 'data-testid': 'git-pr-body' }} />}
+          {steps.slice(0, shown + 1).map((k) => (
+            <Box key={k}>
+              {k === 'branch' && <TextField fullWidth label={t('branch')} value={texts.branch} onChange={set('branch')} inputProps={{ 'data-testid': 'git-branch', maxLength: 100 }} />}
+              {k === 'commit' && <TextField fullWidth label={t('commitMessage')} value={texts.commitMessage} onChange={set('commitMessage')} multiline minRows={2} inputProps={{ 'data-testid': 'git-commit', maxLength: 4000 }} />}
+              {k === 'pr' && <Stack spacing={1.5}>
+                <TextField fullWidth label={t('prTitle')} value={texts.prTitle} onChange={set('prTitle')} inputProps={{ 'data-testid': 'git-pr-title', maxLength: 200 }} />
+                <TextField fullWidth label={t('prBody')} value={texts.prBody} onChange={set('prBody')} multiline minRows={4} inputProps={{ 'data-testid': 'git-pr-body' }} />
+              </Stack>}
+            </Box>
+          ))}
+          {!ready && <Box><GlassButton data-testid="git-next" onClick={() => setStage(stage + 1)}>{t('next', { step: t(`stepName.${steps[shown]}` as any) })}</GlassButton></Box>}
           <Typography variant="caption" color="text.secondary">{t('markerNote')}</Typography>
         </Stack>
       </Section>
-      <Section title={t('boundTo')}>
+      {ready && <Section title={t('boundTo')}>
         <KeyValue items={[[t('repository'), pr.repo.fullName], [t('baseCommit'), shortSha(d?.baseSha)], [t('targetBranch'), newPr ? `${texts.branch} → ${s.pr.headBranch}` : s.pr.headBranch], [t('patchHash'), d?.patchHash ?? '—'], [t('approver'), me.data?.displayName ?? ''], [t('draftVersion'), d ? `${s.solution.label}·v${d.version}` : '—']]} />
         <Typography variant="caption" color="text.secondary" display="block" sx={{ mt: 1 }}>{t('recheckNote')}</Typography>
         <FormControlLabel sx={{ mt: 1 }} control={<Checkbox checked={confirmed} onChange={(e) => setConfirmed(e.target.checked)} />} label={t('confirm')} />
         {error && <ErrorState error={error} action={error.code === 'base_changed' ? <Button color="inherit" size="small" onClick={() => navigate(`${base}/fixes/${fix}/recheck`)}>{t('recheck')}</Button> : undefined} />}
         <Box><GlassButton data-testid="publish" disabled={!confirmed || busy || !s.publishOptions.find((o: any) => o.action === action)?.available || Boolean(done)} onClick={publish}>{busy ? t('writing') : t('write')}</GlassButton></Box>
-      </Section>
+      </Section>}
     </>
   );
 }
