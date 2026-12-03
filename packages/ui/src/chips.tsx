@@ -61,7 +61,7 @@ const runStatus: Record<string, { tone: Tone; icon?: ReactElement }> = {
   Error: { tone: 'error' }, Cancelled: { tone: 'neutral' }, Interrupted: { tone: 'warn' },
   Reading: { tone: 'info', icon: <Autorenew /> }, Reviewing: { tone: 'info', icon: <Autorenew /> },
   WaitingCi: { tone: 'info', icon: <Schedule /> }, Verifying: { tone: 'info', icon: <Autorenew /> },
-  WaitingInput: { tone: 'warn', icon: <Schedule /> }, WaitingQuota: { tone: 'warn', icon: <Schedule /> }, Publishing: { tone: 'info', icon: <Autorenew /> },
+  WaitingInput: { tone: 'warn', icon: <Schedule /> }, WaitingDecision: { tone: 'warn', icon: <Schedule /> }, WaitingQuota: { tone: 'warn', icon: <Schedule /> }, Publishing: { tone: 'info', icon: <Autorenew /> },
   Completed: { tone: 'success' }, Stale: { tone: 'neutral', icon: <History /> },
   Starting: { tone: 'info', icon: <Autorenew /> }, Ready: { tone: 'success' }, Restarting: { tone: 'info', icon: <Autorenew /> }, Ended: { tone: 'neutral' },
   passed: { tone: 'success' }, failed: { tone: 'error' }, error: { tone: 'error' }, running: { tone: 'info', icon: <Autorenew /> },

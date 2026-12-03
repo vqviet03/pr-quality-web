@@ -73,7 +73,8 @@
       "CheckFailed": "Kiểm tra chưa đạt",
       "Reworking": "Đang soạn giải pháp bổ sung",
       "NoChange": "Không cần sửa",
-      "NeedsClarification": "Cần làm rõ"
+      "NeedsClarification": "Cần làm rõ",
+      "WaitingDecision": "Chờ bạn chọn"
     },
     "pr": {
       "open": "Đang mở",
@@ -1819,6 +1820,12 @@
       "askFix": "Nhờ Fix Proposer sửa",
       "suggestion": "Gợi ý: {text}",
       "prompt": "Sửa lỗi khởi động: {summary} {where}. {suggestion}"
+    },
+    "decision": {
+      "attempt": "Lần thử {attempt}/{max}.",
+      "expires": "Chọn hướng tiếp theo trong {time}; nếu không ai chọn, lượt chạy sẽ tự dừng.",
+      "expired": "Đã hết thời gian chọn; lượt chạy đang dừng.",
+      "chosen": "Đã nhận lựa chọn của bạn."
     }
   },
   "admin": {
@@ -2522,7 +2529,10 @@
       "active": "{active} phiên đang chạy · {waiting} phiên đang chờ",
       "sessionsLabel": "Số phiên cùng lúc",
       "sessions": "{count} phiên",
-      "sessionsHint": "Phiên vượt quá số này sẽ xếp hàng và hiện \"Đang chờ máy chạy thử…\". Máy 2 vCPU/4 GB: nên để 2; nhiều hơn có thể làm cài đặt và khởi động app chậm."
+      "sessionsHint": "Phiên vượt quá số này sẽ xếp hàng và hiện \"Đang chờ máy chạy thử…\". Máy 2 vCPU/4 GB: nên để 2; nhiều hơn có thể làm cài đặt và khởi động app chậm.",
+      "retriesLabel": "Số lần chạy lại mỗi bước",
+      "retries": "{count} lần",
+      "retriesHint": "Mỗi lần lỗi, AI phân tích rồi mới chạy lại. Lỗi do mạng hoặc máy quá tải sẽ hỏi người dùng chọn hướng tiếp theo; không ai chọn trong {minutes} phút thì lượt chạy tự dừng."
     }
   }
 }

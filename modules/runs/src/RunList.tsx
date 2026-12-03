@@ -7,7 +7,7 @@ import { useTranslations } from '@prq/i18n';
 const TYPES = ['runbox', 'trial', 'run', 'review', 'scan', 'check', 'setup'] as const;
 const OUTCOMES = ['running', 'passed', 'failed', 'cancelled', 'ended'] as const;
 // Links saved from the old list use run statuses (Queued, Passed…): read them as the matching outcome.
-const LEGACY: Record<string, string> = { Queued: 'running', Preparing: 'running', Running: 'running', WaitingInput: 'running', Interrupted: 'running', Passed: 'passed', Failed: 'failed', Error: 'failed', Cancelled: 'cancelled' };
+const LEGACY: Record<string, string> = { Queued: 'running', Preparing: 'running', Running: 'running', WaitingInput: 'running', WaitingDecision: 'running', Interrupted: 'running', Passed: 'passed', Failed: 'failed', Error: 'failed', Cancelled: 'cancelled' };
 const outcomeOf = (value: string) => ((OUTCOMES as readonly string[]).includes(value) ? value : LEGACY[value] ?? '');
 const TONE: Record<string, 'info' | 'success' | 'error' | 'neutral'> = { running: 'info', passed: 'success', failed: 'error', cancelled: 'neutral', ended: 'neutral' };
 
