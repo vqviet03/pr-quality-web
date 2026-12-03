@@ -72,4 +72,4 @@ Với trình duyệt, API vẫn cùng origin với Portal, nên cookie, SSE và 
 ## Ghi chú vận hành
 
 - Production: Vercel phục vụ `apps/shell/dist` và chuyển tiếp `/v1` sang API, nên với trình duyệt Portal và API cùng origin: cookie phiên `SameSite=Lax`, SSE và preview Runbox (iframe cùng origin) hoạt động.
-- Runbox gửi heartbeat 15 giây/lần và `sendBeacon` khi rời tab; server tự đóng phiên khi hết 20 phút hoặc mất heartbeat.
+- Runbox gửi heartbeat mỗi 15 giây và đồng bộ ngay khi người dùng quay lại tab. Khi realtime gián đoạn, Runbox đọc lại sự kiện qua HTTP. Phiên còn mở trong thời gian gia hạn của API nếu người dùng rời màn hình.

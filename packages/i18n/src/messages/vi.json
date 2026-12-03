@@ -1601,7 +1601,7 @@
       "closed": "Đã đóng"
     },
     "stop": "Dừng phiên",
-    "lost": "Mất kết nối realtime {seconds} giây — đang kết nối lại. Sự kiện bỏ lỡ sẽ được phát lại theo thứ tự khi kết nối lại; preview vẫn dùng được.",
+    "lost": "Mất kết nối realtime {seconds} giây. Runbox vẫn kiểm tra cập nhật trong lúc kết nối lại.",
     "tools": "Công cụ kiểm thử",
     "panels": "Mở vùng theo dõi",
     "panel": {

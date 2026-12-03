@@ -1601,7 +1601,7 @@
       "closed": "Closed"
     },
     "stop": "Stop session",
-    "lost": "Realtime connection lost for {seconds} s — reconnecting. Missed events will be replayed in order; the preview still works.",
+    "lost": "Realtime connection interrupted for {seconds} s. Runbox checks for updates while reconnecting.",
     "tools": "Testing tools",
     "panels": "Open a monitoring panel",
     "panel": {

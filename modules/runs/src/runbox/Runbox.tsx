@@ -29,7 +29,7 @@ function RunboxSession({ id }: { id: string | undefined }) {
   const t = useTranslations('runbox');
   const q = useApi<any>(`/v1/runbox/${id}`);
   const ended = q.data?.session.status === 'Ended';
-  const { events, connection, lostAt } = useRunboxEvents(id, Boolean(q.data) && !ended);
+  const { events, connection, lostAt, catchUp } = useRunboxEvents(q.data ? id : undefined, !ended);
   const changes = useApi<any[]>(`/v1/runbox/${id}/changes`);
   const [remaining, setRemaining] = useState<number | null>(null);
   const [expired, setExpired] = useState(false);
@@ -44,9 +44,7 @@ function RunboxSession({ id }: { id: string | undefined }) {
   const [steps, setSteps] = useState<{ nonce: number; target: GuideTarget } | null>(null);
   useEffect(() => { if (q.data && !settings) setSettings(q.data.session.settings); }, [q.data, settings]);
 
-  // This view reports every 15 s, saying whether the person did something here (or in the preview) since the last report.
-  // The session stops when every view has left (this screen left or the tab closed; other tabs or people keep it) or after
-  // 30 minutes without activity.
+  // Keep the view registered while it is open, and renew it immediately when the browser resumes it.
   const viewer = useMemo(() => (crypto.randomUUID?.() ?? `${Date.now()}-${Math.random()}`).slice(0, 64), []);
   useEffect(() => {
     if (!q.data || ended) return;
@@ -59,17 +57,29 @@ function RunboxSession({ id }: { id: string | undefined }) {
     window.addEventListener('message', onMsg);
     const beat = async () => {
       const was = active; active = false;
-      try { const r = await api.post<any>(`/v1/runbox/${id}/heartbeat?viewer=${encodeURIComponent(viewer)}&active=${was}`); setRemaining(r.remainingSeconds); }
+      try {
+        const r = await api.post<{ remainingSeconds: number; lastSeq: number }>(`/v1/runbox/${id}/heartbeat?viewer=${encodeURIComponent(viewer)}&active=${was}`);
+        setRemaining(r.remainingSeconds);
+        catchUp(r.lastSeq);
+      }
       catch (e) { if ((e as ApiError).code === 'session_ended') { setExpired(true); q.refetch(); } }
     };
     beat(); const h = setInterval(beat, 15_000);
     const leave = () => navigator.sendBeacon?.(api.url(`/v1/runbox/${id}/close?viewer=${encodeURIComponent(viewer)}`));
-    window.addEventListener('pagehide', leave);
+    const resume = () => {
+      if (document.visibilityState !== 'visible') return;
+      active = true;
+      void beat();
+      void q.refetch();
+    };
+    document.addEventListener('visibilitychange', resume);
+    window.addEventListener('pageshow', resume);
     return () => {
       clearInterval(h);
       kinds.forEach((k) => window.removeEventListener(k, mark, { capture: true }));
       window.removeEventListener('message', onMsg);
-      window.removeEventListener('pagehide', leave);
+      document.removeEventListener('visibilitychange', resume);
+      window.removeEventListener('pageshow', resume);
       leave();   // leaving the Runbox screen (or this session) inside the app
     };
   }, [q.data?.session.id, ended]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -86,7 +96,7 @@ function RunboxSession({ id }: { id: string | undefined }) {
       'env.setup': 'Starting', 'env.diagnosing': 'Restarting', 'env.repaired': 'Restarting', 'env.inputs_required': 'WaitingInput', 'env.decision_required': 'WaitingDecision', 'env.decision_made': 'Restarting', 'env.code_error': 'Failed', 'env.unresolved': 'Failed',
     };
     const last = [...events].reverse().find((e) => states[e.type]);
-    if (!last) return q.data?.session.status ?? 'Starting';
+    if (!last || (q.data?.session.lastSeq ?? 0) > last.seq) return q.data?.session.status ?? 'Starting';
     return states[last.type];
   }, [events, q.data]);
   // Reload after a successful start, including resumes at the same workspace version.
