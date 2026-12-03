@@ -1221,7 +1221,6 @@
       },
       "before": "Old code: {status}",
       "after": "Fix: {status}",
-      "steps": "What the agent did",
       "approve": "Approve result",
       "approveDenied": "Approving needs the right to accept solutions.",
       "approved": "{name} approved the result at {time}.",
@@ -1232,6 +1231,39 @@
       "latentFound": "The agent found {count} latent problems:",
       "reworkNote": "More guidance (optional)",
       "rework": "Start over with an additional fix"
+    },
+    "stage": {
+      "empty": "The agent has not started yet.",
+      "readCode": "I read {path} and compare it with the old code.",
+      "before": "Old code",
+      "after": "Fix",
+      "act": {
+        "open": "I open {route}.",
+        "click": "I click {name}.",
+        "fill": "I type into {name}.",
+        "expectText": "I check the text: {name}.",
+        "expectVisibleInViewport": "I check it shows: {name}.",
+        "expectNoConsole": "I look at the console: {name}.",
+        "wait": "I wait for the page.",
+        "step": "{name}"
+      },
+      "failed": "Not passed: {error}",
+      "callApi": "I call the API: {name}.",
+      "runCommand": "I run a command in the terminal: {name}.",
+      "passed": "{target}: passed.",
+      "notPassed": "{target}: not passed.",
+      "working": "The agent is working…",
+      "prev": "Previous step",
+      "next": "Next step",
+      "play": "Play",
+      "pause": "Pause",
+      "live": "live",
+      "full": "Whole conversation",
+      "less": "Show less",
+      "task": "Task",
+      "placeholder": "Ask the agent or give it a task…",
+      "ask": "Ask",
+      "giveTask": "Give task"
     }
   },
   "runs": {

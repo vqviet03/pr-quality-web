@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { ErrorState, GlassButton, Section, StatusChip, formatTime } from '@prq/ui';
 import { api, useAction, useApi, useTz, type ApiError } from '@prq/api';
 import { useTranslations } from '@prq/i18n';
+import { CheckStage } from './Stage';
 
 const tone = (st: string) => (st === 'Passed' || st === 'pass' || st === 'passed' ? 'success' : st === 'Running' || st === 'pending' ? 'info' : st === 'Stopped' ? 'neutral' : 'warn');
 
@@ -90,14 +91,7 @@ export function AgentCheck({ s, onChange }: { s: any; onChange: () => void }) {
             </Box>
           ))}
 
-          <Box>
-            <Typography variant="subtitle2">{t('steps')}</Typography>
-            <Box component="ol" sx={{ pl: 2.5, my: 0.5 }} data-testid="check-log">
-              {(c.log ?? []).map((l: any, n: number) => (
-                <li key={n}><Typography variant="body2"><b>{l.caption ?? l.text}</b>{l.caption && l.text !== l.caption ? <Typography component="span" variant="body2" color="text.secondary"> · {l.text}</Typography> : null}</Typography></li>
-              ))}
-            </Box>
-          </Box>
+          <CheckStage check={c} draft={s.drafts.find((d: any) => d.version === c.draftVersion) ?? draft} solutionId={id} canAsk={can('ai_chat')} canTask={can('runbox')} onChange={() => q.refetch()} />
 
           {c.status === 'Passed' && current && (c.approved
             ? <Alert severity="success" sx={{ borderRadius: 1 }} data-testid="check-approved">{c.approved.byTrust ? t('approvedTrust', { name: c.approved.name }) : t('approved', { name: c.approved.name, time: formatTime(c.approved.at, tz) })}</Alert>

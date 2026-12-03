@@ -1221,7 +1221,6 @@
       },
       "before": "Code cũ: {status}",
       "after": "Bản sửa: {status}",
-      "steps": "Agent đã làm",
       "approve": "Duyệt kết quả",
       "approveDenied": "Cần quyền chấp nhận giải pháp để duyệt.",
       "approved": "{name} đã duyệt kết quả lúc {time}.",
@@ -1232,6 +1231,39 @@
       "latentFound": "Agent thấy {count} vấn đề tiềm ẩn:",
       "reworkNote": "Hướng sửa thêm (không bắt buộc)",
       "rework": "Làm lại với giải pháp bổ sung"
+    },
+    "stage": {
+      "empty": "Agent chưa làm bước nào.",
+      "readCode": "Tôi đọc {path} và so với code cũ.",
+      "before": "Code cũ",
+      "after": "Bản sửa",
+      "act": {
+        "open": "Tôi mở trang {route}.",
+        "click": "Tôi bấm {name}.",
+        "fill": "Tôi nhập vào {name}.",
+        "expectText": "Tôi kiểm tra chữ: {name}.",
+        "expectVisibleInViewport": "Tôi kiểm tra hiển thị: {name}.",
+        "expectNoConsole": "Tôi xem console: {name}.",
+        "wait": "Tôi chờ trang xử lý.",
+        "step": "{name}"
+      },
+      "failed": "Chưa đạt: {error}",
+      "callApi": "Tôi gọi API: {name}.",
+      "runCommand": "Tôi chạy lệnh trên terminal: {name}.",
+      "passed": "{target}: đạt.",
+      "notPassed": "{target}: chưa đạt.",
+      "working": "Agent đang làm…",
+      "prev": "Bước trước",
+      "next": "Bước sau",
+      "play": "Phát",
+      "pause": "Tạm dừng",
+      "live": "đang theo dõi trực tiếp",
+      "full": "Xem toàn bộ hội thoại",
+      "less": "Thu gọn",
+      "task": "Giao việc",
+      "placeholder": "Hỏi agent hoặc giao thêm việc…",
+      "ask": "Hỏi",
+      "giveTask": "Giao việc"
     }
   },
   "runs": {

@@ -3,6 +3,7 @@ import rehypeRaw from 'rehype-raw';
 import rehypeSanitize, { defaultSchema } from 'rehype-sanitize';
 import remarkBreaks from 'remark-breaks';
 import remarkGfm from 'remark-gfm';
+import { HtmlVisual } from './html-visual';
 
 const htmlSchema: typeof defaultSchema = {
   ...defaultSchema,
@@ -32,6 +33,14 @@ export default function AiMarkdown({ text }: { text: string }) {
       components={{
         a: ({ node: _node, ...props }) => <a {...props} target="_blank" rel="noopener noreferrer" />,
         table: ({ node: _node, ...props }) => <div style={{ overflowX: 'auto' }}><table {...props} /></div>,
+        // ```html-visual blocks: the AI's small visual, rendered in an isolated frame instead of shown as code.
+        pre: ({ node, ...props }) => {
+          const code = node?.children?.[0] as any;
+          const cls = code?.properties?.className;
+          if (code?.tagName === 'code' && Array.isArray(cls) && cls.includes('language-html-visual'))
+            return <HtmlVisual html={String(code.children?.map((c: any) => c.value ?? '').join('') ?? '')} />;
+          return <pre {...props} />;
+        },
       }}
     >
       {text}
