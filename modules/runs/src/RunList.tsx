@@ -6,6 +6,9 @@ import { useTranslations } from '@prq/i18n';
 
 const TYPES = ['runbox', 'trial', 'run', 'review', 'scan', 'check', 'setup'] as const;
 const OUTCOMES = ['running', 'passed', 'failed', 'cancelled', 'ended'] as const;
+// Links saved from the old list use run statuses (Queued, Passed…): read them as the matching outcome.
+const LEGACY: Record<string, string> = { Queued: 'running', Preparing: 'running', Running: 'running', WaitingInput: 'running', Interrupted: 'running', Passed: 'passed', Failed: 'failed', Error: 'failed', Cancelled: 'cancelled' };
+const outcomeOf = (value: string) => ((OUTCOMES as readonly string[]).includes(value) ? value : LEGACY[value] ?? '');
 const TONE: Record<string, 'info' | 'success' | 'error' | 'neutral'> = { running: 'info', passed: 'success', failed: 'error', cancelled: 'neutral', ended: 'neutral' };
 
 type Entry = {
@@ -21,7 +24,7 @@ export function RunList() {
   const t = useTranslations('runs.list');
   const tc = useTranslations('common');
   const navigate = useNavigate();
-  const status = params.get('status') ?? ''; const repo = params.get('repo') ?? ''; const type = params.get('type') ?? ''; const page = params.get('page') ?? '1';
+  const status = outcomeOf(params.get('status') ?? ''); const repo = params.get('repo') ?? ''; const type = params.get('type') ?? ''; const page = params.get('page') ?? '1';
   const projects = useApi<any[]>('/v1/projects');
   const query = new URLSearchParams({ page });
   if (status) query.set('status', status);
