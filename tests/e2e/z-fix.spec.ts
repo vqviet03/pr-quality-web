@@ -35,6 +35,10 @@ test('fix flow: AI suggestion → discussion → accept → agent check → appr
   await page.getByTestId('check-start').click();
   await expect(page.getByTestId('check-approve')).toBeVisible({ timeout: 180_000 });
   await expect(page.getByTestId('check-result')).toContainText('Màn hình');
+  // Proof with the same data: the problem shows on the old code (red) and is gone on the fix (green).
+  await expect(page.getByTestId('repro-case').first()).toContainText('Dữ liệu dùng');
+  await expect(page.getByTestId('side-before').first()).toContainText('Lỗi xuất hiện');
+  await expect(page.getByTestId('side-after').first()).toContainText('Hết lỗi');
   await page.getByTestId('check-approve').click();
   await expect(page.getByTestId('to-publish')).toBeEnabled();
   await page.getByTestId('to-publish').click();
