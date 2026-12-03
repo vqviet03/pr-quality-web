@@ -62,7 +62,7 @@ function BrowserScene({ s }: { s: Extract<Scene, { kind: 'browser' }> }) {
 }
 
 /** The API tool: the request the agent sent and what came back. */
-function HttpScene({ url }: { url: string }) {
+export function HttpScene({ url }: { url: string }) {
   const [data, setData] = useState<any>(null);
   useEffect(() => { let on = true; fetch(api.url(url), { credentials: 'include' }).then((r) => r.json()).then((j) => on && setData(j)).catch(() => {}); return () => { on = false; }; }, [url]);
   if (!data) return <Box sx={{ p: 2, color: 'text.secondary' }}>…</Box>;
@@ -77,7 +77,7 @@ function HttpScene({ url }: { url: string }) {
 }
 
 /** The terminal: the command the agent ran and its output. */
-function TerminalScene({ url }: { url: string }) {
+export function TerminalScene({ url }: { url: string }) {
   const [text, setText] = useState('');
   useEffect(() => { let on = true; fetch(api.url(url), { credentials: 'include' }).then((r) => r.text()).then((x) => on && setText(x)).catch(() => {}); return () => { on = false; }; }, [url]);
   return <Box component="pre" sx={{ m: 0, p: 1.5, borderRadius: 1, bgcolor: '#10141c', color: '#d7e0ee', fontSize: 13, maxHeight: 320, overflow: 'auto', whiteSpace: 'pre-wrap', wordBreak: 'break-word' }}>{text.slice(0, 8000)}</Box>;

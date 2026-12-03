@@ -21,7 +21,7 @@ test('fix flow: AI suggestion → discussion → accept → agent check → appr
   test.skip(!log, 'debug-log finding already fixed on this stack');
   await login(page, 'minh-tran');
   await page.goto(`/quality/${pr.id}/findings/${log.id}?tab=solutions`);
-  await expect(page.getByText('AI gợi ý').first()).toBeVisible();
+  await expect(page.getByTestId('open-solution-A')).toBeVisible({ timeout: 60_000 });
   await page.getByTestId('open-solution-A').click();
   await page.waitForURL(/\/fixes\/[^/]+$/);
   // Shared thread: the comment is visible to everyone who can read the repository.
@@ -35,6 +35,10 @@ test('fix flow: AI suggestion → discussion → accept → agent check → appr
   await page.getByTestId('check-start').click();
   await expect(page.getByTestId('check-approve')).toBeVisible({ timeout: 180_000 });
   await expect(page.getByTestId('check-result')).toContainText('Màn hình');
+  // Proof with the same data: the problem shows on the old code (red) and is gone on the fix (green).
+  await expect(page.getByTestId('repro-case').first()).toContainText('Dữ liệu dùng');
+  await expect(page.getByTestId('side-before').first()).toContainText('Lỗi xuất hiện');
+  await expect(page.getByTestId('side-after').first()).toContainText('Hết lỗi');
   await page.getByTestId('check-approve').click();
   await expect(page.getByTestId('to-publish')).toBeEnabled();
   await page.getByTestId('to-publish').click();

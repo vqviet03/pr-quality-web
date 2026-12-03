@@ -1303,7 +1303,8 @@
         "Passed": "Đạt",
         "Failed": "Chưa đạt",
         "Unverified": "Chưa xác minh",
-        "Stopped": "Đã dừng"
+        "Stopped": "Đã dừng",
+        "NotReproduced": "Chưa tái hiện được lỗi"
       },
       "meta": "Bản sửa v{version} · vòng {round}/{max} · {time}",
       "outdated": "Bản sửa đã đổi sau lượt này",
@@ -1317,7 +1318,8 @@
       "verdict": {
         "pass": "Đạt",
         "fail": "Không đạt",
-        "pending": "Đang kiểm tra"
+        "pending": "Đang kiểm tra",
+        "not_reproduced": "Chưa tái hiện được lỗi"
       },
       "run": {
         "passed": "đạt",
@@ -1336,7 +1338,31 @@
       "latentNone": "Không phát hiện vấn đề tiềm ẩn.",
       "latentFound": "Phát hiện {count} vấn đề tiềm ẩn:",
       "reworkNote": "Hướng sửa thêm (không bắt buộc)",
-      "rework": "Làm lại với giải pháp bổ sung"
+      "rework": "Làm lại với giải pháp bổ sung",
+      "repro": {
+        "title": "Tái hiện lỗi",
+        "guard": "Kiểm tra không ảnh hưởng",
+        "data": "Dữ liệu dùng",
+        "symptom": "Lỗi trên code cũ",
+        "expected": "Kết quả đúng",
+        "oldCode": "Code cũ",
+        "fix": "Bản sửa",
+        "sameData": "Cùng một dữ liệu được chạy trên code cũ và bản sửa.",
+        "before": {
+          "failed": "Lỗi xuất hiện",
+          "passed": "Không thấy lỗi",
+          "error": "Không chạy được",
+          "skipped": "Không chạy"
+        },
+        "after": {
+          "passed": "Hết lỗi",
+          "failed": "Vẫn lỗi",
+          "error": "Không chạy được",
+          "skipped": "Không chạy"
+        },
+        "attempts": "Lần tái hiện {n}/{max}",
+        "retrying": "Code cũ chưa lỗi với dữ liệu này, agent đang thử cách khác."
+      }
     },
     "stage": {
       "empty": "Agent chưa làm bước nào.",

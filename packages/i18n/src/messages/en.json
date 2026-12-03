@@ -1303,7 +1303,8 @@
         "Passed": "Passed",
         "Failed": "Not passed",
         "Unverified": "Unverified",
-        "Stopped": "Stopped"
+        "Stopped": "Stopped",
+        "NotReproduced": "Not reproduced"
       },
       "meta": "Fix v{version} · round {round}/{max} · {time}",
       "outdated": "The fix changed after this check",
@@ -1317,7 +1318,8 @@
       "verdict": {
         "pass": "Passed",
         "fail": "Failed",
-        "pending": "Checking"
+        "pending": "Checking",
+        "not_reproduced": "Not reproduced"
       },
       "run": {
         "passed": "passed",
@@ -1336,7 +1338,31 @@
       "latentNone": "No latent issues found.",
       "latentFound": "Found {count} latent issues:",
       "reworkNote": "More guidance (optional)",
-      "rework": "Start over with an additional fix"
+      "rework": "Start over with an additional fix",
+      "repro": {
+        "title": "Reproducing the problem",
+        "guard": "Checking nothing else broke",
+        "data": "Data used",
+        "symptom": "Problem on the old code",
+        "expected": "Correct result",
+        "oldCode": "Old code",
+        "fix": "Fix",
+        "sameData": "The same data runs on the old code and on the fix.",
+        "before": {
+          "failed": "Problem shows",
+          "passed": "No problem seen",
+          "error": "Could not run",
+          "skipped": "Not run"
+        },
+        "after": {
+          "passed": "Problem gone",
+          "failed": "Still broken",
+          "error": "Could not run",
+          "skipped": "Not run"
+        },
+        "attempts": "Reproduction try {n}/{max}",
+        "retrying": "The old code did not fail with this data; the agent is trying another way."
+      }
     },
     "stage": {
       "empty": "The agent has not started yet.",

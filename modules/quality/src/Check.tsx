@@ -1,25 +1,57 @@
-import { Alert, Box, Button, FormControlLabel, Stack, Switch, TextField, Typography } from '@mui/material';
+import { Alert, alpha, Box, Button, FormControlLabel, Stack, Switch, TextField, Typography } from '@mui/material';
 import { useState } from 'react';
 import { AgentIdentity, AgentTrace, AiContent, ErrorState, GlassButton, Section, StatusChip, formatTime } from '@prq/ui';
 import { api, useAction, useApi, useTz, type ApiError } from '@prq/api';
 import { useTranslations } from '@prq/i18n';
-import { CheckStage } from './Stage';
+import { CheckStage, HttpScene, TerminalScene } from './Stage';
 
-const tone = (st: string) => (st === 'Passed' || st === 'pass' || st === 'passed' ? 'success' : st === 'Running' || st === 'pending' ? 'info' : st === 'Stopped' ? 'neutral' : 'warn');
+const tone = (st: string) => (st === 'Passed' || st === 'pass' || st === 'passed' ? 'success' : st === 'Running' || st === 'pending' ? 'info' : st === 'Stopped' ? 'neutral' : st === 'fail' || st === 'Failed' ? 'error' : 'warn');
 
-/** Screenshots of one side (before/after) of an impact, opened full size on click. */
-function Shots({ label, ev }: { label: string; ev: any }) {
-  if (!ev) return null;
+/**
+ * One side of the proof: what the agent saw on the old code (red when the problem shows) or on the fix (green when it is gone),
+ * in words, screenshots and, for non-UI code, the command output or API exchange with the same data.
+ */
+function Side({ side, ev, note, reproduce }: { side: 'before' | 'after'; ev: any; note?: string | null; reproduce: boolean }) {
+  const t = useTranslations('fix.check');
+  const tt = (k: string, v?: any) => (t as any)(k, v);
+  if (!ev && !note) return null;
+  const st = ev?.status ?? 'skipped';
+  // On the old code a failure is the proof (red); on the fix a pass is (green).
+  const color = !reproduce ? (st === 'passed' ? 'success' : st === 'skipped' ? 'divider' : 'error') : side === 'before' ? (st === 'failed' ? 'error' : 'warning') : st === 'passed' ? 'success' : 'error';
+  const label = reproduce ? tt(`repro.${side}.${st}`) : tt(`run.${st}`);
   return (
-    <Box sx={{ minWidth: 0 }}>
-      <Typography variant="caption" color="text.secondary">{label}{ev.error ? ` · ${ev.error}` : ''}</Typography>
-      <Stack direction="row" spacing={1} sx={{ mt: 0.5 }} useFlexGap flexWrap="wrap">
-        {(ev.images ?? []).map((img: any) => (
-          <Box key={img.id} component="a" href={api.url(img.url)} target="_blank" rel="noopener" sx={{ display: 'block', width: { xs: 140, sm: 180 } }}>
-            <Box component="img" src={api.url(img.url)} alt={img.name} loading="lazy" sx={{ width: '100%', borderRadius: 1, border: '1px solid', borderColor: 'divider', display: 'block' }} />
-          </Box>
-        ))}
+    <Box data-testid={`side-${side}`} sx={{ flex: 1, minWidth: 0, p: 1.25, borderRadius: 1, border: '2px solid', borderColor: `${color === 'divider' ? 'divider' : `${color}.main`}`, bgcolor: color === 'divider' ? undefined : (th) => alpha(th.palette[color as 'error'].main, 0.06) }}>
+      <Stack direction="row" spacing={1} alignItems="center" useFlexGap flexWrap="wrap">
+        <Typography variant="subtitle2">{t(side === 'before' ? 'repro.oldCode' : 'repro.fix')}</Typography>
+        <StatusChip tone={color === 'success' ? 'success' : color === 'error' ? 'error' : color === 'warning' ? 'warn' : 'neutral'} label={label} />
       </Stack>
+      {note && <Box sx={{ mt: 0.5 }}><AiContent text={note} /></Box>}
+      {ev?.error && !note?.includes(ev.error) && <Typography variant="body2" sx={{ mt: 0.5, color: `${color === 'divider' ? 'text' : color}.main`, wordBreak: 'break-word' }}>{ev.error}</Typography>}
+      {(ev?.images ?? []).length > 0 && (
+        <Stack direction="row" spacing={1} sx={{ mt: 1 }} useFlexGap flexWrap="wrap">
+          {ev.images.map((img: any) => (
+            <Box key={img.id} component="a" href={api.url(img.url)} target="_blank" rel="noopener" sx={{ display: 'block', width: { xs: '100%', sm: 220 } }}>
+              <Box component="img" src={api.url(img.url)} alt={img.name} loading="lazy" sx={{ width: '100%', borderRadius: 1, border: '1px solid', borderColor: 'divider', display: 'block' }} />
+            </Box>
+          ))}
+        </Stack>
+      )}
+      {ev?.output && <Box sx={{ mt: 1 }}>{ev.output.kind === 'http' ? <HttpScene url={ev.output.url} /> : <TerminalScene url={ev.output.url} />}</Box>}
+    </Box>
+  );
+}
+
+/** The problem the agent reproduces: with which data, what goes wrong, and what the right result is. */
+function ReproCase({ i }: { i: any }) {
+  const t = useTranslations('fix.check');
+  const rows = [['data', i.data], ['symptom', i.symptom], ['expected', i.expected]].filter(([, v]) => v);
+  if (!rows.length) return null;
+  return (
+    <Box component="dl" sx={{ m: 0, mt: 1, display: 'grid', gridTemplateColumns: { xs: '1fr', sm: 'max-content 1fr' }, columnGap: 1.5, rowGap: 0.25 }} data-testid="repro-case">
+      {rows.map(([k, v]) => [
+        <Typography key={`${k}t`} component="dt" variant="body2" color="text.secondary">{t(`repro.${k}` as any)}</Typography>,
+        <Typography key={`${k}d`} component="dd" variant="body2" sx={{ m: 0, wordBreak: 'break-word', color: k === 'symptom' ? 'error.main' : k === 'expected' ? 'success.main' : undefined }}>{v}</Typography>,
+      ])}
     </Box>
   );
 }
@@ -68,26 +100,33 @@ export function AgentCheck({ s, onChange }: { s: any; onChange: () => void }) {
             <StatusChip tone={tone(c.status)} label={t(`status.${c.status}` as any)} />
             <Typography variant="body2" color="text.secondary">{t('meta', { version: c.draftVersion, round: c.round, max: c.maxRounds, time: formatTime(c.updatedAt, tz) })}</Typography>
             {!current && <StatusChip tone="warn" label={t('outdated')} />}
+            {c.reproAttempts > 0 && <StatusChip tone="warn" label={t('repro.attempts', { n: Math.min(c.reproAttempts + (c.status === 'Running' ? 1 : 0), c.maxReproAttempts), max: c.maxReproAttempts })} />}
           </Stack>
           <AgentTrace subject={`solution:${id}`} pendingRole={['Proposing', 'Reworking'].includes(s.solution.status) || c.status === 'Running' && c.stage === 'fix' ? 'fix_proposer' : c.status === 'Running' ? c.stage === 'env' ? 'runbox_env' : c.stage === 'run' ? 'runner' : 'solution_checker' : undefined}
             pendingMessage={c.log?.filter((l: any) => l.caption).at(-1)?.caption} />
           {c.summary && <AiContent text={c.summary} />}
+          {c.status === 'Running' && c.reproAttempts > 0 && <Alert severity="info" sx={{ borderRadius: 1 }} data-testid="repro-retry">{t('repro.retrying')}</Alert>}
           {c.envNote && <Alert severity="warning" sx={{ borderRadius: 1 }}>{c.envNote}</Alert>}
 
           {(c.impacts ?? []).map((i: any) => (
             <Box key={i.id} data-testid={`impact-${i.id}`} sx={{ p: 1.5, border: '1px solid', borderColor: 'divider', borderRadius: 1 }}>
               <Stack direction="row" spacing={1} alignItems="center" useFlexGap flexWrap="wrap">
                 <StatusChip tone="neutral" label={t(`kind.${i.kind}` as any)} />
+                {i.reproduce && <StatusChip tone="warn" label={t('repro.title')} />}
                 <Typography sx={{ fontWeight: 600, wordBreak: 'break-word' }}>{i.target}</Typography>
                 <StatusChip tone={tone(i.status)} label={i.status === 'pending' && c.status === 'Unverified' ? t('status.Unverified') : t(`verdict.${i.status}` as any)} />
               </Stack>
               <Box sx={{ mt: 0.5, color: 'text.secondary' }}><AiContent text={i.why} /></Box>
               {i.note && <Box sx={{ mt: 0.5 }}><AiContent text={i.note} /></Box>}
-              {(i.before || i.after) && (
-                <Stack direction={{ xs: 'column', md: 'row' }} spacing={2} sx={{ mt: 1 }}>
-                  <Shots label={t('before', { status: i.before ? t(`run.${i.before.status}` as any) : '—' })} ev={i.before} />
-                  <Shots label={t('after', { status: i.after ? t(`run.${i.after.status}` as any) : '—' })} ev={i.after} />
-                </Stack>
+              {i.reproduce && <ReproCase i={i} />}
+              {(i.before || i.after || i.beforeNote || i.afterNote) && (
+                <>
+                  {i.reproduce && <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mt: 1 }}>{t('repro.sameData')}</Typography>}
+                  <Stack direction={{ xs: 'column', md: 'row' }} spacing={1.5} sx={{ mt: 0.75 }}>
+                    <Side side="before" ev={i.before} note={i.beforeNote} reproduce={Boolean(i.reproduce)} />
+                    <Side side="after" ev={i.after} note={i.afterNote} reproduce={Boolean(i.reproduce)} />
+                  </Stack>
+                </>
               )}
             </Box>
           ))}
