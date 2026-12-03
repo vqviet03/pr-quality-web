@@ -1202,6 +1202,7 @@
         "Running": "Đang kiểm tra",
         "Passed": "Đạt",
         "Failed": "Chưa đạt",
+        "Unverified": "Chưa xác minh",
         "Stopped": "Đã dừng"
       },
       "meta": "Bản sửa v{version} · vòng {round}/{max} · {time}",

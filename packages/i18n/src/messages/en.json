@@ -1202,6 +1202,7 @@
         "Running": "Checking",
         "Passed": "Passed",
         "Failed": "Not passed",
+        "Unverified": "Unverified",
         "Stopped": "Stopped"
       },
       "meta": "Fix v{version} · round {round}/{max} · {time}",
