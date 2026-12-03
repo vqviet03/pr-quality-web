@@ -5,6 +5,7 @@ import { api, useAction, useApi, useTz } from '@prq/api';
 import { useTranslations } from '@prq/i18n';
 import { useState } from 'react';
 import { TrialInputs } from './runbox/TrialInputs';
+import { RetryDecisionCard } from './runbox/RetryDecisionCard';
 
 const running = (s?: string) => s === 'Queued' || s === 'Preparing' || s === 'Running';
 
@@ -15,13 +16,14 @@ export function RunDetail() {
   const navigate = useNavigate();
   const t = useTranslations('runs.detail');
   const ts = useTranslations('status.run');
-  const q = useApi<any>(`/v1/runs/${id}`, { refetchInterval: q => { const status = (q.state.data as any)?.run?.status; return running(status) || status === 'WaitingInput' ? 2000 : false; } });
+  const q = useApi<any>(`/v1/runs/${id}`, { refetchInterval: q => { const status = (q.state.data as any)?.run?.status; return running(status) || status === 'WaitingInput' || status === 'WaitingDecision' ? 2000 : false; } });
   const [confirmPersonal, setConfirmPersonal] = useState(false);
   const retry = useAction<{ dataMode?: 'mock' | 'configured'; confirm?: boolean }, any>('post', `/v1/runs/${id}/retry`, ['/v1/runs']);
   if (q.isLoading) return <LoadingState />;
   if (q.error) return <><PageHeader code="RUN-03" title={t('title')} /><ErrorState error={q.error} /></>;
   const { run, artifacts, job, dataModes, mocks } = q.data;
   const waiting = run.status === 'WaitingInput';
+  const deciding = run.status === 'WaitingDecision';
   const rerun = (dataMode: 'mock' | 'configured') => retry.mutate({ dataMode, confirm: dataMode === 'configured' }, {
     onSuccess: result => { setConfirmPersonal(false); navigate(`/runs/${result.id}`); },
   });
@@ -52,7 +54,8 @@ export function RunDetail() {
       {run.privateRun && <Alert severity="info" sx={{ mb: 2 }}>{t('privateRun')}</Alert>}
       {waiting && run.inputs?.length > 0 &&
         <TrialInputs key={`${id}:${run.inputs.map((field: { name: string }) => field.name).join(',')}:${run.inputWaitSince ?? ''}`} id={id!} fields={run.inputs} run />}
-      {!waiting && run.error && run.status !== 'Interrupted' && <Alert severity="error" sx={{ mb: 2 }}>{run.error}</Alert>}
+      {deciding && run.decision && <RetryDecisionCard key={run.decision.since} id={id!} decision={run.decision} run onChosen={() => q.refetch()} />}
+      {!waiting && !deciding && run.error && run.status !== 'Interrupted' && <Alert severity="error" sx={{ mb: 2 }}>{run.error}</Alert>}
       <Section title={t('info')}>
         <KeyValue items={[[t('trigger'), run.triggeredBy], [t('created'), formatTime(run.createdAt, tz)], [t('startEnd'), `${formatTime(run.startedAt, tz)} → ${formatTime(run.endedAt, tz)}`], [t('runner'), run.runnerId ?? '—'], [t('job'), job ? `${t('jobValue', { status: ts.has(job.status as any) ? ts(job.status as any) : job.status, attempt: job.attempt, max: job.maxAttempts })}${job.waitReason ? ` · ${job.waitReason}` : ''}` : '—']]} />
       </Section>

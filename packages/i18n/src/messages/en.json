@@ -73,7 +73,8 @@
       "CheckFailed": "Check failed",
       "Reworking": "Writing an additional fix",
       "NoChange": "No change needed",
-      "NeedsClarification": "Needs clarification"
+      "NeedsClarification": "Needs clarification",
+      "WaitingDecision": "Waiting for your choice"
     },
     "pr": {
       "open": "Open",
@@ -1819,6 +1820,12 @@
       "askFix": "Ask Fix Proposer to fix it",
       "suggestion": "Suggestion: {text}",
       "prompt": "Fix the start error: {summary} {where}. {suggestion}"
+    },
+    "decision": {
+      "attempt": "Try {attempt}/{max}.",
+      "expires": "Choose what to do next within {time}; if nobody chooses, the run stops.",
+      "expired": "Time to choose is over; the run is stopping.",
+      "chosen": "Your choice was received."
     }
   },
   "admin": {
@@ -2522,7 +2529,10 @@
       "active": "{active} running · {waiting} waiting",
       "sessionsLabel": "Sessions at once",
       "sessions": "{count} sessions",
-      "sessionsHint": "Sessions beyond this wait in line and show \"Waiting for the runner…\". On 2 vCPU/4 GB, 2 is recommended; more can slow installs and app starts."
+      "sessionsHint": "Sessions beyond this wait in line and show \"Waiting for the runner…\". On 2 vCPU/4 GB, 2 is recommended; more can slow installs and app starts.",
+      "retriesLabel": "Retries per step",
+      "retries": "{count} times",
+      "retriesHint": "After each failure the AI reads it before retrying. Network or overload failures ask the person what to do next; if nobody chooses within {minutes} minutes the run stops."
     }
   }
 }

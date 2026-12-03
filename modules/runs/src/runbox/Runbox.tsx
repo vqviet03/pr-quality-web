@@ -7,6 +7,7 @@ import { AgentTrace, DiffView, ErrorState, GlassButton, KeyValue, LoadingState, 
 import { api, ApiError, useApi, useRunboxEvents, useTz } from '@prq/api';
 import { useTranslations } from '@prq/i18n';
 import { TrialInputs, type TrialField } from './TrialInputs';
+import { RetryDecisionCard } from './RetryDecisionCard';
 import { chatFrom } from './model';
 import { ActivityPanel, ChatPanel, EnvPanel } from './Panels';
 import { HttpTool, TerminalTool, WebTool } from './Tools';
@@ -82,7 +83,7 @@ function RunboxSession({ id }: { id: string | undefined }) {
   const envStatus = useMemo(() => {
     const states: Record<string, string> = {
       'env.ready': 'Ready', 'env.hot_reload': 'Ready', 'env.restarting': 'Restarting', 'env.failed': 'Failed', 'env.preparing': 'Starting',
-      'env.setup': 'Starting', 'env.diagnosing': 'Restarting', 'env.repaired': 'Restarting', 'env.inputs_required': 'WaitingInput', 'env.code_error': 'Failed', 'env.unresolved': 'Failed',
+      'env.setup': 'Starting', 'env.diagnosing': 'Restarting', 'env.repaired': 'Restarting', 'env.inputs_required': 'WaitingInput', 'env.decision_required': 'WaitingDecision', 'env.decision_made': 'Restarting', 'env.code_error': 'Failed', 'env.unresolved': 'Failed',
     };
     const last = [...events].reverse().find((e) => states[e.type]);
     if (!last) return q.data?.session.status ?? 'Starting';
@@ -104,6 +105,8 @@ function RunboxSession({ id }: { id: string | undefined }) {
   const configured = s.dataMode === 'configured';
   const requested = [...events].reverse().find(e => e.type === 'env.inputs_required');
   const inputs: TrialField[] = requested?.payload.fields ?? [];
+  const asked = [...events].reverse().find(e => e.type === 'env.decision_required');
+  const decision = asked?.payload.decision ?? q.data.decision;
   const failure = envStatus === 'Failed' ? [...events].reverse().find(e => ['env.failed', 'env.code_error', 'env.unresolved'].includes(e.type)) : undefined;
   const reopen = async () => {
     await act(async () => {
@@ -155,6 +158,7 @@ function RunboxSession({ id }: { id: string | undefined }) {
       {connection === 'reconnecting' && lostSeconds >= 2 && <Alert severity="warning" sx={{ mb: 2, borderRadius: 1 }} data-screen="STA-06">{t('lost', { seconds: lostSeconds })}</Alert>}
       {error && <ErrorState error={error} />}
       {failure && <Alert severity="error" sx={{ mb: 2 }} action={<Button color="inherit" onClick={reopen}>{t('trial.retry')}</Button>}>{failure.payload.message ?? t('trial.failed')}</Alert>}
+      {envStatus === 'WaitingDecision' && decision && <RetryDecisionCard key={asked?.seq ?? decision.since} id={id!} decision={decision} />}
       {envStatus === 'WaitingInput' && inputs.length > 0 && <TrialInputs key={requested?.seq} id={id!} fields={inputs} />}
       <Tabs value={tab} onChange={(_, v) => setParams({ tab: v, ...(v === 'test' ? { tool } : {}) })} variant="scrollable" allowScrollButtonsMobile sx={{ mb: 2 }} aria-label={t('tab.label')}>
         {(['config', 'test', 'data', 'mocks', 'logs'] as const).filter(k => !configured || k !== 'data' && k !== 'mocks').map((k) => <Tab key={k} value={k} label={t(`tab.${k}`)} data-testid={`runbox-tab-${k}`} />)}
