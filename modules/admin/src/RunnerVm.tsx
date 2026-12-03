@@ -13,7 +13,7 @@ export function RunnerVmSection() {
   const tz = useTz();
   const canEdit = useHas('org.admin');
   const q = useApi<any>('/v1/admin/runner-vm', { refetchInterval: 15_000 });
-  const save = useAction<{ idleMinutes: number | null; maxSessions: number | null }>('put', '/v1/admin/runner-vm', ['/v1/admin/runner-vm']);
+  const save = useAction<{ idleMinutes: number | null; maxSessions?: number | null }>('put', '/v1/admin/runner-vm', ['/v1/admin/runner-vm']);
   const [value, setValue] = useState<string>('default');
   const [sessions, setSessions] = useState<string>('default');
   const d = q.data;
@@ -50,7 +50,7 @@ export function RunnerVmSection() {
             {Array.from({ length: sessionLimit }, (_, i) => i + 1).map((n) => <MenuItem key={n} value={String(n)}>{t('sessions', { count: n })}</MenuItem>)}
           </TextField>
         )}
-        {canEdit && <Button variant="contained" disabled={!changed || save.isPending} onClick={() => save.mutate({ idleMinutes: current, maxSessions: currentSessions })}>{t('save')}</Button>}
+        {canEdit && <Button variant="contained" disabled={!changed || save.isPending} onClick={() => save.mutate(d.maxSessionsLimit != null ? { idleMinutes: current, maxSessions: currentSessions } : { idleMinutes: current })}>{t('save')}</Button>}
       </Stack>
       <Typography variant="body2" color="text.secondary" sx={{ mt: 1 }}>{current === 0 ? t('hintImmediate') : t('hint')}</Typography>
       {d.maxSessionsLimit != null && <Typography variant="body2" color="text.secondary">{t('sessionsHint')}</Typography>}

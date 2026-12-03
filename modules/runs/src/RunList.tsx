@@ -61,7 +61,7 @@ export function RunList() {
               onClick={r.link ? () => navigate(r.link!) : undefined}
               primary={t('row', { type: t(`types.${r.type}` as any), repo: r.repo, pr: r.prNumber ? ` · #${r.prNumber}` : '', version: r.version ? ` · ${r.version}` : r.commit ? ` · ${shortSha(r.commit)}` : '' })}
               secondary={<>
-                {t('meta', { by: r.byAgent && r.type !== 'setup' ? t(`agents.${r.type}` as any) : r.startedBy, machine: machine(r.machine), start: formatTime(r.startedAt ?? r.createdAt, tz), end: r.endedAt ? t('until', { time: formatTime(r.endedAt, tz) }) : t('running') })}
+                {t('meta', { by: r.byAgent && t.has(`agents.${r.type}` as any) ? t(`agents.${r.type}` as any) : r.startedBy, machine: machine(r.machine), start: formatTime(r.startedAt ?? r.createdAt, tz), end: r.endedAt ? t('until', { time: formatTime(r.endedAt, tz) }) : t('running') })}
                 {r.outcome === 'failed' && r.detail && <Typography component="span" variant="body2" color="error" sx={{ display: 'block', overflowWrap: 'anywhere' }}>{r.detail}</Typography>}
                 {!r.link && (r.type === 'runbox' || r.type === 'trial') && <Typography component="span" variant="caption" color="text.secondary" sx={{ display: 'block' }}>{t('notYours')}</Typography>}
               </>}
