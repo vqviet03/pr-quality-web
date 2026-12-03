@@ -1,4 +1,12 @@
 {
+  "visualEvidence": {
+    "ready": "Image checked",
+    "issues": "Visual issues found",
+    "unusable": "Image not usable",
+    "unverified": "Image not verified",
+    "legacy": "Earlier image without a review",
+    "purpose": "What this checks · {purpose}"
+  },
   "status": {
     "severity": {
       "critical": "Critical",
@@ -194,6 +202,7 @@
         "diagnose_environment": "I’m diagnosing the startup failure.",
         "guide_environment": "I’m selecting screens and flows to test.",
         "plan_solution": "I’m identifying the fix’s impact and writing scenarios.",
+        "inspect_screenshot": "I’m checking the images against the expected state.",
         "judge_solution": "I’m comparing the results before and after the change."
       }
     },

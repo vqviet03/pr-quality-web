@@ -1,4 +1,12 @@
 {
+  "visualEvidence": {
+    "ready": "Ảnh đã kiểm tra",
+    "issues": "Phát hiện lỗi giao diện",
+    "unusable": "Ảnh chưa đủ điều kiện",
+    "unverified": "Chưa xác minh được ảnh",
+    "legacy": "Ảnh cũ chưa có kết quả kiểm tra",
+    "purpose": "Mục đích kiểm tra · {purpose}"
+  },
   "status": {
     "severity": {
       "critical": "Nghiêm trọng",
@@ -194,6 +202,7 @@
         "diagnose_environment": "Tôi đang chẩn đoán lỗi khởi động.",
         "guide_environment": "Tôi đang chọn các màn hình và luồng cần thử.",
         "plan_solution": "Tôi đang xác định ảnh hưởng của bản sửa và viết kịch bản.",
+        "inspect_screenshot": "Tôi đang kiểm tra ảnh với trạng thái mong đợi.",
         "judge_solution": "Tôi đang đối chiếu kết quả trước và sau khi sửa."
       }
     },

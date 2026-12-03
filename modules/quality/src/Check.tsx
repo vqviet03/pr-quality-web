@@ -1,6 +1,6 @@
 import { Alert, alpha, Box, Button, FormControlLabel, Stack, Switch, TextField, Typography } from '@mui/material';
 import { useState } from 'react';
-import { AgentIdentity, AgentTrace, AiContent, ErrorState, GlassButton, Section, StatusChip, formatTime } from '@prq/ui';
+import { type VisualEvidence, AgentIdentity, AgentTrace, AiContent, ErrorState, GlassButton, Section, StatusChip, VisualEvidenceDetails, formatTime } from '@prq/ui';
 import { api, useAction, useApi, useTz, type ApiError } from '@prq/api';
 import { useTranslations } from '@prq/i18n';
 import { CheckStage, HttpScene, TerminalScene } from './Stage';
@@ -30,12 +30,17 @@ function Side({ side, ev, note, reproduce }: { side: 'before' | 'after'; ev: any
       {(ev?.images ?? []).length > 0 && (
         <Stack direction="row" spacing={1} sx={{ mt: 1 }} useFlexGap flexWrap="wrap">
           {ev.images.map((img: any) => (
-            <Box key={img.id} component="a" href={api.url(img.url)} target="_blank" rel="noopener" sx={{ display: 'block', width: { xs: '100%', sm: 220 } }}>
-              <Box component="img" src={api.url(img.url)} alt={img.name} loading="lazy" sx={{ width: '100%', borderRadius: 1, border: '1px solid', borderColor: 'divider', display: 'block' }} />
+            <Box key={img.id} sx={{ width: { xs: '100%', sm: 220 } }}>
+              <Box component="a" href={api.url(img.url)} target="_blank" rel="noopener" sx={{ display: 'block' }}>
+                <Box component="img" src={api.url(img.url)} alt={img.name} loading="lazy" sx={{ width: '100%', borderRadius: 1, border: '1px solid', borderColor: 'divider', display: 'block' }} />
+              </Box>
+              <VisualEvidenceDetails visual={img.visual} legacy />
             </Box>
           ))}
         </Stack>
       )}
+      {ev?.visual?.filter((visual: VisualEvidence) => ['unusable', 'unverified'].includes(visual.status)).map((visual: VisualEvidence, i: number) =>
+        <VisualEvidenceDetails key={i} visual={visual} />)}
       {ev?.output && <Box sx={{ mt: 1 }}>{ev.output.kind === 'http' ? <HttpScene url={ev.output.url} /> : <TerminalScene url={ev.output.url} />}</Box>}
     </Box>
   );

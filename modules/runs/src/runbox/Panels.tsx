@@ -36,14 +36,15 @@ export function ActivityPanel({ events, onOpenChange }: { events: RunboxEvent[];
 
 /** Environment state: running version, build/restart, readiness and new artifacts. */
 export function EnvPanel({ events, status, version }: { events: RunboxEvent[]; status: string; version: number }) {
-  const env = events.filter((e) => e.channel === 'env' && (e.type.startsWith('env.') && e.type !== 'env.output' || e.type === 'artifact.created')).slice(-6).reverse();
+  const env = events.filter((e) => e.channel === 'env' && (e.type.startsWith('env.') && e.type !== 'env.output' || e.type === 'artifact.created' || e.type.startsWith('screenshot.'))).slice(-6).reverse();
   const t = useTranslations('runbox.env');
   return (
     <Card sx={{ p: 1.75, mb: 1.5 }} component="section" aria-label={t('label')}>
       <Stack direction="row" spacing={1} alignItems="center" sx={{ mb: 1 }}><Typography variant="h3" component="h2">{t('title', { version })}</Typography><RunStatusChip value={status} /></Stack>
       {env.map((e) => <Box key={e.seq}>
+        {e.type === 'screenshot.reviewed' && <AgentIdentity role="visual_inspector" size={24} />}
         {['env.setup', 'env.profile', 'env.diagnosing', 'env.repaired', 'env.code_error'].includes(e.type) && <AgentIdentity role="runbox_env" size={24} />}
-        <Typography variant="body2" color={e.type === 'env.failed' ? 'error.main' : 'text.primary'} sx={{ mb: 0.5 }}>{tlabel(e.createdAt)} · v{e.version} · {e.type === 'artifact.created' ? t('artifact', { scenario: e.payload.scenario }) : t.has(`type.${typeKey(e.type)}` as any) ? t(`type.${typeKey(e.type)}` as any, { version: e.version, message: e.payload.message ?? '' }) : (e.payload.message ?? e.type)}</Typography></Box>)}
+        <Typography variant="body2" color={e.type === 'env.failed' ? 'error.main' : 'text.primary'} sx={{ mb: 0.5 }}>{tlabel(e.createdAt)} · v{e.version} · {e.type === 'artifact.created' ? t('artifact', { scenario: e.payload.scenario }) : t.has(`type.${typeKey(e.type)}` as any) ? t(`type.${typeKey(e.type)}` as any, { version: e.version, message: e.payload.message ?? '' }) : (e.payload.caption ?? e.payload.message ?? e.type)}</Typography></Box>)}
     </Card>
   );
 }

@@ -3,7 +3,7 @@ import ChevronRight from '@mui/icons-material/ChevronRight';
 import ChevronLeft from '@mui/icons-material/ChevronLeft';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
-import { AgentTrace, DiffView, ErrorState, GlassButton, KeyValue, LoadingState, LogView, RunStatusChip, StatusChip, useIsMobile, shortSha, type LogLine } from '@prq/ui';
+import { AgentTrace, DiffView, ErrorState, GlassButton, KeyValue, LoadingState, LogView, RunStatusChip, StatusChip, VisualEvidenceDetails, useIsMobile, shortSha, type LogLine } from '@prq/ui';
 import { api, ApiError, useApi, useRunboxEvents, useTz } from '@prq/api';
 import { useTranslations } from '@prq/i18n';
 import { TrialInputs, type TrialField } from './TrialInputs';
@@ -215,7 +215,10 @@ function TestMock({ id, changes, scenarios, events, openChange, act, onUseReques
           <GlassButton size="small" onClick={() => act(() => api.post(`/v1/runbox/${id}/rerun`, {}))}>{t('rerunAll')}</GlassButton>
         </Stack>
         <Typography variant="body2" color="text.secondary">{scenarios.map((s) => s.name).join(' · ')}{t('alsoTests')}</Typography>
-        {results.map((e) => <Stack key={e.seq} direction="row" spacing={1} alignItems="center" sx={{ mt: 0.75 }}><Chip size="small" label={`v${e.version}`} /><Typography variant="body2" sx={{ flex: 1 }}>{e.payload.name}</Typography><RunStatusChip value={e.payload.status} /></Stack>)}
+        {results.map((e) => <Box key={e.seq} sx={{ mt: 0.75 }}>
+          <Stack direction="row" spacing={1} alignItems="center"><Chip size="small" label={`v${e.version}`} /><Typography variant="body2" sx={{ flex: 1 }}>{e.payload.name}</Typography><RunStatusChip value={e.payload.status} /></Stack>
+          {e.payload.visual && <VisualEvidenceDetails visual={e.payload.visual} />}
+        </Box>)}
       </Card>
       {changes.length === 0 && <Card sx={{ p: 1.75 }}><Typography color="text.secondary">{t('empty')}</Typography></Card>}
       {changes.slice().reverse().map((c) => (

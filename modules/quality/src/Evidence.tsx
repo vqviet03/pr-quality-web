@@ -1,6 +1,6 @@
 import { Box, Button, Chip, Stack, Typography } from '@mui/material';
 import { useNavigate, useParams } from 'react-router-dom';
-import { AiContent, CriterionChip, ErrorState, ExternalLink, LoadingState, RowItem, RunStatusChip, Section, StatusChip, formatTime, shortSha } from '@prq/ui';
+import { AiContent, CriterionChip, ErrorState, ExternalLink, LoadingState, RowItem, RunStatusChip, Section, StatusChip, VisualEvidenceDetails, formatTime, shortSha } from '@prq/ui';
 import { api, useApi, useTz } from '@prq/api';
 import { useTranslations } from '@prq/i18n';
 import { usePr } from './PrLayout';
@@ -22,7 +22,7 @@ export function EvidencePage() {
         {(d.screens ?? []).length === 0 ? <Typography variant="body2" color="text.secondary">{t('noScreens')}</Typography> : d.screens.map((sc: any) => (
           <Box key={sc.name} sx={{ mb: 1.5 }}>
             <Typography variant="subtitle2" sx={{ mb: 0.5 }}>{sc.name}</Typography>
-            {sc.images.length === 0 ? <StatusChip tone="neutral" label={sc.status} /> : <ArtifactGrid artifacts={sc.images} base={base} />}
+            {sc.images.length === 0 ? (sc.visual ? <VisualEvidenceDetails visual={sc.visual} /> : <StatusChip tone="neutral" label={sc.status} />) : <ArtifactGrid artifacts={sc.images} base={base} />}
           </Box>
         ))}
       </Section>
@@ -60,6 +60,7 @@ export function ArtifactViewer() {
   return (
     <Section title={a.name} actions={<Button onClick={() => navigate(-1)}>{tc('back')}</Button>}>
       <Typography variant="body2" color="text.secondary" sx={{ mb: 1 }}>{t('meta', { version: a.versionLabel, sha: shortSha(a.commitSha), time: formatTime(a.createdAt, tz), expires: formatTime(a.expiresAt, tz) })}</Typography>
+      {a.kind === 'screenshot' && <VisualEvidenceDetails visual={a.visual} legacy />}
       {a.expired ? <StatusChip tone="neutral" label={t('expired')} /> : a.kind === 'screenshot'
         ? <Box component="img" src={api.url(a.url)} alt={a.name} sx={(t) => ({ maxWidth: '100%', border: `1px solid ${t.palette.prq.line}`, borderRadius: 1, display: 'block' })} />
         : <ExternalLink href={api.url(a.url)}>{t('download', { name: a.name })}</ExternalLink>}

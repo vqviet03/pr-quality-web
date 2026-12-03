@@ -1,6 +1,6 @@
 import { Alert, Box, Button, Dialog, DialogActions, DialogContent, DialogTitle, Stack, Typography } from '@mui/material';
 import { Link as RouterLink, useNavigate, useParams } from 'react-router-dom';
-import { AgentTrace, ErrorState, GlassButton, KeyValue, LoadingState, LogView, PageHeader, RunStatusChip, Section, StatusChip, formatTime, shortSha } from '@prq/ui';
+import { AgentTrace, ErrorState, GlassButton, KeyValue, LoadingState, LogView, PageHeader, RunStatusChip, Section, StatusChip, VisualEvidenceDetails, formatTime, shortSha } from '@prq/ui';
 import { api, useAction, useApi, useTz } from '@prq/api';
 import { useTranslations } from '@prq/i18n';
 import { useState } from 'react';
@@ -62,6 +62,7 @@ export function RunDetail() {
         {run.results.map((r: any) => (
           <Box key={r.scenarioId} sx={(t) => ({ border: `1px solid ${t.palette.prq.line}`, borderRadius: 1, p: 1.5, mb: 1 })}>
             <Stack direction="row" spacing={1} alignItems="center" useFlexGap flexWrap="wrap"><Typography variant="subtitle1">{r.name}</Typography><StatusChip tone="neutral" label={r.kind} /><RunStatusChip value={r.status} /><Typography variant="caption" color="text.secondary">{r.durationMs} ms</Typography></Stack>
+            {r.visual && <VisualEvidenceDetails visual={r.visual} />}
             {r.steps.map((s: any, i: number) => <Typography key={i} variant="body2" sx={{ color: s.status === 'passed' ? 'success.main' : 'error.main' }}>{s.status === 'passed' ? '✓' : '✗'} {s.name}{s.error ? ` — ${s.error}` : ''}</Typography>)}
           </Box>
         ))}
@@ -80,6 +81,7 @@ export function RunDetail() {
             {artifacts.map((a: any) => (
               <Box key={a.id} sx={{ minWidth: 0 }}>
                 {a.kind === 'screenshot' && a.url && <Box component="img" src={api.url(a.url)} alt={a.name} loading="lazy" sx={(t) => ({ width: '100%', border: `1px solid ${t.palette.prq.line}`, borderRadius: 1 })} />}
+                {a.kind === 'screenshot' && <VisualEvidenceDetails visual={a.visual} legacy />}
                 <Typography variant="body2" sx={{ overflowWrap: 'anywhere' }}>{a.name}</Typography>
                 {a.url && <Button size="small" href={api.url(a.url)} target="_blank">{a.kind === 'trace' ? t('trace') : t('open')}</Button>}
               </Box>
