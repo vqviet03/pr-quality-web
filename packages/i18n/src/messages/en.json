@@ -62,7 +62,9 @@
       "Checking": "Agent checking",
       "Checked": "Agent check passed",
       "CheckFailed": "Agent check failed",
-      "Reworking": "Writing an additional fix"
+      "Reworking": "Writing an additional fix",
+      "NoChange": "No change needed",
+      "NeedsClarification": "Needs clarification"
     },
     "pr": {
       "open": "Open",
@@ -1123,7 +1125,15 @@
       "cancel": "Cancel",
       "noRequired": "The repository has no required scenarios: once accepted it can be written to Git.",
       "scopeRepo": "Scope: repository {repo} only. Files outside the repository or in .git cannot be changed.",
-      "notChecked": "Not checked"
+      "notChecked": "Not checked",
+      "noCode": {
+        "Proposing": "The AI is writing the code.",
+        "Reworking": "The AI is writing an additional fix.",
+        "ProposalFailed": "No code: the AI did not give a usable solution. Make it again.",
+        "NoChange": "No code: the AI concluded nothing should change.",
+        "NeedsClarification": "No code: it needs clarification. Make it again with guidance.",
+        "other": "No draft code yet."
+      }
     },
     "diff": {
       "title": "Review diff and tests",
@@ -1270,6 +1280,22 @@
       "placeholder": "Ask the agent or give it a task…",
       "ask": "Ask",
       "giveTask": "Give task"
+    },
+    "body": {
+      "proposing": "The AI is writing the solution…",
+      "failed": "The AI did not give a usable solution",
+      "failedNoReason": "No reason given. Make the solution again.",
+      "noChange": "The AI proposes no code change",
+      "clarify": "Needs clarification before fixing",
+      "cause": "Cause",
+      "steps": "Fix",
+      "files": "Files changed",
+      "testing": "Testing",
+      "regenerate": "Make the solution again",
+      "guidance": "More guidance for the AI (optional)",
+      "regenerateGo": "Make again",
+      "cancel": "Cancel",
+      "regenerateNote": "The new solution has to be accepted and checked again before Git is written."
     }
   },
   "runs": {

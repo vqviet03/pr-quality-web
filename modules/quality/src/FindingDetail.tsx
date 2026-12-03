@@ -5,6 +5,7 @@ import { AiContent, AgentTrace, SecurityPanel, CriterionChip, DiffView, EmptySta
 import { api, ApiError, useAction, useApi, useTz, useLiveText } from '@prq/api';
 import { useTranslations } from '@prq/i18n';
 import { usePr } from './PrLayout';
+import { RegenerateSolution, SolutionBody } from './SolutionBody';
 
 const TABS = [['overview'], ['code'], ['evidence'], ['solutions'], ['agent'], ['publish']] as const;
 
@@ -135,13 +136,7 @@ function SolutionsTab({ d }: { d: any }) {
       {error && <ErrorState error={error} />}
       {q.data!.map((s) => (
         <Section key={s.id} title={t('solution', { label: s.label, title: s.title || t('proposingTitle') })} actions={<Stack direction="row" spacing={0.5} useFlexGap flexWrap="wrap">{s.recommended && <StatusChip tone="success" label={t('recommended')} />}<StatusChip tone={s.author.kind === 'ai' ? 'info' : 'neutral'} label={s.author.kind === 'ai' ? t('aiSuggestion') : t('byUser', { name: s.author.name })} />{s.accepted && <StatusChip tone="success" label={t('acceptedBy', { name: s.accepted.name })} />}<RunStatusChip value={s.status} />{s.stale && <StatusChip tone="warn" label={t('recheck')} />}</Stack>}>
-          {s.status === 'Proposing' && <Typography color="text.secondary" sx={{ mb: 1 }}>{t('proposingNote')}</Typography>}
-          {s.status === 'ProposalFailed' ? (
-            <Stack direction="row" spacing={1} alignItems="center" useFlexGap flexWrap="wrap" sx={{ mb: 1 }}>
-              <Typography color="error">{t('proposalFailed', { error: s.rationale })}</Typography>
-              {pr.access.actions.includes('ai_edit') && <Button size="small" data-testid={`retry-${s.label}`} onClick={async () => { setError(null); try { await api.post(`/v1/solutions/${s.id}/retry`, {}); await q.refetch(); } catch (e) { setError(e as ApiError); } }}>{t('retry')}</Button>}
-            </Stack>
-          ) : <AiContent text={s.rationale} solution={s.author.kind === 'ai'} sx={{ mb: 1 }} />}
+          <SolutionBody s={s} />
           <KeyValue items={[[t('scope'), s.scope.join(', ') || '—'], [t('acceptance'), s.acceptance.join('; ')], [t('draft'), s.draft ? t('draftValue', { version: s.draft.version, hash: s.draft.patchHash.slice(0, 12) }) : t('noDraft')]]} />
           {s.draft?.files.map((f: any) => <Box key={f.path} sx={{ mt: 1.5 }}><DiffView path={f.path} language={f.language} lines={f.diff} beforeLabel={t('before', { sha: shortSha(s.baseSha) })} afterLabel={t('after', { sha: s.label })} /></Box>)}
           <Stack direction="row" spacing={1} useFlexGap flexWrap="wrap" sx={{ mt: 1 }}>
@@ -149,6 +144,7 @@ function SolutionsTab({ d }: { d: any }) {
             <GlassButton arrow={false} data-testid={`open-solution-${s.label}`} onClick={() => navigate(`${base}/fixes/${s.id}`)}>{t('openThread')}</GlassButton>
             <Typography variant="caption" color="text.secondary" sx={{ alignSelf: 'center' }}>{t('comments', { count: s.comments })}</Typography>
           </Stack>
+          <RegenerateSolution s={s} canEdit={pr.access.actions.includes('ai_edit')} onDone={() => q.refetch()} />
         </Section>
       ))}
       <Section title={t('others')}>
