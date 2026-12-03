@@ -2463,6 +2463,33 @@
         "s": "{v} giây",
         "min": "{v} phút"
       }
+    },
+    "runnerVm": {
+      "title": "Máy chạy thử (Runbox VM)",
+      "disabled": "Hệ thống chưa bật máy chạy thử riêng; Runbox chạy trên Cloud Run.",
+      "machine": "Máy",
+      "state": "Trạng thái",
+      "usage": "Đang dùng",
+      "busy": "Có phiên đang chạy trên máy",
+      "idleSince": "Rảnh từ {time}",
+      "idleLabel": "Tắt máy khi rảnh",
+      "default": "Mặc định ({value})",
+      "immediately": "Ngay khi phiên cuối kết thúc",
+      "minutes": "Sau {count} phút rảnh",
+      "save": "Lưu",
+      "hint": "Trong thời gian chờ, lượt chạy mới dùng lại máy đang bật, không mất khoảng 1 phút khởi động. Máy không bao giờ bị tắt khi đang có phiên.",
+      "hintImmediate": "Máy tắt trong khoảng 15 giây sau khi phiên cuối kết thúc. Lượt chạy sau sẽ mất khoảng 1 phút để bật lại máy.",
+      "readOnly": "Chỉ quản trị tổ chức được đổi cài đặt này.",
+      "status": {
+        "RUNNING": "Đang chạy",
+        "PROVISIONING": "Đang cấp phát",
+        "STAGING": "Đang khởi động",
+        "STOPPING": "Đang tắt",
+        "TERMINATED": "Đã tắt",
+        "SUSPENDED": "Tạm ngưng",
+        "MISSING": "Chưa tạo",
+        "UNKNOWN": "Không đọc được"
+      }
     }
   }
 }
