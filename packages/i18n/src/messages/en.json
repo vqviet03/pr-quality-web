@@ -57,11 +57,11 @@
       "ReadyToPublish": "Ready to publish",
       "Published": "Published",
       "NeedsRecheck": "Needs recheck",
-      "Proposing": "AI proposing",
+      "Proposing": "Drafting a fix",
       "ProposalFailed": "Proposal failed",
-      "Checking": "Agent checking",
-      "Checked": "Agent check passed",
-      "CheckFailed": "Agent check failed",
+      "Checking": "Checking the fix",
+      "Checked": "Checked",
+      "CheckFailed": "Check failed",
       "Reworking": "Writing an additional fix",
       "NoChange": "No change needed",
       "NeedsClarification": "Needs clarification"
@@ -136,7 +136,7 @@
         "stderr": "stderr",
         "http": "HTTP",
         "system": "System",
-        "agent": "Agent"
+        "activity": "Activity"
       },
       "latest": "Jump to latest"
     },
@@ -146,11 +146,16 @@
       "less": "Fewer filters"
     },
     "trace": {
-      "title": "What the agents did ({count} runs)",
+      "title": "Activity log",
       "kind": {
         "start": "Started",
         "done": "Done",
-        "error": "Error"
+        "error": "Error",
+        "tool": "Completed",
+        "tool_running": "In progress",
+        "tool_error": "Tool failed",
+        "tool_cancelled": "Tool cancelled",
+        "cancelled": "Cancelled"
       },
       "tool": {
         "list_files": "List files",
@@ -168,6 +173,27 @@
         "project_mapper": "Map project",
         "runbox_env": "Runbox environment",
         "runner": "App run on the runner"
+      },
+      "working": "Working",
+      "progress": "{completed}/{total} completed",
+      "using": "Using {tool}",
+      "activity": {
+        "pr_reader": "I’m reading the PR description and requirements.",
+        "reviewer": "I’m reviewing the code and checking the changes.",
+        "verification_planner": "I’m choosing verification scenarios.",
+        "security_reviewer": "I’m reviewing security findings.",
+        "security_refuter": "I’m checking the evidence for each security finding.",
+        "fix_proposer": "I’m reading the code and preparing a fix.",
+        "solution_checker": "I’m identifying what needs testing.",
+        "explainer": "I’m looking up information and writing an answer.",
+        "project_mapper": "I’m mapping the repository structure and workflows.",
+        "runbox_env": "I’m checking the test environment.",
+        "runner": "Running verification scenarios.",
+        "prepare_environment": "I’m identifying how to install and start the app and what test data it needs.",
+        "diagnose_environment": "I’m diagnosing the startup failure.",
+        "guide_environment": "I’m selecting screens and flows to test.",
+        "plan_solution": "I’m identifying the fix’s impact and writing scenarios.",
+        "judge_solution": "I’m comparing the results before and after the change."
       }
     },
     "security": {
@@ -570,7 +596,7 @@
         "failed": "Not running",
         "code_error": "Code error"
       },
-      "noneBody": "The environment is set up automatically the first time Runbox opens, or press Set up with AI now.",
+      "noneBody": "The environment is set up automatically the first time Runbox opens, or press Set up environment now.",
       "codeError": "Code error:",
       "suggestion": "Suggestion: {text}",
       "runner": "Runner",
@@ -599,8 +625,8 @@
       "scenarios": "Scenarios",
       "appApi": "The project's backend API",
       "defaultScenario": "default ({status})",
-      "setup": "Set up with AI",
-      "redo": "Set up again with AI",
+      "setup": "Set up environment",
+      "redo": "Set up again",
       "settingUp": "Setting up…",
       "edit": "Edit profile",
       "showLog": "Show last run log",
@@ -662,7 +688,7 @@
         "runboxHint": "Open Runbox, run checks",
         "ai_editHint": "Ask the AI to propose or change code (Runbox chat too)",
         "edit_codeHint": "Edit draft code by hand",
-        "acceptHint": "Accept AI suggestions",
+        "acceptHint": "Accept Fix Proposers",
         "publishHint": "Create a branch/PR or commit to Git",
         "configureHint": "Triggers, scenarios, environment (needs Git admin)",
         "manage_rolesHint": "Roles, groups and assignments (needs Git admin)"
@@ -900,7 +926,7 @@
         "code": "Code & diff",
         "evidence": "Evidence",
         "solutions": "Solutions",
-        "agent": "Agent",
+        "agent": "Explainer",
         "publish": "Git write"
       },
       "staleAt": "Stale · PR is now at {sha}",
@@ -948,7 +974,7 @@
       "othersNote": "Only the recommended option is shown by default. Request another option to compare; each option gets its own label.",
       "instruction": "Describe the fix you want",
       "request": "Request option",
-      "agentTitle": "Explainer agent",
+      "agentTitle": "Explainer",
       "agentHint": "Ask why the finding happens, where the evidence is, or request a different fix.",
       "you": "You",
       "agent": "Agent",
@@ -956,10 +982,10 @@
       "changeRequest": "Fix change request",
       "hypothesis": "Hypothesis",
       "sending": "You · sending…",
-      "answering": "The agent is answering…",
+      "answering": "Writing an answer…",
       "newOption": "Create new option",
       "changeNote": "You want a different fix. Create an option with its own label to compare.",
-      "ask": "Ask the agent about this finding",
+      "ask": "Ask Explainer about this finding",
       "send": "Send",
       "publishTitle": "Git write",
       "publishDenied": "Current Git write access and the publish-approval permission are required to push a fix.",
@@ -967,12 +993,12 @@
       "solutionLine": "Solution {label} · {title}",
       "publishConditions": "View Git write conditions",
       "proposingTitle": "Proposing a fix…",
-      "proposingNote": "The AI is reading the code and drafting a fix. This page updates when it is done; no need to reload.",
+      "proposingNote": "Reading the code and drafting a fix. The page updates automatically.",
       "proposalFailed": "Could not propose a fix: {error}",
       "answerFailed": "Could not answer: {error}",
       "duplication": "Copied code · found automatically",
       "duplicationHint": "Matched against the repository's code fingerprints, without AI.",
-      "aiSuggestion": "AI suggestion",
+      "aiSuggestion": "Fix Proposer",
       "byUser": "Requested by {name}",
       "acceptedBy": "Accepted: {name}",
       "comments": "{count} comments",
@@ -1066,7 +1092,7 @@
   "fix": {
     "steps": {
       "accept": "Accept",
-      "check": "Agent check",
+      "check": "Check",
       "approve": "Approve result",
       "publish": "Write Git"
     },
@@ -1113,7 +1139,7 @@
       "step3": "Write to Git",
       "confirm": "Confirm Git action",
       "accept": "Step 1 · Accept",
-      "notAccepted": "Nobody has accepted it yet: this is an AI suggestion.",
+      "notAccepted": "This solution has not been accepted.",
       "acceptedBy": "{name} accepted · {time}",
       "acceptBtn": "Accept solution",
       "acceptDenied": "Git write access is needed to accept.",
@@ -1127,7 +1153,7 @@
       "scopeRepo": "Scope: repository {repo} only. Files outside the repository or in .git cannot be changed.",
       "notChecked": "Not checked",
       "noCode": {
-        "Proposing": "The AI is writing the code.",
+        "Proposing": "Drafting a fix",
         "Reworking": "The AI is writing an additional fix.",
         "ProposalFailed": "No code: the AI did not give a usable solution. Make it again.",
         "NoChange": "No code: the AI concluded nothing should change.",
@@ -1196,14 +1222,14 @@
       "empty": "No discussion yet. Everyone who can read the repository can read and reply.",
       "placeholder": "Write a comment…",
       "send": "Send",
-      "ai": "AI suggestion",
+      "ai": "Fix Proposer",
       "you": "You"
     },
     "check": {
-      "title": "Agent checks the fix",
-      "trust": "Trust the AI",
-      "intro": "The agent reads the change, works out what it affects, runs the app and checks exactly those parts, and fixes what fails. You only look and approve.",
-      "trustOn": "Trusting the AI: the agent goes through the steps, a passed result is approved for you; you still confirm before Git is written.",
+      "title": "Check the fix",
+      "trust": "Automatically approve passing checks",
+      "intro": "Check the impact of the fix, run the app, and revise the fix when checks fail.",
+      "trustOn": "Passing checks are automatically approved. You still confirm writes to Git.",
       "start": "Check",
       "again": "Check again",
       "stop": "Stop",
@@ -1240,11 +1266,11 @@
       "approve": "Approve result",
       "approveDenied": "Approving needs the right to accept solutions.",
       "approved": "{name} approved the result at {time}.",
-      "approvedTrust": "Approved because {name} trusts the AI.",
+      "approvedTrust": "Automatically approved by {name}’s settings.",
       "latent": "Look for latent problems",
       "latentBusy": "Looking…",
-      "latentNone": "The agent looked again and found no latent problems.",
-      "latentFound": "The agent found {count} latent problems:",
+      "latentNone": "No latent issues found.",
+      "latentFound": "Found {count} latent issues:",
       "reworkNote": "More guidance (optional)",
       "rework": "Start over with an additional fix"
     },
@@ -1268,7 +1294,7 @@
       "runCommand": "I run a command in the terminal: {name}.",
       "passed": "{target}: passed.",
       "notPassed": "{target}: not passed.",
-      "working": "The agent is working…",
+      "working": "Working…",
       "prev": "Previous step",
       "next": "Next step",
       "play": "Play",
@@ -1277,7 +1303,7 @@
       "full": "Whole conversation",
       "less": "Show less",
       "task": "Task",
-      "placeholder": "Ask the agent or give it a task…",
+      "placeholder": "Ask a question or add a task…",
       "ask": "Ask",
       "giveTask": "Give task"
     },
@@ -1292,7 +1318,7 @@
       "files": "Files changed",
       "testing": "Testing",
       "regenerate": "Make the solution again",
-      "guidance": "More guidance for the AI (optional)",
+      "guidance": "Additional guidance for Fix Proposer (optional)",
       "regenerateGo": "Make again",
       "cancel": "Cancel",
       "regenerateNote": "The new solution has to be accepted and checked again before Git is written."
@@ -1416,8 +1442,8 @@
     "collapse": "Collapse sidebar",
     "expand": "Open sidebar",
     "activity": {
-      "title": "Agent activity · live",
-      "label": "Agent activity",
+      "title": "Activity · live",
+      "label": "Activity",
       "none": "No activity yet.",
       "hot": "hot reload",
       "restart": "restart",
@@ -1449,17 +1475,17 @@
         "env_hot_reload": "Hot reload done · version v{version}",
         "env_failed": "Environment failed: {message}",
         "session_ended": "Session ended",
-        "env_setup": "First run: AI is setting the environment up",
+        "env_setup": "Setting up the environment for the first time",
         "env_profile": "Environment set up: {message}",
-        "env_diagnosing": "AI is diagnosing the start failure",
-        "env_repaired": "AI repaired the environment: {message}",
+        "env_diagnosing": "Diagnosing the startup failure",
+        "env_repaired": "Environment repaired: {message}",
         "env_code_error": "Code error: {message}",
         "env_unresolved": "Not fixed yet: {message}"
       }
     },
     "chat": {
-      "title": "Chat with the agent · Realtime",
-      "label": "Chat with the agent",
+      "title": "Chat with Fix Proposer · Realtime",
+      "label": "Chat with Fix Proposer",
       "sending": "Sending…",
       "receiving": "Message · receiving reply",
       "you": "You",
@@ -1581,7 +1607,7 @@
       "show": "Show",
       "regenerate": "Suggest again",
       "retry": "Retry",
-      "generating": "AI is finding the screens and APIs this change touches…",
+      "generating": "Finding relevant screens and APIs…",
       "waiting": "The list appears once the app is running.",
       "failed": "Could not build the list.",
       "none": "Nothing specific to check.",
@@ -1621,7 +1647,7 @@
     "codeError": {
       "title": "The app does not start because of a code error",
       "unresolved": "The app has not started yet",
-      "askFix": "Ask AI to fix",
+      "askFix": "Ask Fix Proposer to fix it",
       "suggestion": "Suggestion: {text}",
       "prompt": "Fix the start error: {summary} {where}. {suggestion}"
     }

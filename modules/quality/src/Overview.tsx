@@ -15,8 +15,13 @@ export function PrOverview() {
   const trigger = useAction<any, any>('post', `/v1/pulls/${d.pr.id}/review`, ['/v1/pulls']);
   const canTrigger = d.access.actions.includes('trigger');
   const run = d.shownRun;
+  const latest = d.latestRun;
+  const phase = latest?.status;
+  const pending = phase === 'Reading' ? 'pr_reader' : phase === 'Verifying' ? 'runner' :
+    ['Queued', 'Reviewing'].includes(phase) ? 'reviewer' : undefined;
   return (
     <Box data-screen={d.access.state === 'operate' ? 'ACL-02' : 'ACL-01'}>
+      <AgentTrace subject={latest ? `review_run:${latest.id}` : null} pendingRole={pending} pendingMessage={latest?.statusDetail} />
       <Section>
         <Typography variant="subtitle1">{t('author', { name: d.pr.author.name ?? d.pr.author.login, login: d.pr.author.login, state: d.pr.state === 'open' ? t('stateOpen') : d.pr.state === 'merged' ? t('stateMerged') : t('stateClosed') })}</Typography>
         <Typography variant="body2" color="text.secondary">{t('times', { created: formatTime(d.pr.createdAt, tz), updated: formatTime(d.pr.updatedAt, tz) })}</Typography>
@@ -64,7 +69,6 @@ export function PrOverview() {
         ) : <Typography color="text.secondary">{t('noReview')}</Typography>}
       </Section>
       {run && <SecurityCoverage report={run.security} checklist={run.securityChecklist} />}
-      <AgentTrace subject={d.latestRun ? `review_run:${d.latestRun.id}` : null} />
     </Box>
   );
 }

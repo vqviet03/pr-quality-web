@@ -1,7 +1,7 @@
 import { Box, Button, FormControl, InputLabel, Link, MenuItem, Select, Stack, TextField, Typography } from '@mui/material';
 import { useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { AiContent, ErrorState, PageHeader, Section, StatusChip, formatTime } from '@prq/ui';
+import { AgentActivity, AgentIdentity, AgentTrace, AiContent, ErrorState, PageHeader, Section, StatusChip, formatTime } from '@prq/ui';
 import { api, ApiError, useApi, useLiveText, useTz } from '@prq/api';
 import { useTranslations } from '@prq/i18n';
 
@@ -12,7 +12,7 @@ export function AskPage() {
   const [params, setParams] = useSearchParams();
   const repoId = params.get('repo') ?? '';
   const projects = useApi<any[]>('/v1/projects');
-  const history = useApi<any[]>('/v1/ask/history');
+  const history = useApi<any[]>('/v1/ask/history', { refetchInterval: q => (q.state.data as any[])?.some(m => m.status === 'answering') ? 2000 : false });
   const tz = useTz();
   const t = useTranslations('hub.ask');
   const [text, setText] = useState('');
@@ -46,12 +46,12 @@ export function AskPage() {
       </Section>
       {error && <ErrorState error={error} />}
       {currentId && (
-        <Section title={t('answer')} actions={current?.status === 'done' && <StatusChip tone={current.kind === 'conclusion' ? 'success' : 'warn'} label={current.kind === 'conclusion' ? t('conclusion') : t('hypothesis')} />}>
+        <Section title={<AgentIdentity role="explainer" />} actions={current?.status === 'done' && <StatusChip tone={current.kind === 'conclusion' ? 'success' : 'warn'} label={current.kind === 'conclusion' ? t('conclusion') : t('hypothesis')} />}>
           {current?.status === 'failed'
             ? <Typography color="error">{t('answerFailed', { error: current.text })}</Typography>
             : current?.status === 'done'
               ? <AiContent text={current.text} />
-              : <><AiContent text={live} /><Typography variant="caption" color="text.secondary">{t('answering')}</Typography></>}
+              : <AiContent text={live} />}
           {sources.length > 0 && (
             <Box component="ul" sx={{ pl: 2.5, mt: 1, mb: 0 }}>
               {sources.map((s, i) => (
@@ -61,12 +61,15 @@ export function AskPage() {
           )}
         </Section>
       )}
+      {currentId && <AgentTrace key={currentId} subject={`ask:${currentId}`} pendingRole={!current || current.status === 'answering' ? 'explainer' : undefined} />}
       <Section title={t('history')}>
         {(history.data ?? []).length === 0 && <Typography color="text.secondary">{t('noHistory')}</Typography>}
         {(history.data ?? []).map((m) => (
           <Box key={m.id} sx={{ mb: 1.25 }}>
-            <Typography variant="caption" color="text.secondary">{m.role === 'user' ? t('you') : t('agent')} · {formatTime(m.createdAt, tz)}</Typography>
-            {m.role === 'agent' && m.status === 'done' ? <AiContent text={m.text} /> : <Typography sx={{ whiteSpace: 'pre-wrap' }} color={m.status === 'failed' ? 'error' : undefined}>{m.status === 'answering' ? t('answering') : m.text}</Typography>}
+            {m.role === 'user' ? <Typography variant="caption" color="text.secondary">{t('you')} · {formatTime(m.createdAt, tz)}</Typography>
+              : m.status === 'answering' ? <AgentActivity role="explainer" busy />
+              : <AgentIdentity role="explainer" size={24}><Typography variant="caption" color="text.secondary">{formatTime(m.createdAt, tz)}</Typography></AgentIdentity>}
+            {m.role === 'agent' && m.status === 'done' ? <AiContent text={m.text} /> : <Typography sx={{ whiteSpace: 'pre-wrap' }} color={m.status === 'failed' ? 'error' : undefined}>{m.status !== 'answering' && m.text}</Typography>}
           </Box>
         ))}
       </Section>

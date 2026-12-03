@@ -1,4 +1,4 @@
-import { Alert, Box, Checkbox, FormControl, FormControlLabel, InputLabel, LinearProgress, MenuItem, Radio, RadioGroup, Select, Stack, TextField, Typography } from '@mui/material';
+import { Alert, Box, Checkbox, FormControl, FormControlLabel, InputLabel, MenuItem, Radio, RadioGroup, Select, Stack, TextField, Typography } from '@mui/material';
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { AiContent, AgentTrace, ErrorState, GlassButton, RowItem, RunStatusChip, Section, SecurityCoverage, SeverityChip, formatTime, shortSha } from '@prq/ui';
@@ -44,16 +44,18 @@ export function ScanOverview() {
             {last.filesTotal != null && (
               <Box>
                 <Typography variant="body2">{ts('filesRead', { read: last.filesRead ?? 0, total: last.filesTotal, unchanged: last.filesUnchanged ?? 0 })}</Typography>
-                <LinearProgress variant="determinate" value={last.filesTotal ? Math.min(100, ((last.filesRead ?? 0) / last.filesTotal) * 100) : 100} sx={{ mt: 0.5, height: 6, borderRadius: 3 }} />
               </Box>
             )}
-            {running && !last.filesTotal && <LinearProgress />}
             {last.summary && <AiContent text={last.summary} />}
             {last.statusDetail && <Alert severity={last.status === 'Completed' ? 'warning' : 'info'} sx={{ borderRadius: 1 }}>{last.statusDetail}</Alert>}
             {last.verificationDetail && <Alert severity="info" icon={false} sx={{ borderRadius: 1 }} data-testid="scan-verification">{ts('verification')}: {last.verificationDetail}</Alert>}
           </Stack>
         )}
       </Section>
+
+      <AgentTrace subject={last ? `review_run:${last.id}` : null}
+        pendingRole={running ? last.status === 'Verifying' ? 'runner' : 'reviewer' : undefined}
+        progress={running && last.filesTotal > (last.filesRead ?? 0) ? { completed: last.filesRead ?? 0, total: last.filesTotal } : undefined} />
 
       {choosing && opts && (
         <Section title={t('choose')}>
@@ -134,7 +136,7 @@ export function ScanOverview() {
         )}
       </Section>
 
-      <AgentTrace subject={last ? `review_run:${last.id}` : null} />
+
 
       <Section title={t('runs')}>
         {d.runs.length === 0 ? <Typography color="text.secondary">{t('noRuns')}</Typography> : d.runs.map((r: any) => (

@@ -1,3 +1,5 @@
+import { AgentIdentity } from './agent-activity';
+import type { AgentRoleId } from './agent-identities';
 import { Box, Button, Chip, Link, Stack, ToggleButton, ToggleButtonGroup, Typography } from '@mui/material';
 import { Fragment, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { useIsMobile } from './layout';
@@ -151,7 +153,7 @@ export function DiffView({ path, language = 'text', lines, highlightLine, webUrl
   );
 }
 
-export interface LogLine { id?: number | string; source: string; level: string; text: string; scenario?: string; createdAt?: string; version?: string | number }
+export interface LogLine { id?: number | string; source: string; level: string; text: string; scenario?: string; createdAt?: string; version?: string | number; agentRole?: AgentRoleId }
 
 const levelColor: Record<string, string> = { error: '#ffa198', warn: '#ffd58a', debug: '#c8a8ff', info: '#e6eef8' };
 
@@ -196,9 +198,9 @@ export function LogView({ lines, empty, height = 360, timeZone }: { lines: LogLi
       {shown.length === 0 ? <Typography variant="body2" color="text.secondary">{empty ?? t('empty')}</Typography> : (
         <Box ref={ref} onScroll={onScroll} sx={[codeSx, { maxHeight: height, p: 1 }]} role="log" aria-live="off">
           {shown.map((l, i) => (
-            <Box key={l.id ?? i} data-index={i} data-level={l.level} tabIndex={-1} sx={{ display: 'flex', gap: 1, color: levelColor[l.level] ?? '#e6eef8', '&:focus': { outline: '1px solid #ffd58a' } }}>
+            <Box key={l.id ?? i} data-index={i} data-level={l.level} tabIndex={-1} sx={{ display: 'flex', flexWrap: l.agentRole ? 'wrap' : undefined, alignItems: l.agentRole ? 'center' : undefined, gap: 1, color: levelColor[l.level] ?? '#e6eef8', '&:focus': { outline: '1px solid #ffd58a' } }}>
               {l.createdAt && <Box component="span" sx={{ color: '#8fa3b8', flexShrink: 0 }}>{clock(l.createdAt, timeZone)}</Box>}
-              <Box component="span" sx={{ color: '#8fa3b8', minWidth: 64, flexShrink: 0 }}>{l.source}{l.version != null ? `·${l.version}` : ''}</Box>
+              <Box component="span" sx={{ color: '#8fa3b8', minWidth: 64, flexShrink: 0 }}>{l.agentRole ? <AgentIdentity role={l.agentRole} size={21} /> : t.has(`sources.${l.source}` as any) ? t(`sources.${l.source}` as any) : l.source}{l.version != null ? ` · ${l.version}` : ''}</Box>
               <Box component="span" sx={{ minWidth: 44, flexShrink: 0, textTransform: 'uppercase', fontSize: 11 }}>{l.level}</Box>
               <Box component="span" sx={{ whiteSpace: 'pre-wrap', wordBreak: 'break-word' }}>{l.scenario ? <Fragment><Box component="span" sx={{ color: '#9ccfff' }}>[{l.scenario}] </Box>{l.text}</Fragment> : l.text}</Box>
             </Box>

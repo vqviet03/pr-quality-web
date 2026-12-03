@@ -1,7 +1,7 @@
 import { Alert, Box, Button, Card, Chip, Collapse, MenuItem, Stack, Table, TableBody, TableCell, TableHead, TableRow, TextField, Typography } from '@mui/material';
 import { useState } from 'react';
 import { api, ApiError, useApi, useTz, type RunboxEvent } from '@prq/api';
-import { AiContent, ErrorState, GlassButton, LoadingState, formatTime } from '@prq/ui';
+import { AgentActivity, AgentIdentity, AiContent, ErrorState, GlassButton, LoadingState, formatTime } from '@prq/ui';
 import { useTranslations } from '@prq/i18n';
 
 export interface GuideStep { action: string; selector?: string | null; value?: string | null; note?: string | null }
@@ -35,7 +35,7 @@ export function GuideCard({ sessionId, ready, guideVersion, onApplied }: { sessi
       </Stack>
       <Collapse in={open}>
         {q.isLoading ? <LoadingState rows={1} /> : status === 'pending' || status === 'generating' ? (
-          <Typography variant="body2" color="text.secondary">{ready ? t('generating') : t('waiting')}</Typography>
+          ready ? <AgentActivity role="runbox_env" message={t('generating')} busy /> : <Typography variant="body2" color="text.secondary">{t('waiting')}</Typography>
         ) : status === 'failed' ? (
           <Alert severity="warning" action={<Button onClick={regenerate} disabled={!ready}>{t('retry')}</Button>}>{q.data.error ?? t('failed')}</Alert>
         ) : (
@@ -163,6 +163,7 @@ export function CodeErrorAlert({ events, onAskFix }: { events: RunboxEvent[]; on
     <Alert severity={last.type === 'env.code_error' ? 'error' : 'warning'} sx={{ mb: 1.5 }} data-testid="runbox-code-error"
       action={last.type === 'env.code_error' ? <Button color="inherit" onClick={() => onAskFix(t('prompt', { summary: p.message, where, suggestion: p.suggestion ?? '' }))}>{t('askFix')}</Button> : undefined}>
       <Typography variant="body2" sx={{ fontWeight: 700 }}>{last.type === 'env.code_error' ? t('title') : t('unresolved')}</Typography>
+      <AgentIdentity role="runbox_env" size={24} />
       <AiContent variant="body2" text={p.message} />{where && <Typography variant="caption" component="div">{where}</Typography>}
       {p.explanation && <AiContent variant="caption" text={p.explanation} />}
       {p.suggestion && <AiContent variant="caption" text={t('suggestion', { text: p.suggestion })} />}
