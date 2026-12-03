@@ -78,8 +78,9 @@ async function runSteps(frame: HTMLIFrameElement, base: string, steps: PreviewSt
   }
 }
 
-export function WebTool({ sessionId, previewBase, routes, viewports, settings, saveSettings, envVersion, reloadKey, status, steps }: {
+export function WebTool({ sessionId, previewBase, routes, viewports, settings, saveSettings, envVersion, reloadKey, status, steps, privateTrial }: {
   sessionId: string; previewBase: string; routes: string[]; viewports: number[][]; settings: any; saveSettings: (s: any) => void; envVersion: number; reloadKey: number; status: string;
+  privateTrial?: boolean;
   steps?: { nonce: number; target: { route: string; title: string; steps: { action: string; selector?: string | null; value?: string | null; note?: string | null }[] } } | null;
 }) {
   const box = useRef<HTMLDivElement>(null);
@@ -146,8 +147,8 @@ export function WebTool({ sessionId, previewBase, routes, viewports, settings, s
       </Stack>
       <Stack direction="row" spacing={1} alignItems="center" useFlexGap flexWrap="wrap" sx={{ mb: 1 }}>
         <Typography variant="caption" color="text.secondary">{t('info', { w: vw, h: vh, scale: scale < 1 ? t('scaled', { percent: Math.round(scale * 100) }) : '', version: envVersion })}</Typography>
-        <Button size="small" startIcon={<PhotoCamera />} onClick={screenshot} disabled={!ready}>{t('screenshot')}</Button>
-        <Button size="small" startIcon={<Terminal />} onClick={() => setConsoleOpen((o) => !o)}>{t('console', { count: lines.length })}</Button>
+        {!privateTrial && <Button size="small" startIcon={<PhotoCamera />} onClick={screenshot} disabled={!ready}>{t('screenshot')}</Button>}
+        {!privateTrial && <Button size="small" startIcon={<Terminal />} onClick={() => setConsoleOpen((o) => !o)}>{t('console', { count: lines.length })}</Button>}
         <Button size="small" startIcon={<OpenInNew />} href={src} target="_blank" rel="noopener noreferrer">{t('openTab')}</Button>
       </Stack>
       {shot && <Alert severity="info" onClose={() => setShot(null)} sx={{ mb: 1, borderRadius: 1 }}>{shot}</Alert>}

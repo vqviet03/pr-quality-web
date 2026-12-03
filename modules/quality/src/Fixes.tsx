@@ -115,12 +115,13 @@ export function FixProgress() {
   const fromRunbox = useAction<{ sessionId: string }>('post', `/v1/solutions/${fix}/drafts/from-runbox`, [`/v1/solutions/${fix}`]);
   const [err, setErr] = useState<ApiError | null>(null);
   const [editing, setEditing] = useState(false);
+  const [openingRunbox, setOpeningRunbox] = useState(false);
   if (q.isLoading) return <LoadingState />;
   if (q.error) return <ErrorState error={q.error} />;
   const s = q.data; const draft = s.drafts[0];
   const can = (a: string) => s.access.actions.includes(a);
   const mine = (sessions.data ?? []).filter((x) => x.solutionId === fix);
-  const openRunbox = async () => { setErr(null); try { const r = await api.post<any>('/v1/runbox', { prId: pr.pr.id, solutionId: fix, draftVersion: draft?.version }); navigate(`/runs/${r.id}/preview?tab=test`); } catch (e) { setErr(e as ApiError); } };
+  const openRunbox = async () => { setErr(null); setOpeningRunbox(true); try { const r = await api.post<any>('/v1/runbox', { prId: pr.pr.id, solutionId: fix, draftVersion: draft?.version }); navigate(`/runs/${r.id}/preview?tab=test`); } catch (e) { setErr(e as ApiError); } finally { setOpeningRunbox(false); } };
   return (
     <>
       <FixHeader s={s} code="FIX-02" title={s.solution.title || s.finding.title} />
@@ -141,7 +142,7 @@ export function FixProgress() {
       </Section>
       <Section title={t('code')} actions={<Stack direction="row" spacing={1}>
         {can('edit_code') && draft && !editing && <Button size="small" onClick={() => setEditing(true)}>{t('editCode')}</Button>}
-        {can('runbox') && <GlassButton size="small" onClick={openRunbox} disabled={!draft}>{t('openRunbox')}</GlassButton>}
+        {can('runbox') && <GlassButton size="small" onClick={openRunbox} disabled={!draft || openingRunbox}>{t('openRunbox')}</GlassButton>}
         <Button size="small" component={RouterLink} to={`${base}/fixes/${fix}/diff`}>{t('viewDiff')}</Button></Stack>}>
         {!draft && <Typography color="text.secondary" data-testid="no-code">{t(`noCode.${['Proposing', 'Reworking', 'ProposalFailed', 'NoChange', 'NeedsClarification'].includes(s.solution.status) ? s.solution.status : 'other'}` as any)}</Typography>}
         {editing ? <CodeEditor s={s} onDone={() => { setEditing(false); q.refetch(); }} />

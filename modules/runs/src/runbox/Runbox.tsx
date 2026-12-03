@@ -6,6 +6,7 @@ import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { AgentTrace, DiffView, ErrorState, GlassButton, KeyValue, LoadingState, LogView, RunStatusChip, StatusChip, useIsMobile, shortSha, type LogLine } from '@prq/ui';
 import { api, ApiError, useApi, useRunboxEvents, useTz } from '@prq/api';
 import { useTranslations } from '@prq/i18n';
+import { TrialInputs, type TrialField } from './TrialInputs';
 import { chatFrom } from './model';
 import { ActivityPanel, ChatPanel, EnvPanel } from './Panels';
 import { HttpTool, TerminalTool, WebTool } from './Tools';
@@ -73,20 +74,22 @@ function RunboxSession({ id }: { id: string | undefined }) {
   }, [q.data?.session.id, ended]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { const t = setInterval(() => { setNow(Date.now()); setRemaining((r) => (r == null ? r : Math.max(0, r - 1))); }, 1000); return () => clearInterval(t); }, []);
   useEffect(() => { if (events.some((e) => e.type === 'session.ended')) { setExpired(true); q.refetch(); } }, [events.length]); // eslint-disable-line react-hooks/exhaustive-deps
+  const starts = events.filter(e => e.type === 'env.ready').length;
+  useEffect(() => { if (starts) q.refetch(); }, [starts]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { if (events.length) changes.refetch(); }, [events.filter((e) => e.channel === 'activity').length]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const envVersion = useMemo(() => Math.max(q.data?.session.workspaceVersion ?? 1, ...events.map((e) => e.version)), [events, q.data]);
   const envStatus = useMemo(() => {
     const states: Record<string, string> = {
       'env.ready': 'Ready', 'env.hot_reload': 'Ready', 'env.restarting': 'Restarting', 'env.failed': 'Failed', 'env.preparing': 'Starting',
-      'env.setup': 'Starting', 'env.diagnosing': 'Restarting', 'env.repaired': 'Restarting', 'env.code_error': 'Failed', 'env.unresolved': 'Failed',
+      'env.setup': 'Starting', 'env.diagnosing': 'Restarting', 'env.repaired': 'Restarting', 'env.inputs_required': 'WaitingInput', 'env.code_error': 'Failed', 'env.unresolved': 'Failed',
     };
     const last = [...events].reverse().find((e) => states[e.type]);
     if (!last) return q.data?.session.status ?? 'Starting';
     return states[last.type];
   }, [events, q.data]);
-  // Reload the preview only for new code versions (v2+); replayed events of the initial start must not remount it.
-  const reloadKey = useMemo(() => events.filter((e) => (e.type === 'env.ready' || e.type === 'env.hot_reload') && e.version > 1).length, [events]);
+  // Reload after a successful start, including resumes at the same workspace version.
+  const reloadKey = useMemo(() => events.filter(e => e.type === 'env.ready' || e.type === 'env.hot_reload').length, [events]);
   const guideVersion = useMemo(() => events.filter((e) => e.type === 'guide.ready' || e.type === 'guide.failed').length, [events]);
   const mockVersion = useMemo(() => events.filter((e) => e.type === 'mock.scenario' || e.type === 'guide.applied').length, [events]);
 
@@ -97,20 +100,31 @@ function RunboxSession({ id }: { id: string | undefined }) {
   if (q.error) return <ErrorState error={q.error} />;
   const s = q.data.session; const cfg = q.data.config;
   const solutionPart = s.solutionLabel ? t('solution', { label: s.solutionLabel }) : '';
-  const label = t('label', { pr: s.prNumber, solution: solutionPart });
+  const label = s.prNumber ? t('label', { pr: s.prNumber, solution: solutionPart }) : t('trial.branch');
+  const configured = s.dataMode === 'configured';
+  const requested = [...events].reverse().find(e => e.type === 'env.inputs_required');
+  const inputs: TrialField[] = requested?.payload.fields ?? [];
+  const failure = envStatus === 'Failed' ? [...events].reverse().find(e => ['env.failed', 'env.code_error', 'env.unresolved'].includes(e.type)) : undefined;
+  const reopen = async () => {
+    await act(async () => {
+      if (!ended) await api.post(`/v1/runbox/${id}/stop`);
+      const source = s.prId ? { prId: s.prId, solutionId: s.solutionId, draftVersion: s.draftVersion } : { repoId: s.repoId };
+      const r = await api.post<{ id: string }>('/v1/runbox', { ...source, dataMode: s.dataMode, confirm: configured });
+      navigate(`/runs/${r.id}/preview?tab=test`);
+    });
+  };
   const tools: string[] = s.tools;
   const tool = params.get('tool') ?? tools[0] ?? 'web';
   const lostSeconds = lostAt ? Math.round((now - lostAt) / 1000) : 0;
 
   if (ended || expired) {
-    const reopen = async () => { try { const r = await api.post<any>('/v1/runbox', { prId: s.prId, solutionId: s.solutionId, draftVersion: s.draftVersion }); navigate(`/runs/${r.id}/preview?tab=test`); } catch (e) { setError(e as ApiError); } };
     const reasonKey = ['expired', 'heartbeat_lost', 'tab_closed', 'left', 'idle', 'stopped_by_owner', 'runner_restarted'].includes(s.endReason) ? s.endReason : 'other';
     return (
       <Card sx={{ p: 2.25 }} data-screen="STA-07">
         <Typography variant="h2" component="h1">{t('ended.title', { code: s.code })}</Typography>
         <Typography sx={{ my: 1 }}>{t('ended.body', { reason: t(`ended.reason.${reasonKey}` as any) })}</Typography>
         {error && <ErrorState error={error} />}
-        <Stack direction="row" spacing={1}><GlassButton onClick={reopen}>{t('ended.reopen')}</GlassButton><Button onClick={() => navigate(`/quality/${s.prId}`)}>{t('ended.backToPr')}</Button></Stack>
+        <Stack direction="row" spacing={1}><GlassButton onClick={reopen}>{t('ended.reopen')}</GlassButton><Button onClick={() => navigate(s.prId ? `/quality/${s.prId}` : `/projects/${s.repoId}`)}>{t(s.prId ? 'ended.backToPr' : 'trial.backToProject')}</Button></Stack>
       </Card>
     );
   }
@@ -118,8 +132,8 @@ function RunboxSession({ id }: { id: string | undefined }) {
   const openFromPanel = (c: string) => { setOpenChange(c); setParams({ tab: 'mocks' }); };
   const activityPanel = <ActivityPanel events={events} onOpenChange={openFromPanel} />;
   const envPanel = <EnvPanel events={events} status={envStatus} version={envVersion} />;
-  const chatPanel = (
-    <ChatPanel events={events} sessionLabel={t('chatLabel', { pr: s.prNumber, solution: solutionPart, code: s.code })} disabled={connection === 'closed'} onOpenChange={openFromPanel}
+  const chatPanel = !configured && (
+    <ChatPanel events={events} sessionLabel={s.prNumber ? t('chatLabel', { pr: s.prNumber, solution: solutionPart, code: s.code }) : `${s.code} · ${t('trial.branch')}`} disabled={connection === 'closed'} onOpenChange={openFromPanel}
       onSend={async (t) => { await act(() => api.post(`/v1/runbox/${id}/chat`, { text: t })); }} />
   );
 
@@ -137,22 +151,24 @@ function RunboxSession({ id }: { id: string | undefined }) {
       </Card>
       {connection === 'reconnecting' && lostSeconds >= 2 && <Alert severity="warning" sx={{ mb: 2, borderRadius: 1 }} data-screen="STA-06">{t('lost', { seconds: lostSeconds })}</Alert>}
       {error && <ErrorState error={error} />}
+      {failure && <Alert severity="error" sx={{ mb: 2 }} action={<Button color="inherit" onClick={reopen}>{t('trial.retry')}</Button>}>{failure.payload.message ?? t('trial.failed')}</Alert>}
+      {envStatus === 'WaitingInput' && inputs.length > 0 && <TrialInputs key={requested?.seq} id={id!} fields={inputs} />}
       <Tabs value={tab} onChange={(_, v) => setParams({ tab: v, ...(v === 'test' ? { tool } : {}) })} variant="scrollable" allowScrollButtonsMobile sx={{ mb: 2 }} aria-label={t('tab.label')}>
-        {(['config', 'test', 'data', 'mocks', 'logs'] as const).map((k) => <Tab key={k} value={k} label={t(`tab.${k}`)} data-testid={`runbox-tab-${k}`} />)}
+        {(['config', 'test', 'data', 'mocks', 'logs'] as const).filter(k => !configured || k !== 'data' && k !== 'mocks').map((k) => <Tab key={k} value={k} label={t(`tab.${k}`)} data-testid={`runbox-tab-${k}`} />)}
       </Tabs>
       <Box sx={{ display: 'flex', gap: 2, alignItems: 'flex-start' }}>
         <Box sx={{ flex: 1, minWidth: 0 }}>
           <CodeErrorAlert events={events} onAskFix={(text) => act(() => api.post(`/v1/runbox/${id}/chat`, { text }))} />
           {tab === 'test' && (
             <>
-              <GuideCard sessionId={id!} ready={envStatus === 'Ready'} guideVersion={guideVersion}
-                onApplied={(next, target) => { setSettings(next); setSteps({ nonce: Date.now(), target }); setParams({ tab: 'test', tool: 'web' }); }} />
+              {!configured && <GuideCard sessionId={id!} ready={envStatus === 'Ready'} guideVersion={guideVersion}
+                onApplied={(next, target) => { setSettings(next); setSteps({ nonce: Date.now(), target }); setParams({ tab: 'test', tool: 'web' }); }} />}
               <ToggleButtonGroup size="small" exclusive value={tool} onChange={(_, v) => v && setParams({ tab: 'test', tool: v })} sx={{ mb: 1.5 }} aria-label={t('tools')}>
                 {tools.includes('web') && <ToggleButton value="web">Web</ToggleButton>}
                 {tools.includes('terminal') && <ToggleButton value="terminal">Terminal</ToggleButton>}
                 {tools.includes('http') && <ToggleButton value="http">HTTP</ToggleButton>}
               </ToggleButtonGroup>
-              {tool === 'web' && settings && <WebTool sessionId={id!} previewBase={s.previewBase} routes={cfg.routes} viewports={cfg.viewports} settings={settings} saveSettings={saveSettings} envVersion={envVersion} reloadKey={reloadKey} status={envStatus} steps={steps} />}
+              {tool === 'web' && settings && <WebTool sessionId={id!} previewBase={s.previewBase} routes={cfg.routes} viewports={cfg.viewports} settings={settings} saveSettings={saveSettings} envVersion={envVersion} reloadKey={reloadKey} status={envStatus} steps={steps} privateTrial={configured} />}
               {tool === 'terminal' && <TerminalTool sessionId={id!} events={events} disabled={envStatus === 'Starting'} />}
               {tool === 'http' && settings && <HttpTool sessionId={id!} events={events} prefill={prefill} disabled={envStatus !== 'Ready'} settings={settings} saveSettings={saveSettings} />}
             </>
@@ -167,7 +183,7 @@ function RunboxSession({ id }: { id: string | undefined }) {
           {mobile && (
             <Box sx={{ mt: 2 }}>
               <ToggleButtonGroup size="small" exclusive value={mobilePanel} onChange={(_, v) => setMobilePanel(v)} fullWidth aria-label={t('panels')}>
-                {(['chat', 'activity', 'env'] as const).map((k) => <ToggleButton key={k} value={k}>{t(`panel.${k}`)}</ToggleButton>)}
+                {(['chat', 'activity', 'env'] as const).filter(k => !configured || k !== 'chat').map((k) => <ToggleButton key={k} value={k}>{t(`panel.${k}`)}</ToggleButton>)}
               </ToggleButtonGroup>
               <Collapse in={Boolean(mobilePanel)} sx={{ mt: 1.5 }}>
                 {mobilePanel === 'chat' && chatPanel}

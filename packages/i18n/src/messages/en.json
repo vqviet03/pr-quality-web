@@ -36,6 +36,7 @@
       "Publishing": "Publishing",
       "Completed": "Completed",
       "Stale": "Stale",
+      "WaitingInput": "Waiting for settings",
       "Starting": "Starting",
       "Ready": "Ready",
       "Restarting": "Restarting",
@@ -459,6 +460,19 @@
     "seeAll": "See all"
   },
   "projects": {
+    "trial": {
+      "open": "Try in Runbox",
+      "title": "Try the default branch",
+      "dataMode": "Trial data",
+      "mock": "Generate mock data",
+      "configured": "Use test configuration",
+      "mockHelp": "Runbox Environment reads the source, prepares suitable mock data, and tries starting the app in Runbox.",
+      "configuredHelp": "Runbox Environment will request the settings it finds in the project. It can ask for additional values when a startup attempt finds something missing.",
+      "confirmHelp": "Use test URLs, accounts, and keys. The app may send requests to the configured services if the runner can reach them.",
+      "cancel": "Cancel",
+      "confirm": "Confirm and analyze",
+      "starting": "Opening Runbox…"
+    },
     "tabs": {
       "overview": "Overview",
       "pulls": "Pull requests",
@@ -1485,6 +1499,22 @@
     }
   },
   "runbox": {
+    "trial": {
+      "branch": "Default branch trial",
+      "backToProject": "Back to project",
+      "title": "Settings needed to continue",
+      "hint": "Values apply to this trial session. Use test data and credentials.",
+      "reason": {
+        "example": "Declared in the project’s configuration example",
+        "profile": "Needed by the trial profile",
+        "startup": "Found missing during startup"
+      },
+      "publicHint": "Public values can appear in the browser. Enter only public test values.",
+      "continue": "Supply settings and continue",
+      "sending": "Sending…",
+      "retry": "Try again",
+      "failed": "The app could not start."
+    },
     "opening": "Opening Runbox session…",
     "label": "PR #{pr}{solution} · Private Runbox",
     "solution": " · Solution {label}",
