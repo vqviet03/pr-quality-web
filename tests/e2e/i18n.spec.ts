@@ -19,6 +19,8 @@ test('language switch flips every label and is remembered', async ({ page }) => 
   await expect(page.locator('html')).toHaveAttribute('lang', 'en');
   await page.goto('/admin/health');
   await expect(page.getByRole('heading', { name: 'System health' })).toBeVisible();
+  await expect(page.getByText('Runner VM (Runbox)')).toBeVisible();
+  await expect(page.getByText(/No dedicated runner VM is enabled/)).toBeVisible();
   await page.reload();
   await expect(page.getByRole('heading', { name: 'System health' })).toBeVisible();
   await noHorizontalScroll(page);

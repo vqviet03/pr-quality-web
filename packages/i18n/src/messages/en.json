@@ -2463,6 +2463,33 @@
         "s": "{v} s",
         "min": "{v} min"
       }
+    },
+    "runnerVm": {
+      "title": "Runner VM (Runbox)",
+      "disabled": "No dedicated runner VM is enabled; Runbox runs on Cloud Run.",
+      "machine": "Machine",
+      "state": "State",
+      "usage": "Usage",
+      "busy": "A workspace is running on it",
+      "idleSince": "Idle since {time}",
+      "idleLabel": "Stop when idle",
+      "default": "Default ({value})",
+      "immediately": "As soon as the last session ends",
+      "minutes": "After {count} idle minutes",
+      "save": "Save",
+      "hint": "While it waits, a new run reuses the running machine and skips the ~1 minute start. It is never stopped while a session is on it.",
+      "hintImmediate": "The machine stops about 15 seconds after the last session ends. The next run takes about a minute to start it again.",
+      "readOnly": "Only organization admins can change this.",
+      "status": {
+        "RUNNING": "Running",
+        "PROVISIONING": "Provisioning",
+        "STAGING": "Starting",
+        "STOPPING": "Stopping",
+        "TERMINATED": "Stopped",
+        "SUSPENDED": "Suspended",
+        "MISSING": "Not created",
+        "UNKNOWN": "Unavailable"
+      }
     }
   }
 }
