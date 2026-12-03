@@ -31,7 +31,7 @@ export function RunDetail() {
         meta={<RunStatusChip value={run.status} />}
         actions={<>
           {dataModes?.configured && !running(run.status) && !waiting && <GlassButton arrow={false} onClick={() => { retry.reset(); setConfirmPersonal(true); }}>{t('personal')}</GlassButton>}
-          {dataModes?.mock && run.privateRun && !running(run.status) && <GlassButton arrow={false} disabled={retry.isPending} onClick={() => rerun('mock')}>{t('useMock')}</GlassButton>}
+          {dataModes?.mock && (waiting || ['Passed', 'Failed', 'Error', 'Cancelled'].includes(run.status)) && <GlassButton arrow={false} disabled={retry.isPending} onClick={() => rerun('mock')}>{t('useMock')}</GlassButton>}
           <GlassButton component={RouterLink as any} to={`/runs/${id}/logs`}>{t('viewLogs')}</GlassButton>{run.prId && <GlassButton arrow={false} component={RouterLink as any} to={`/quality/${run.prId}/evidence`}>{t('prEvidence')}</GlassButton>}</>} />
       {run.status === 'Interrupted' && (
         <Alert severity="warning" sx={{ mb: 2, borderRadius: 1 }} data-screen="STA-03" action={<Button color="inherit" disabled={retry.isPending} onClick={() => run.privateRun ? setConfirmPersonal(true) : rerun('mock')}>{t('rerun')}</Button>}>
