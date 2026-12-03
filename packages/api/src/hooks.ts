@@ -18,6 +18,12 @@ export function useHas(permission: string) {
 }
 
 /** GET with react-query; the key is the URL so invalidation by prefix works. */
+/** What the runner accepts now; until the API answers (or if it cannot), assume synthetic data only. */
+export function useRunnerPolicy(): { configuredAllowed: boolean; message?: string | null } {
+  const q = useApi<{ configuredAllowed: boolean; message?: string | null }>('/v1/runbox/policy', { staleTime: 60_000 });
+  return q.data ?? { configuredAllowed: false };
+}
+
 export function useApi<T = any>(url: string | null, options?: Partial<UseQueryOptions<T, ApiError>>) {
   return useQuery<T, ApiError>({
     queryKey: [url], queryFn: ({ signal }) => api.get<T>(url!, signal), enabled: url !== null && (options?.enabled ?? true),

@@ -480,7 +480,8 @@
       "confirmHelp": "Use test URLs, accounts, and keys. The app may send requests to the configured services if the runner can reach them.",
       "cancel": "Cancel",
       "confirm": "Confirm and analyze",
-      "starting": "Opening Runbox…"
+      "starting": "Opening Runbox…",
+      "mockOnly": "For now the runner uses synthetic data only: no personal configuration or secret variables. If the project needs a connection that cannot be mocked, the run stops and says why."
     },
     "tabs": {
       "overview": "Overview",

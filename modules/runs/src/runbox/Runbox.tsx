@@ -109,7 +109,10 @@ function RunboxSession({ id }: { id: string | undefined }) {
     await act(async () => {
       if (!ended) await api.post(`/v1/runbox/${id}/stop`);
       const source = s.prId ? { prId: s.prId, solutionId: s.solutionId, draftVersion: s.draftVersion } : { repoId: s.repoId };
-      const r = await api.post<{ id: string }>('/v1/runbox', { ...source, dataMode: s.dataMode, confirm: configured });
+      // Personal configuration may be switched off since this session opened: reopen it with synthetic data then.
+      const allowed = configured ? (await api.get<{ configuredAllowed: boolean }>('/v1/runbox/policy').catch(() => ({ configuredAllowed: false }))).configuredAllowed : false;
+      const dataMode = configured && !allowed ? 'mock' : s.dataMode;
+      const r = await api.post<{ id: string }>('/v1/runbox', { ...source, dataMode, confirm: dataMode === 'configured' });
       navigate(`/runs/${r.id}/preview?tab=test`);
     });
   };

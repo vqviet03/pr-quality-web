@@ -480,7 +480,8 @@
       "confirmHelp": "Dùng URL, tài khoản và khóa của môi trường thử nghiệm. Ứng dụng chạy thử có thể gửi yêu cầu đến dịch vụ bạn cấu hình nếu runner có kết nối.",
       "cancel": "Hủy",
       "confirm": "Xác nhận và phân tích",
-      "starting": "Đang mở Runbox…"
+      "starting": "Đang mở Runbox…",
+      "mockOnly": "Tạm thời runner chỉ chạy với dữ liệu giả lập: không dùng cấu hình hay biến môi trường bí mật. Nếu dự án cần kết nối không giả lập được, lượt chạy sẽ dừng và nêu rõ lý do."
     },
     "tabs": {
       "overview": "Tổng quan",

@@ -2,7 +2,7 @@ import { Alert, Checkbox, FormControl, FormControlLabel, InputLabel, MenuItem, S
 import { useEffect, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { ErrorState, GlassButton, PageHeader, Section, StatusChip } from '@prq/ui';
-import { api, ApiError, useApi } from '@prq/api';
+import { api, ApiError, useApi, useRunnerPolicy } from '@prq/api';
 import { useTranslations } from '@prq/i18n';
 
 /** RUN-02 · /runs/new?pr= — pick configured scenarios, or open a Runbox to try things by hand. */
@@ -19,7 +19,8 @@ export function NewRun() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<ApiError | null>(null);
   useEffect(() => { setConfigured(false); if (project.data) setSelected(project.data.scenarios.filter((s: any) => s.enabled).map((s: any) => s.id)); }, [project.data]);
-  const privateRun = configured && project.data?.privateRuntimeInputs && project.data.repo.actions.includes('configure');
+  const policy = useRunnerPolicy();
+  const privateRun = policy.configuredAllowed && configured && project.data?.privateRuntimeInputs && project.data.repo.actions.includes('configure');
   const run = async () => { setBusy(true); setError(null); try { const r = await api.post<any>('/v1/runs', { prId, scenarioIds: selected, dataMode: privateRun ? 'configured' : 'mock', confirm: !!privateRun }); navigate(`/runs/${r.id}`); } catch (e) { setError(e as ApiError); } finally { setBusy(false); } };
   const runbox = async () => { setBusy(true); setError(null); try { const r = await api.post<any>('/v1/runbox', { prId }); navigate(`/runs/${r.id}/preview?tab=test`); } catch (e) { setError(e as ApiError); } finally { setBusy(false); } };
   const canOperate = project.data?.repo.actions.includes('runbox');
@@ -40,7 +41,7 @@ export function NewRun() {
             ))}
           </Stack>
           {!canOperate && <ErrorState error={{ code: 'action_denied', message: t('denied') }} />}
-          {canOperate && project.data.privateRuntimeInputs && project.data.repo.actions.includes('configure') &&
+          {canOperate && policy.configuredAllowed && project.data.privateRuntimeInputs && project.data.repo.actions.includes('configure') &&
             <FormControlLabel control={<Checkbox checked={configured} onChange={e => setConfigured(e.target.checked)} />} label={t('personal')} />}
           {privateRun && <Alert severity="info">{t('personalConfirm')}</Alert>}
           {error && <ErrorState error={error} />}
