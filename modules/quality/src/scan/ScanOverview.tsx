@@ -1,7 +1,7 @@
 import { Alert, Box, Checkbox, FormControl, FormControlLabel, InputLabel, LinearProgress, MenuItem, Radio, RadioGroup, Select, Stack, TextField, Typography } from '@mui/material';
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { AgentTrace, ErrorState, GlassButton, RowItem, RunStatusChip, Section, SecurityCoverage, SeverityChip, formatTime, shortSha } from '@prq/ui';
+import { AiContent, AgentTrace, ErrorState, GlassButton, RowItem, RunStatusChip, Section, SecurityCoverage, SeverityChip, formatTime, shortSha } from '@prq/ui';
 import { api, useApi, useTz, type ApiError } from '@prq/api';
 import { useTranslations } from '@prq/i18n';
 import { useScan } from './ScanLayout';
@@ -48,7 +48,7 @@ export function ScanOverview() {
               </Box>
             )}
             {running && !last.filesTotal && <LinearProgress />}
-            {last.summary && <Typography>{last.summary}</Typography>}
+            {last.summary && <AiContent text={last.summary} />}
             {last.statusDetail && <Alert severity={last.status === 'Completed' ? 'warning' : 'info'} sx={{ borderRadius: 1 }}>{last.statusDetail}</Alert>}
             {last.verificationDetail && <Alert severity="info" icon={false} sx={{ borderRadius: 1 }} data-testid="scan-verification">{ts('verification')}: {last.verificationDetail}</Alert>}
           </Stack>
@@ -138,7 +138,7 @@ export function ScanOverview() {
 
       <Section title={t('runs')}>
         {d.runs.length === 0 ? <Typography color="text.secondary">{t('noRuns')}</Typography> : d.runs.map((r: any) => (
-          <RowItem key={r.id} primary={r.summary ?? r.statusDetail ?? ''} secondary={t('runRow', { actor: r.actor, sha: shortSha(r.headSha), time: formatTime(r.createdAt, tz) })}
+          <RowItem key={r.id} primary={t('runRow', { actor: r.actor, sha: shortSha(r.headSha), time: formatTime(r.createdAt, tz) })} secondary={r.summary ? <AiContent variant="body2" text={r.summary} /> : r.statusDetail}
             trailing={<RunStatusChip value={r.status} />} />
         ))}
       </Section>

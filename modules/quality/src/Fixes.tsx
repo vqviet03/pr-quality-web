@@ -1,7 +1,7 @@
 import { Alert, Box, Button, Checkbox, Chip, FormControlLabel, Radio, RadioGroup, Step, StepLabel, Stepper, Table, TableBody, TableCell, TableHead, TableRow, TextField, Typography, Stack } from '@mui/material';
 import { useEffect, useState } from 'react';
 import { Link as RouterLink, Navigate, useNavigate, useParams, useSearchParams } from 'react-router-dom';
-import { AgentTrace, DiffView, ErrorState, ExternalLink, GlassButton, KeyValue, LoadingState, PageHeader, RowItem, RunStatusChip, Section, StatusChip, formatTime, shortSha } from '@prq/ui';
+import { AiContent, AgentTrace, DiffView, ErrorState, ExternalLink, GlassButton, KeyValue, LoadingState, PageHeader, RowItem, RunStatusChip, Section, StatusChip, formatTime, shortSha } from '@prq/ui';
 import { api, ApiError, useAction, useApi, useMe, useTz } from '@prq/api';
 import { useTranslations } from '@prq/i18n';
 import { usePr } from './PrLayout';
@@ -121,7 +121,7 @@ export function FixProgress() {
       <FixHeader s={s} code="FIX-02" title={s.solution.title || s.finding.title} />
       {err && <ErrorState error={err} />}
       <Section title={s.finding.code + ' · ' + s.finding.title}>
-        <Typography sx={{ whiteSpace: 'pre-wrap', mb: 1 }}>{s.solution.rationale}</Typography>
+        <AiContent text={s.solution.rationale} solution={s.solution.author.kind === 'ai'} sx={{ mb: 1 }} />
         <Typography variant="caption" color="text.secondary">{t('scopeRepo', { repo: pr.repo.fullName })}</Typography>
       </Section>
       <Section title={t('accept')}>

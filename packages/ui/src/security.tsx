@@ -1,3 +1,5 @@
+import type { ReactNode } from 'react';
+import { AiContent } from './ai-content';
 import { Box, Link, Stack, Typography } from '@mui/material';
 import { useTranslations } from '@prq/i18n';
 import { Section, KeyValue } from './layout';
@@ -22,7 +24,7 @@ function Point({ p, fileUrl }: { p: SecurityPoint; fileUrl?: (path: string, line
   return (
     <Box sx={{ overflowWrap: 'anywhere' }}>
       {href ? <Link href={href} target="_blank" rel="noopener noreferrer" sx={{ fontFamily: 'monospace' }}>{label}</Link> : <Box component="code">{label}</Box>}
-      {p.note ? <Typography component="span" variant="body2" color="text.secondary"> — {p.note}</Typography> : null}
+      {p.note ? <AiContent variant="body2" color="text.secondary" text={p.note} /> : null}
     </Box>
   );
 }
@@ -41,10 +43,10 @@ export function SecurityPanel({ detail, fileUrl }: { detail: SecurityDetail; fil
         ...(detail.ruleId ? [[t('rule'), <code key="r">{detail.ruleId}</code>] as [string, any]] : []),
         [t('source'), detail.source ? <Point key="s" p={detail.source} fileUrl={fileUrl} /> : '—'],
         [t('sink'), detail.sink ? <Point key="k" p={detail.sink} fileUrl={fileUrl} /> : '—'],
-        [t('attack'), detail.attack ?? '—'],
-        [t('preconditions'), detail.preconditions ?? '—'],
-        [t('fix'), detail.fix ?? '—'],
-        ...(detail.refutation ? [[t('check'), detail.refutation.replace(/^\w+:\s*/, '')] as [string, string]] : []),
+        [t('attack'), detail.attack ? <AiContent text={detail.attack} /> : '—'],
+        [t('preconditions'), detail.preconditions ? <AiContent text={detail.preconditions} /> : '—'],
+        [t('fix'), detail.fix ? <AiContent text={detail.fix} /> : '—'],
+        ...(detail.refutation ? [[t('check'), <AiContent text={detail.refutation.replace(/^\w+:\s*/, '')} />] as [string, ReactNode]] : []),
       ]} />
       {detail.trace.length > 0 && (
         <Box sx={{ mt: 1.5 }}>
@@ -80,7 +82,7 @@ export function SecurityCoverage({ report, checklist }: { report: SecurityReport
               <StatusChip tone={c.status === 'checked' ? 'success' : c.status === 'not_checked' ? 'warn' : 'neutral'} label={t(`status.${c.status}`)} />
               <Box sx={{ flex: '1 1 220px', minWidth: 0 }}>
                 <Typography variant="body2" sx={{ fontWeight: 600 }}>{item?.name ?? c.category}{item ? <Typography component="span" variant="caption" color="text.secondary"> · {item.cwe}</Typography> : null}</Typography>
-                {c.note && <Typography variant="caption" color="text.secondary" sx={{ overflowWrap: 'anywhere' }}>{c.note}</Typography>}
+                {c.note && <AiContent variant="caption" color="text.secondary" text={c.note} />}
               </Box>
             </Box>
           );
@@ -95,13 +97,13 @@ export function SecurityCoverage({ report, checklist }: { report: SecurityReport
       {report.boundaries.length > 0 && (
         <Box sx={{ mt: 1.5 }}>
           <Typography variant="subtitle2">{t('boundaries')}</Typography>
-          <Box component="ul" sx={{ m: 0, pl: 3 }}>{report.boundaries.map((b) => <li key={b}><Typography variant="body2" sx={{ overflowWrap: 'anywhere' }}>{b}</Typography></li>)}</Box>
+          <Box component="ul" sx={{ m: 0, pl: 3 }}>{report.boundaries.map((b) => <li key={b}><AiContent variant="body2" text={b} /></li>)}</Box>
         </Box>
       )}
       {report.rejected.length > 0 && (
         <Box sx={{ mt: 1.5 }} data-testid="security-rejected">
           <Typography variant="subtitle2">{t('rejected', { n: report.rejected.length })}</Typography>
-          <Box component="ul" sx={{ m: 0, pl: 3 }}>{report.rejected.map((r, i) => <li key={i}><Typography variant="body2" sx={{ overflowWrap: 'anywhere' }}>{r.title}{r.path ? ` (${r.path}${r.line ? `:${r.line}` : ''})` : ''} — {r.reason}</Typography></li>)}</Box>
+          <Box component="ul" sx={{ m: 0, pl: 3 }}>{report.rejected.map((r, i) => <li key={i}><Typography variant="body2" sx={{ overflowWrap: 'anywhere' }}>{r.title}{r.path ? ` (${r.path}${r.line ? `:${r.line}` : ''})` : ''}</Typography><AiContent variant="body2" text={r.reason} /></li>)}</Box>
         </Box>
       )}
     </Section>

@@ -1,7 +1,7 @@
 import { Box, Button, FormControl, InputLabel, Link, MenuItem, Select, Stack, TextField, Typography } from '@mui/material';
 import { useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { ErrorState, PageHeader, Section, StatusChip, formatTime } from '@prq/ui';
+import { AiContent, ErrorState, PageHeader, Section, StatusChip, formatTime } from '@prq/ui';
 import { api, ApiError, useApi, useLiveText, useTz } from '@prq/api';
 import { useTranslations } from '@prq/i18n';
 
@@ -50,8 +50,8 @@ export function AskPage() {
           {current?.status === 'failed'
             ? <Typography color="error">{t('answerFailed', { error: current.text })}</Typography>
             : current?.status === 'done'
-              ? <Typography sx={{ whiteSpace: 'pre-wrap' }}>{current.text}</Typography>
-              : <><Typography sx={{ whiteSpace: 'pre-wrap' }}>{live}</Typography><Typography variant="caption" color="text.secondary">{t('answering')}</Typography></>}
+              ? <AiContent text={current.text} />
+              : <><AiContent text={live} /><Typography variant="caption" color="text.secondary">{t('answering')}</Typography></>}
           {sources.length > 0 && (
             <Box component="ul" sx={{ pl: 2.5, mt: 1, mb: 0 }}>
               {sources.map((s, i) => (
@@ -66,7 +66,7 @@ export function AskPage() {
         {(history.data ?? []).map((m) => (
           <Box key={m.id} sx={{ mb: 1.25 }}>
             <Typography variant="caption" color="text.secondary">{m.role === 'user' ? t('you') : t('agent')} · {formatTime(m.createdAt, tz)}</Typography>
-            <Typography sx={{ whiteSpace: 'pre-wrap' }} color={m.status === 'failed' ? 'error' : undefined}>{m.status === 'answering' ? t('answering') : m.text}</Typography>
+            {m.role === 'agent' && m.status === 'done' ? <AiContent text={m.text} /> : <Typography sx={{ whiteSpace: 'pre-wrap' }} color={m.status === 'failed' ? 'error' : undefined}>{m.status === 'answering' ? t('answering') : m.text}</Typography>}
           </Box>
         ))}
       </Section>

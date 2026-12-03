@@ -1,6 +1,6 @@
 import { Alert, Box, Button, Collapse, Dialog, DialogActions, DialogContent, DialogTitle, Stack, Table, TableBody, TableCell, TableHead, TableRow, TextField, Typography } from '@mui/material';
 import { useState } from 'react';
-import { ErrorState, GlassButton, KeyValue, LoadingState, Section, StatusChip, formatTime } from '@prq/ui';
+import { AiContent, ErrorState, GlassButton, KeyValue, LoadingState, Section, StatusChip, formatTime } from '@prq/ui';
 import { useAction, useApi, useTz } from '@prq/api';
 import { useTranslations } from '@prq/i18n';
 
@@ -31,8 +31,10 @@ export function RunboxEnvSection({ repoId, canConfigure }: { repoId: string; can
       {d.status === 'none' && <Alert severity="info" sx={{ mb: 1.5 }}>{t('noneBody')}</Alert>}
       {d.codeError && d.status === 'code_error' && (
         <Alert severity="error" sx={{ mb: 1.5 }}>
-          <b>{t('codeError')}</b> {d.codeError.summary}{d.codeError.file ? ` · ${d.codeError.file}${d.codeError.line ? `:${d.codeError.line}` : ''}` : ''}
-          {d.codeError.suggestion && <Typography variant="caption" sx={{ display: 'block' }}>{t('suggestion', { text: d.codeError.suggestion })}</Typography>}
+          <b>{t('codeError')}</b>{d.codeError.file ? ` · ${d.codeError.file}${d.codeError.line ? `:${d.codeError.line}` : ''}` : ''}
+          <AiContent text={d.codeError.summary} />
+          <AiContent variant="body2" text={d.codeError.explanation} />
+          {d.codeError.suggestion && <AiContent variant="caption" text={t('suggestion', { text: d.codeError.suggestion })} />}
         </Alert>
       )}
       {d.configured && (
@@ -46,7 +48,7 @@ export function RunboxEnvSection({ repoId, canConfigure }: { repoId: string; can
           [t('env'), envNames.length ? envNames.map((k) => `${k}=${p.env[k]}`).join(' · ') : '—'],
           [t('secrets'), secretNames.length ? secretNames.map((k) => `${k} ← ${p.secretEnv[k]}`).join(' · ') : '—'],
           [t('routes'), (p.routes ?? []).join(', ')],
-          [t('notes'), p.notes ?? '—'],
+          [t('notes'), p.notes ? <AiContent text={p.notes} /> : '—'],
         ]} />
       )}
       {p.mocks?.length > 0 && (
@@ -58,7 +60,7 @@ export function RunboxEnvSection({ repoId, canConfigure }: { repoId: string; can
               {p.mocks.map((m: any) => [
                 <TableRow key={m.id} hover sx={{ cursor: 'pointer' }} onClick={() => setMockOpen(mockOpen === m.id ? null : m.id)}>
                   <TableCell><Typography variant="body2" sx={{ fontWeight: 600 }}>{m.name}</Typography><Typography variant="caption" sx={{ fontFamily: 'monospace' }}>{m.method} {m.path}</Typography></TableCell>
-                  <TableCell sx={{ minWidth: 220 }}><Typography variant="body2">{m.target === 'app-api' ? t('appApi') : m.target}</Typography><Typography variant="caption" color="text.secondary">{m.description}</Typography></TableCell>
+                  <TableCell sx={{ minWidth: 220 }}><Typography variant="body2">{m.target === 'app-api' ? t('appApi') : m.target}</Typography><AiContent variant="caption" color="text.secondary" text={m.description} /></TableCell>
                   <TableCell><Typography variant="caption">{(m.usedBy ?? []).join(', ') || '—'}</Typography></TableCell>
                   <TableCell><Typography variant="caption">{[t('defaultScenario', { status: m.status }), ...m.scenarios.map((s: any) => `${s.name} (${s.status})`)].join(' · ')}</Typography></TableCell>
                 </TableRow>,
@@ -84,7 +86,7 @@ export function RunboxEnvSection({ repoId, canConfigure }: { repoId: string; can
             <Stack key={i} direction="row" spacing={1} alignItems="baseline" sx={{ mb: 0.5 }}>
               <Typography variant="caption" color="text.secondary" sx={{ minWidth: 150 }}>{formatTime(h.at, tz)}</Typography>
               <StatusChip tone={h.ok ? 'success' : 'error'} label={t(`kind.${h.kind}` as any)} />
-              <Typography variant="body2">{h.summary}</Typography>
+              <AiContent variant="body2" text={h.summary} />
             </Stack>
           ))}
         </Box>
