@@ -1717,7 +1717,10 @@
         "explainer": "Questions and explanations",
         "fix_proposer": "Propose fixes, Runbox chat",
         "project_mapper": "Project map",
-        "runbox_env": "Runbox environments (setup, diagnosis, places to check)"
+        "runbox_env": "Runbox environments (setup, diagnosis, places to check)",
+        "security_reviewer": "Security review",
+        "security_refuter": "Security finding challenger",
+        "solution_checker": "Solution checker"
       },
       "tier": {
         "economy": "cheapest",

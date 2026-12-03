@@ -1717,7 +1717,10 @@
         "explainer": "Hỏi đáp và giải thích",
         "fix_proposer": "Đề xuất bản sửa, chat Runbox",
         "project_mapper": "Bản đồ dự án",
-        "runbox_env": "Môi trường Runbox (thiết lập, chẩn đoán, chỗ cần xem)"
+        "runbox_env": "Môi trường Runbox (thiết lập, chẩn đoán, chỗ cần xem)",
+        "security_reviewer": "Rà soát bảo mật",
+        "security_refuter": "Phản biện phát hiện bảo mật",
+        "solution_checker": "Agent kiểm tra giải pháp"
       },
       "tier": {
         "economy": "rẻ nhất",
