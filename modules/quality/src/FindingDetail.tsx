@@ -6,6 +6,7 @@ import { api, ApiError, useAction, useApi, useTz, useLiveText } from '@prq/api';
 import { useTranslations } from '@prq/i18n';
 import { usePr } from './PrLayout';
 import { RegenerateSolution, SolutionBody } from './SolutionBody';
+import { FindingStatusControl, FindingStatusHistory } from './FindingStatus';
 
 const TABS = [['overview'], ['code'], ['evidence'], ['solutions'], ['agent'], ['publish']] as const;
 
@@ -26,6 +27,7 @@ export function FindingDetail() {
         <Typography variant="h2" component="h2">{f.code} · {f.title}</Typography>
         <Typography variant="body2" color="text.secondary" sx={{ mb: 1 }}>{label} · {f.filePath ?? '—'}{f.line ? `:${f.line}` : ''} · commit {shortSha(f.commitSha)}</Typography>
         <Stack direction="row" spacing={0.75} useFlexGap flexWrap="wrap"><SeverityChip value={f.severity} /><VerificationChip value={f.verification} />{f.category === 'duplication' && <StatusChip tone="info" label={t('duplication')} title={t('duplicationHint')} />}{f.security?.cwe && <StatusChip tone="error" label={f.security.cwe.split(',')[0]} title={t('securityHint')} />}{f.stale && <StatusChip tone="neutral" label={t('staleAt', { sha: shortSha(pr.pr.headSha) })} />}</Stack>
+        <Box sx={{ mt: 1.5 }}><FindingStatusControl finding={f} canEdit={d.access.state === 'operate'} /></Box>
       </Section>
       <NavTabs value={tab} onChange={(v) => setParams({ tab: v })} label={t('tabs')} items={TABS.map(([k]) => ({ value: k, label: t(`tab.${k}`) }))} />
       {tab === 'overview' && <OverviewTab d={d} />}
@@ -55,6 +57,7 @@ function OverviewTab({ d }: { d: any }) {
         ...(f.gitThread ? [[t('thread'), f.gitThread === 'resolved' ? t('threadResolved') : t('threadOpen')] as [string, string]] : []),
       ]} />
     </Section>
+    <Section title={t('statusHistory')}><FindingStatusHistory findingId={f.id} /></Section>
     {f.security && <SecurityPanel detail={f.security} fileUrl={d.code?.webUrl ? (path: string, line: number) => path === d.code.path ? `${d.code.webUrl}#L${line}` : undefined : undefined} />}
     </>
   );
