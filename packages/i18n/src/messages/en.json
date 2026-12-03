@@ -913,7 +913,11 @@
       "status": {
         "fixing": "Fixing",
         "resolved": "Resolved",
-        "dismissed": "Dismissed"
+        "dismissed": "Dismissed",
+        "open": "Open",
+        "acknowledged": "Acknowledged",
+        "awaiting_review": "Awaiting review",
+        "ignored": "Ignored"
       },
       "duplication": "Copied code",
       "fixedAt": "Fixed in {sha}",
@@ -1011,7 +1015,8 @@
       "threadResolved": "resolved",
       "threadOpen": "open",
       "retry": "Retry",
-      "securityHint": "Security weakness; see the Security section below."
+      "securityHint": "Security weakness; see the Security section below.",
+      "statusHistory": "Status history"
     },
     "evidence": {
       "byCriterion": "By criterion",
@@ -1087,6 +1092,65 @@
       "openFindings": "Findings ({count})",
       "allFindings": "See all",
       "label": "Full scan of {branch}"
+    },
+    "findingStatus": {
+      "label": "Status",
+      "filter": "Status",
+      "readOnly": "You can only view.",
+      "status": {
+        "open": "Open",
+        "acknowledged": "Acknowledged",
+        "fixing": "Fixing",
+        "awaiting_review": "Awaiting review",
+        "resolved": "Resolved",
+        "ignored": "Ignored"
+      },
+      "filters": {
+        "unresolved": "Unresolved",
+        "all": "All",
+        "open": "Open",
+        "acknowledged": "Acknowledged",
+        "fixing": "Fixing",
+        "awaiting_review": "Awaiting review",
+        "resolved": "Resolved",
+        "ignored": "Ignored"
+      },
+      "reason": {
+        "not_a_bug": "Not a bug",
+        "accepted_risk": "Accepted risk",
+        "wont_fix": "Won't fix",
+        "duplicate": "Duplicate"
+      },
+      "reasonHint": {
+        "not_a_bug": "The AI was wrong; the code works as intended.",
+        "accepted_risk": "A real problem, acceptable in this context.",
+        "wont_fix": "A known problem we decided not to fix.",
+        "duplicate": "Another finding covers the same problem."
+      },
+      "reasonLabel": "Reason",
+      "note": "Note (optional)",
+      "cancel": "Cancel",
+      "ignoreConfirm": "Ignore",
+      "ignoreTitle": "Ignore {count, plural, one {# finding} other {# findings}}",
+      "ignoreBody": "Ignored findings leave the default list, are not raised again by later reviews and are not posted on Git. You can reopen them any time.",
+      "selectAll": "Select all",
+      "select": "Select {code}",
+      "selected": "{count} selected",
+      "selectHint": "Select findings to change their status together",
+      "actions": {
+        "acknowledge": "Acknowledge",
+        "resolve": "Mark resolved",
+        "ignore": "Ignore…",
+        "reopen": "Reopen"
+      },
+      "emptyUnresolved": "No unresolved findings",
+      "emptyUnresolvedBody": "{count} findings are resolved or ignored; choose \"All\" to see them.",
+      "by": {
+        "user": "{name}",
+        "review": "Review",
+        "git": "On Git",
+        "solution": "{name} (solution)"
+      }
     }
   },
   "fix": {

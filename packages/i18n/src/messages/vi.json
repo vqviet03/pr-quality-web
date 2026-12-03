@@ -912,8 +912,12 @@
       "stale": "Lỗi thời",
       "status": {
         "fixing": "Đang sửa",
-        "resolved": "Đã xử lý",
-        "dismissed": "Bỏ qua"
+        "resolved": "Đã giải quyết",
+        "dismissed": "Bỏ qua",
+        "open": "Chưa xử lý",
+        "acknowledged": "Đã xác nhận",
+        "awaiting_review": "Chờ duyệt",
+        "ignored": "Bỏ qua"
       },
       "duplication": "Code lặp",
       "fixedAt": "Đã sửa ở {sha}",
@@ -1011,7 +1015,8 @@
       "threadResolved": "đã resolve",
       "threadOpen": "đang mở",
       "retry": "Thử lại",
-      "securityHint": "Lỗ hổng bảo mật; xem phần Bảo mật bên dưới."
+      "securityHint": "Lỗ hổng bảo mật; xem phần Bảo mật bên dưới.",
+      "statusHistory": "Lịch sử trạng thái"
     },
     "evidence": {
       "byCriterion": "Theo tiêu chí",
@@ -1087,6 +1092,65 @@
       "openFindings": "Phát hiện ({count})",
       "allFindings": "Xem tất cả",
       "label": "Quét toàn bộ nhánh {branch}"
+    },
+    "findingStatus": {
+      "label": "Trạng thái xử lý",
+      "filter": "Trạng thái",
+      "readOnly": "Bạn chỉ có quyền xem.",
+      "status": {
+        "open": "Chưa xử lý",
+        "acknowledged": "Đã xác nhận",
+        "fixing": "Đang sửa",
+        "awaiting_review": "Chờ duyệt",
+        "resolved": "Đã giải quyết",
+        "ignored": "Bỏ qua"
+      },
+      "filters": {
+        "unresolved": "Chưa giải quyết",
+        "all": "Tất cả",
+        "open": "Chưa xử lý",
+        "acknowledged": "Đã xác nhận",
+        "fixing": "Đang sửa",
+        "awaiting_review": "Chờ duyệt",
+        "resolved": "Đã giải quyết",
+        "ignored": "Bỏ qua"
+      },
+      "reason": {
+        "not_a_bug": "Không phải lỗi",
+        "accepted_risk": "Chấp nhận rủi ro",
+        "wont_fix": "Không sửa",
+        "duplicate": "Trùng"
+      },
+      "reasonHint": {
+        "not_a_bug": "AI nhận định sai, code đúng như mong muốn.",
+        "accepted_risk": "Là lỗi thật nhưng chấp nhận được trong bối cảnh này.",
+        "wont_fix": "Biết là lỗi nhưng quyết định không sửa.",
+        "duplicate": "Đã có phát hiện khác nói cùng vấn đề."
+      },
+      "reasonLabel": "Lý do bỏ qua",
+      "note": "Ghi chú (không bắt buộc)",
+      "cancel": "Hủy",
+      "ignoreConfirm": "Bỏ qua",
+      "ignoreTitle": "Bỏ qua {count, plural, other {# phát hiện}}",
+      "ignoreBody": "Phát hiện bị bỏ qua không còn hiện ở danh sách mặc định, không bị các lượt review sau tạo lại và không được đăng lên Git. Có thể mở lại bất cứ lúc nào.",
+      "selectAll": "Chọn tất cả",
+      "select": "Chọn {code}",
+      "selected": "Đã chọn {count}",
+      "selectHint": "Chọn phát hiện để đổi trạng thái hàng loạt",
+      "actions": {
+        "acknowledge": "Xác nhận",
+        "resolve": "Đánh dấu đã giải quyết",
+        "ignore": "Bỏ qua…",
+        "reopen": "Mở lại"
+      },
+      "emptyUnresolved": "Không còn phát hiện chưa giải quyết",
+      "emptyUnresolvedBody": "{count} phát hiện đã giải quyết hoặc bỏ qua; chọn \"Tất cả\" để xem.",
+      "by": {
+        "user": "{name}",
+        "review": "Lượt review",
+        "git": "Trên Git",
+        "solution": "{name} (giải pháp)"
+      }
     }
   },
   "fix": {
