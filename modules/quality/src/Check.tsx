@@ -1,6 +1,6 @@
 import { Alert, Box, Button, FormControlLabel, LinearProgress, Stack, Switch, TextField, Typography } from '@mui/material';
 import { useState } from 'react';
-import { ErrorState, GlassButton, Section, StatusChip, formatTime } from '@prq/ui';
+import { AiContent, ErrorState, GlassButton, Section, StatusChip, formatTime } from '@prq/ui';
 import { api, useAction, useApi, useTz, type ApiError } from '@prq/api';
 import { useTranslations } from '@prq/i18n';
 import { CheckStage } from './Stage';
@@ -70,18 +70,18 @@ export function AgentCheck({ s, onChange }: { s: any; onChange: () => void }) {
             {!current && <StatusChip tone="warn" label={t('outdated')} />}
           </Stack>
           {c.status === 'Running' && <LinearProgress />}
-          {c.summary && <Typography>{c.summary}</Typography>}
-          {c.envNote && <Alert severity="warning" sx={{ borderRadius: 1 }}>{t('noApp', { reason: c.envNote })}</Alert>}
+          {c.summary && <AiContent text={c.summary} />}
+          {c.envNote && <Alert severity="warning" sx={{ borderRadius: 1 }}>{c.envNote}</Alert>}
 
           {(c.impacts ?? []).map((i: any) => (
             <Box key={i.id} data-testid={`impact-${i.id}`} sx={{ p: 1.5, border: '1px solid', borderColor: 'divider', borderRadius: 1 }}>
               <Stack direction="row" spacing={1} alignItems="center" useFlexGap flexWrap="wrap">
                 <StatusChip tone="neutral" label={t(`kind.${i.kind}` as any)} />
                 <Typography sx={{ fontWeight: 600, wordBreak: 'break-word' }}>{i.target}</Typography>
-                <StatusChip tone={tone(i.status)} label={t(`verdict.${i.status}` as any)} />
+                <StatusChip tone={tone(i.status)} label={i.status === 'pending' && c.status === 'Unverified' ? t('status.Unverified') : t(`verdict.${i.status}` as any)} />
               </Stack>
-              <Typography variant="body2" color="text.secondary" sx={{ mt: 0.5 }}>{i.why}</Typography>
-              {i.note && <Typography variant="body2" sx={{ mt: 0.5 }}>{i.note}</Typography>}
+              <Box sx={{ mt: 0.5, color: 'text.secondary' }}><AiContent text={i.why} /></Box>
+              {i.note && <Box sx={{ mt: 0.5 }}><AiContent text={i.note} /></Box>}
               {(i.before || i.after) && (
                 <Stack direction={{ xs: 'column', md: 'row' }} spacing={2} sx={{ mt: 1 }}>
                   <Shots label={t('before', { status: i.before ? t(`run.${i.before.status}` as any) : '—' })} ev={i.before} />
