@@ -36,6 +36,7 @@
       "Publishing": "Đang đăng",
       "Completed": "Hoàn tất",
       "Stale": "Lỗi thời",
+      "WaitingInput": "Chờ cấu hình",
       "Starting": "Đang khởi động",
       "Ready": "Sẵn sàng",
       "Restarting": "Khởi động lại",
@@ -459,6 +460,19 @@
     "seeAll": "Xem tất cả"
   },
   "projects": {
+    "trial": {
+      "open": "Chạy thử",
+      "title": "Chạy thử nhánh mặc định",
+      "dataMode": "Dữ liệu chạy thử",
+      "mock": "Tạo dữ liệu giả lập",
+      "configured": "Dùng cấu hình thử nghiệm",
+      "mockHelp": "Runbox Environment đọc mã nguồn, tạo mock phù hợp và thử khởi động app trong Runbox.",
+      "configuredHelp": "Runbox Environment sẽ hỏi bạn các biến cần thiết sau khi đọc dự án. Bạn có thể bổ sung từng đợt nếu lúc chạy phát hiện còn thiếu.",
+      "confirmHelp": "Dùng URL, tài khoản và khóa của môi trường thử nghiệm. Ứng dụng chạy thử có thể gửi yêu cầu đến dịch vụ bạn cấu hình nếu runner có kết nối.",
+      "cancel": "Hủy",
+      "confirm": "Xác nhận và phân tích",
+      "starting": "Đang mở Runbox…"
+    },
     "tabs": {
       "overview": "Tổng quan",
       "pulls": "Pull request",
@@ -1459,6 +1473,22 @@
     }
   },
   "runbox": {
+    "trial": {
+      "branch": "Chạy thử nhánh mặc định",
+      "backToProject": "Về dự án",
+      "title": "Cần cấu hình để chạy tiếp",
+      "hint": "Các giá trị chỉ dùng trong phiên chạy thử. Hãy dùng dữ liệu và khóa thử nghiệm.",
+      "reason": {
+        "example": "Khai báo trong mẫu cấu hình của dự án",
+        "profile": "Cần cho hồ sơ chạy thử",
+        "startup": "Phát hiện thiếu trong lúc khởi động"
+      },
+      "publicHint": "Biến công khai có thể xuất hiện trong trình duyệt. Chỉ điền giá trị công khai dùng để thử.",
+      "continue": "Cung cấp và chạy tiếp",
+      "sending": "Đang gửi…",
+      "retry": "Chạy lại",
+      "failed": "Không khởi động được ứng dụng."
+    },
     "opening": "Đang mở phiên Runbox…",
     "label": "PR #{pr}{solution} · Runbox riêng",
     "solution": " · Giải pháp {label}",
