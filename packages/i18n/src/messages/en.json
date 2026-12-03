@@ -1441,16 +1441,44 @@
   "runs": {
     "list": {
       "title": "Execution history",
-      "subtitle": "Verification runs on the server runner: build, test, Playwright and HTTP.",
+      "subtitle": "Every use of the runner: Runbox sessions, project trials, verification started by you or by agents (review, finding verification, solution checks) and environment setups.",
       "choose": "Choose verification scenarios",
       "pools": "Runner pools",
       "mySessions": "Your Runbox sessions",
       "solution": " · Solution {label}",
       "sessionMeta": "v{version} · {minutes} min left",
       "empty": "No runs yet",
-      "row": "{repo}{pr} · version {version}",
+      "row": "{type} · {repo}{pr}{version}",
       "rowMeta": "{by} · commit {sha} · {time}",
-      "passedCount": " · {passed}/{total} passed"
+      "passedCount": " · {passed}/{total} passed",
+      "type": "Type",
+      "outcome": "Outcome",
+      "meta": "{by} · {machine} · {start}{end}",
+      "until": " → {time}",
+      "running": " · running",
+      "noMachine": "no machine yet",
+      "notYours": "Someone else's session: visible in the history only.",
+      "types": {
+        "runbox": "Runbox",
+        "trial": "Project trial",
+        "run": "Verification",
+        "review": "Review agent",
+        "scan": "Finding verification",
+        "check": "Solution check",
+        "setup": "Environment setup"
+      },
+      "outcomes": {
+        "running": "Running",
+        "passed": "Passed",
+        "failed": "Failed / error",
+        "cancelled": "Cancelled",
+        "ended": "Ended"
+      },
+      "agents": {
+        "review": "Review agent",
+        "scan": "Finding verification agent",
+        "check": "Solution check agent"
+      }
     },
     "new": {
       "title": "Choose verification scenarios",
@@ -2467,7 +2495,7 @@
     },
     "runnerVm": {
       "title": "Runner VM (Runbox)",
-      "disabled": "No dedicated runner VM is enabled; Runbox runs on Cloud Run.",
+      "disabled": "No runner VM (Spot VM) is enabled. Set RUNNER_VM_ENABLED=true after running deploy/runner-vm/setup-gcp.sh.",
       "machine": "Machine",
       "state": "State",
       "usage": "Usage",
@@ -2490,7 +2518,11 @@
         "SUSPENDED": "Suspended",
         "MISSING": "Not created",
         "UNKNOWN": "Unavailable"
-      }
+      },
+      "active": "{active} running · {waiting} waiting",
+      "sessionsLabel": "Sessions at once",
+      "sessions": "{count} sessions",
+      "sessionsHint": "Sessions beyond this wait in line and show \"Waiting for the runner…\". On 2 vCPU/4 GB, 2 is recommended; more can slow installs and app starts."
     }
   }
 }

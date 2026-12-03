@@ -1441,16 +1441,44 @@
   "runs": {
     "list": {
       "title": "Lịch sử thực thi",
-      "subtitle": "Lượt kiểm chứng trên runner server: build, test, Playwright và HTTP.",
+      "subtitle": "Mọi lần dùng runner: phiên Runbox, chạy thử dự án, kiểm chứng do bạn hoặc agent (review, kiểm chứng phát hiện, kiểm tra giải pháp) và thiết lập môi trường.",
       "choose": "Chọn kịch bản kiểm chứng",
       "pools": "Cụm runner",
       "mySessions": "Phiên Runbox của bạn",
       "solution": " · Giải pháp {label}",
       "sessionMeta": "v{version} · còn {minutes} phút",
       "empty": "Chưa có lượt chạy",
-      "row": "{repo}{pr} · phiên bản {version}",
+      "row": "{type} · {repo}{pr}{version}",
       "rowMeta": "{by} · commit {sha} · {time}",
-      "passedCount": " · {passed}/{total} đạt"
+      "passedCount": " · {passed}/{total} đạt",
+      "type": "Loại",
+      "outcome": "Kết quả",
+      "meta": "{by} · {machine} · {start}{end}",
+      "until": " → {time}",
+      "running": " · đang chạy",
+      "noMachine": "chưa gán máy",
+      "notYours": "Phiên của người khác: chỉ xem được trong lịch sử.",
+      "types": {
+        "runbox": "Runbox",
+        "trial": "Chạy thử dự án",
+        "run": "Kiểm chứng",
+        "review": "Agent review",
+        "scan": "Kiểm chứng phát hiện",
+        "check": "Kiểm tra giải pháp",
+        "setup": "Thiết lập môi trường"
+      },
+      "outcomes": {
+        "running": "Đang chạy",
+        "passed": "Đạt",
+        "failed": "Lỗi / không đạt",
+        "cancelled": "Đã huỷ",
+        "ended": "Đã kết thúc"
+      },
+      "agents": {
+        "review": "Agent review",
+        "scan": "Agent kiểm chứng phát hiện",
+        "check": "Agent kiểm tra giải pháp"
+      }
     },
     "new": {
       "title": "Chọn kịch bản kiểm chứng",
@@ -2467,7 +2495,7 @@
     },
     "runnerVm": {
       "title": "Máy chạy thử (Runbox VM)",
-      "disabled": "Hệ thống chưa bật máy chạy thử riêng; Runbox chạy trên Cloud Run.",
+      "disabled": "Hệ thống chưa bật máy chạy thử (Spot VM). Đặt biến RUNNER_VM_ENABLED=true sau khi chạy deploy/runner-vm/setup-gcp.sh.",
       "machine": "Máy",
       "state": "Trạng thái",
       "usage": "Đang dùng",
@@ -2490,7 +2518,11 @@
         "SUSPENDED": "Tạm ngưng",
         "MISSING": "Chưa tạo",
         "UNKNOWN": "Không đọc được"
-      }
+      },
+      "active": "{active} phiên đang chạy · {waiting} phiên đang chờ",
+      "sessionsLabel": "Số phiên cùng lúc",
+      "sessions": "{count} phiên",
+      "sessionsHint": "Phiên vượt quá số này sẽ xếp hàng và hiện \"Đang chờ máy chạy thử…\". Máy 2 vCPU/4 GB: nên để 2; nhiều hơn có thể làm cài đặt và khởi động app chậm."
     }
   }
 }
