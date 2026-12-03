@@ -62,7 +62,9 @@
       "Checking": "Agent đang kiểm tra",
       "Checked": "Agent kiểm tra đạt",
       "CheckFailed": "Agent kiểm tra chưa đạt",
-      "Reworking": "Đang soạn giải pháp bổ sung"
+      "Reworking": "Đang soạn giải pháp bổ sung",
+      "NoChange": "Không cần sửa",
+      "NeedsClarification": "Cần làm rõ"
     },
     "pr": {
       "open": "Đang mở",
@@ -1123,7 +1125,15 @@
       "cancel": "Hủy",
       "noRequired": "Repository chưa có kịch bản bắt buộc: chấp nhận xong là có thể ghi Git.",
       "scopeRepo": "Phạm vi: chỉ repository {repo}. Không thể sửa file ngoài repository hoặc .git.",
-      "notChecked": "Chưa kiểm tra"
+      "notChecked": "Chưa kiểm tra",
+      "noCode": {
+        "Proposing": "AI đang soạn code cho giải pháp.",
+        "Reworking": "AI đang soạn giải pháp bổ sung.",
+        "ProposalFailed": "Chưa có code vì AI chưa đưa ra được giải pháp dùng được. Bấm Tạo lại giải pháp.",
+        "NoChange": "Không có code vì AI kết luận không cần sửa.",
+        "NeedsClarification": "Không có code vì cần làm rõ trước. Tạo lại giải pháp kèm hướng dẫn.",
+        "other": "Chưa có bản nháp code."
+      }
     },
     "diff": {
       "title": "Duyệt diff và kiểm thử",
@@ -1270,6 +1280,22 @@
       "placeholder": "Hỏi agent hoặc giao thêm việc…",
       "ask": "Hỏi",
       "giveTask": "Giao việc"
+    },
+    "body": {
+      "proposing": "AI đang soạn giải pháp…",
+      "failed": "AI chưa đưa ra được giải pháp dùng được",
+      "failedNoReason": "Không rõ lý do. Bấm Tạo lại giải pháp.",
+      "noChange": "AI không đề xuất sửa code",
+      "clarify": "Cần làm rõ trước khi sửa",
+      "cause": "Nguyên nhân",
+      "steps": "Cách sửa",
+      "files": "File thay đổi",
+      "testing": "Kiểm thử",
+      "regenerate": "Tạo lại giải pháp",
+      "guidance": "Hướng dẫn thêm cho AI (không bắt buộc)",
+      "regenerateGo": "Tạo lại",
+      "cancel": "Hủy",
+      "regenerateNote": "Giải pháp mới cần được chấp nhận và kiểm tra lại trước khi ghi Git."
     }
   },
   "runs": {

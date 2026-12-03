@@ -1,11 +1,12 @@
 import { Alert, Box, Button, Checkbox, Chip, FormControlLabel, Radio, RadioGroup, Step, StepLabel, Stepper, Table, TableBody, TableCell, TableHead, TableRow, TextField, Typography, Stack } from '@mui/material';
 import { useEffect, useState } from 'react';
 import { Link as RouterLink, Navigate, useNavigate, useParams, useSearchParams } from 'react-router-dom';
-import { AiContent, AgentTrace, DiffView, ErrorState, ExternalLink, GlassButton, KeyValue, LoadingState, PageHeader, RowItem, RunStatusChip, Section, StatusChip, formatTime, shortSha } from '@prq/ui';
+import { AgentTrace, DiffView, ErrorState, ExternalLink, GlassButton, KeyValue, LoadingState, PageHeader, RowItem, RunStatusChip, Section, StatusChip, formatTime, shortSha } from '@prq/ui';
 import { api, ApiError, useAction, useApi, useMe, useTz } from '@prq/api';
 import { useTranslations } from '@prq/i18n';
 import { usePr } from './PrLayout';
 import { AgentCheck } from './Check';
+import { RegenerateSolution, SolutionBody } from './SolutionBody';
 
 function useSolution(id?: string | null) {
   return useApi<any>(id ? `/v1/solutions/${id}` : null);
@@ -123,8 +124,9 @@ export function FixProgress() {
       <FixHeader s={s} code="FIX-02" title={s.solution.title || s.finding.title} />
       {err && <ErrorState error={err} />}
       <Section title={s.finding.code + ' · ' + s.finding.title}>
-        <AiContent text={s.solution.rationale} solution={s.solution.author.kind === 'ai'} sx={{ mb: 1 }} />
+        <SolutionBody s={s.solution} files={draft?.files.map((f: any) => f.path)} />
         <Typography variant="caption" color="text.secondary">{t('scopeRepo', { repo: pr.repo.fullName })}</Typography>
+        <RegenerateSolution s={s.solution} canEdit={can('ai_edit')} onDone={() => q.refetch()} />
       </Section>
       <Section title={t('accept')}>
         {s.solution.accepted ? <Typography data-testid="accepted">{t('acceptedBy', { name: s.solution.accepted.name, time: formatTime(s.solution.accepted.at, tz) })}</Typography> : (
@@ -139,6 +141,7 @@ export function FixProgress() {
         {can('edit_code') && draft && !editing && <Button size="small" onClick={() => setEditing(true)}>{t('editCode')}</Button>}
         {can('runbox') && <GlassButton size="small" onClick={openRunbox} disabled={!draft}>{t('openRunbox')}</GlassButton>}
         <Button size="small" component={RouterLink} to={`${base}/fixes/${fix}/diff`}>{t('viewDiff')}</Button></Stack>}>
+        {!draft && <Typography color="text.secondary" data-testid="no-code">{t(`noCode.${['Proposing', 'Reworking', 'ProposalFailed', 'NoChange', 'NeedsClarification'].includes(s.solution.status) ? s.solution.status : 'other'}` as any)}</Typography>}
         {editing ? <CodeEditor s={s} onDone={() => { setEditing(false); q.refetch(); }} />
           : draft?.files.map((f: any) => <DiffView key={f.path} path={f.path} language={f.language} lines={f.diff} beforeLabel={td('before', { sha: shortSha(draft.baseSha) })} afterLabel={td('after', { label: `${s.solution.label}·v${draft.version}` })} />)}
         {s.drafts.map((d: any) => (
