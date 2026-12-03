@@ -57,11 +57,11 @@
       "ReadyToPublish": "Chờ ghi Git",
       "Published": "Đã ghi Git",
       "NeedsRecheck": "Cần kiểm tra lại",
-      "Proposing": "AI đang đề xuất",
+      "Proposing": "Đang soạn bản sửa",
       "ProposalFailed": "Đề xuất lỗi",
-      "Checking": "Agent đang kiểm tra",
-      "Checked": "Agent kiểm tra đạt",
-      "CheckFailed": "Agent kiểm tra chưa đạt",
+      "Checking": "Đang kiểm tra bản sửa",
+      "Checked": "Đã kiểm tra",
+      "CheckFailed": "Kiểm tra chưa đạt",
       "Reworking": "Đang soạn giải pháp bổ sung",
       "NoChange": "Không cần sửa",
       "NeedsClarification": "Cần làm rõ"
@@ -136,7 +136,7 @@
         "stderr": "stderr",
         "http": "HTTP",
         "system": "Hệ thống",
-        "agent": "Agent"
+        "activity": "Hoạt động"
       },
       "latest": "Xuống dòng mới nhất"
     },
@@ -146,11 +146,16 @@
       "less": "Thu gọn bộ lọc"
     },
     "trace": {
-      "title": "Agent đã làm gì ({count} lượt)",
+      "title": "Nhật ký chi tiết",
       "kind": {
         "start": "Bắt đầu",
         "done": "Hoàn tất",
-        "error": "Lỗi"
+        "error": "Lỗi",
+        "tool": "Đã thực hiện",
+        "tool_running": "Đang thực hiện",
+        "tool_error": "Thực hiện thất bại",
+        "tool_cancelled": "Đã hủy công cụ",
+        "cancelled": "Đã hủy"
       },
       "tool": {
         "list_files": "Liệt kê file",
@@ -168,6 +173,27 @@
         "project_mapper": "Lập bản đồ dự án",
         "runbox_env": "Môi trường Runbox",
         "runner": "Chạy app trên runner"
+      },
+      "working": "Đang xử lý",
+      "progress": "{completed}/{total} đã xử lý",
+      "using": "Đang dùng {tool}",
+      "activity": {
+        "pr_reader": "Tôi đang đọc mô tả và yêu cầu của PR.",
+        "reviewer": "Tôi đang rà mã nguồn và đối chiếu những thay đổi.",
+        "verification_planner": "Tôi đang chọn kịch bản kiểm thử phù hợp.",
+        "security_reviewer": "Tôi đang rà các vấn đề bảo mật.",
+        "security_refuter": "Tôi đang đối chiếu bằng chứng cho từng phát hiện bảo mật.",
+        "fix_proposer": "Tôi đang đọc mã nguồn và chuẩn bị bản sửa.",
+        "solution_checker": "Tôi đang xác định phần cần kiểm tra.",
+        "explainer": "Tôi đang tra cứu và soạn câu trả lời.",
+        "project_mapper": "Tôi đang lập bản đồ cấu trúc và luồng nghiệp vụ.",
+        "runbox_env": "Tôi đang kiểm tra môi trường chạy thử.",
+        "runner": "Đang chạy kịch bản kiểm thử.",
+        "prepare_environment": "Tôi đang xác định lệnh cài đặt, lệnh chạy và dữ liệu thử.",
+        "diagnose_environment": "Tôi đang chẩn đoán lỗi khởi động.",
+        "guide_environment": "Tôi đang chọn các màn hình và luồng cần thử.",
+        "plan_solution": "Tôi đang xác định ảnh hưởng của bản sửa và viết kịch bản.",
+        "judge_solution": "Tôi đang đối chiếu kết quả trước và sau khi sửa."
       }
     },
     "security": {
@@ -556,13 +582,13 @@
       "failed": "Phân tích dự án trên nhánh {branch} lỗi: {error}. Bản hiện hành vẫn dùng được.",
       "unknown": "không rõ",
       "emptyTitle": "Chưa có bản đồ",
-      "emptyBody": "Bấm “Phân tích lại dự án” để agent đọc toàn bộ repository trên nhánh mặc định ({branch}) và phân tích cấu trúc, luồng.",
+      "emptyBody": "Bấm “Phân tích lại dự án” để Project Mapper đọc toàn bộ repository trên nhánh mặc định ({branch}) và phân tích cấu trúc, luồng.",
       "entryPoints": "Điểm vào",
       "history": "Lịch sử lập chỉ mục"
     },
     "runboxEnv": {
       "title": "Môi trường Runbox",
-      "hint": "Thiết lập một lần cho cả repository: AI đọc dự án để biết cách cài, build, chạy và cần mock API nào, chạy thử rồi lưu lại. Các phiên sau dùng luôn; lỗi môi trường được AI tự sửa, lỗi trong code thì được báo kèm gợi ý.",
+      "hint": "Runbox Environment đọc dự án, xác định cách cài đặt, build, chạy và tạo mock API. Các phiên sau dùng lại hồ sơ đã kiểm tra.",
       "status": {
         "none": "Chưa thiết lập",
         "setting_up": "Đang thiết lập",
@@ -570,7 +596,7 @@
         "failed": "Chưa chạy được",
         "code_error": "Lỗi trong code"
       },
-      "noneBody": "Môi trường sẽ được thiết lập tự động khi mở Runbox lần đầu, hoặc bấm Thiết lập bằng AI ngay bây giờ.",
+      "noneBody": "Môi trường sẽ được thiết lập tự động khi mở Runbox lần đầu, hoặc bấm Thiết lập môi trường ngay bây giờ.",
       "codeError": "Lỗi trong code:",
       "suggestion": "Gợi ý: {text}",
       "runner": "Runner",
@@ -599,8 +625,8 @@
       "scenarios": "Kịch bản",
       "appApi": "API backend của dự án",
       "defaultScenario": "mặc định ({status})",
-      "setup": "Thiết lập bằng AI",
-      "redo": "Thiết lập lại bằng AI",
+      "setup": "Thiết lập môi trường",
+      "redo": "Thiết lập lại",
       "settingUp": "Đang thiết lập…",
       "edit": "Sửa hồ sơ",
       "showLog": "Xem log lần chạy cuối",
@@ -610,7 +636,7 @@
         "setup": "Thiết lập",
         "start": "Khởi động",
         "repaired": "Đã sửa",
-        "doctor": "AI chẩn đoán",
+        "doctor": "Chẩn đoán",
         "manual": "Sửa tay"
       },
       "editTitle": "Sửa hồ sơ môi trường",
@@ -900,7 +926,7 @@
         "code": "Code & diff",
         "evidence": "Bằng chứng",
         "solutions": "Giải pháp",
-        "agent": "Agent",
+        "agent": "Explainer",
         "publish": "Ghi Git"
       },
       "staleAt": "Lỗi thời · PR đã ở {sha}",
@@ -931,7 +957,7 @@
       "openCi": "Mở CI",
       "artifacts": "Ảnh, trace và phản hồi HTTP",
       "logs": "Log theo lượt chạy",
-      "proposing": "Agent đang đề xuất phương án…",
+      "proposing": "Đang soạn phương án…",
       "solution": "Giải pháp {label} · {title}",
       "recommended": "Khuyến nghị",
       "recheck": "Cần kiểm tra lại",
@@ -948,7 +974,7 @@
       "othersNote": "Mặc định chỉ hiện phương án được đề xuất. Yêu cầu phương án khác để so sánh; mỗi phương án có định danh riêng.",
       "instruction": "Mô tả cách sửa mong muốn",
       "request": "Yêu cầu phương án",
-      "agentTitle": "Agent giải thích",
+      "agentTitle": "Explainer",
       "agentHint": "Hỏi vì sao phát hiện xảy ra, bằng chứng nằm ở đâu, hoặc yêu cầu đổi cách sửa.",
       "you": "Bạn",
       "agent": "Agent",
@@ -956,10 +982,10 @@
       "changeRequest": "Yêu cầu đổi cách sửa",
       "hypothesis": "Giả thuyết",
       "sending": "Bạn · đang gửi…",
-      "answering": "Agent đang trả lời…",
+      "answering": "Đang trả lời…",
       "newOption": "Tạo phương án mới",
       "changeNote": "Bạn muốn đổi cách sửa. Tạo phương án với định danh riêng để so sánh.",
-      "ask": "Hỏi agent về phát hiện này",
+      "ask": "Hỏi Explainer về phát hiện này",
       "send": "Gửi",
       "publishTitle": "Ghi Git",
       "publishDenied": "Cần quyền ghi Git hiện hành và quyền duyệt ghi Git để đưa bản sửa lên repository.",
@@ -967,12 +993,12 @@
       "solutionLine": "Giải pháp {label} · {title}",
       "publishConditions": "Xem điều kiện ghi Git",
       "proposingTitle": "Đang đề xuất phương án…",
-      "proposingNote": "AI đang đọc mã và soạn bản sửa. Trang tự cập nhật khi xong, bạn không cần tải lại.",
+      "proposingNote": "Đang đọc mã nguồn và soạn bản sửa. Trang sẽ tự cập nhật.",
       "proposalFailed": "Không tạo được phương án: {error}",
       "answerFailed": "Không trả lời được: {error}",
       "duplication": "Code lặp · phát hiện tự động",
       "duplicationHint": "So khớp dấu vân tay code với repository, không dùng AI.",
-      "aiSuggestion": "AI gợi ý",
+      "aiSuggestion": "Fix Proposer",
       "byUser": "Do {name} yêu cầu",
       "acceptedBy": "Đã chấp nhận: {name}",
       "comments": "{count} bình luận",
@@ -1066,7 +1092,7 @@
   "fix": {
     "steps": {
       "accept": "Chấp nhận",
-      "check": "Agent kiểm tra",
+      "check": "Kiểm tra",
       "approve": "Duyệt kết quả",
       "publish": "Ghi Git"
     },
@@ -1113,7 +1139,7 @@
       "step3": "Ghi Git",
       "confirm": "Xác nhận thao tác Git",
       "accept": "Bước 1 · Chấp nhận",
-      "notAccepted": "Chưa ai chấp nhận: đây là gợi ý của AI.",
+      "notAccepted": "Giải pháp này chưa được chấp nhận.",
       "acceptedBy": "{name} đã chấp nhận · {time}",
       "acceptBtn": "Chấp nhận giải pháp",
       "acceptDenied": "Cần quyền ghi Git để chấp nhận.",
@@ -1127,8 +1153,8 @@
       "scopeRepo": "Phạm vi: chỉ repository {repo}. Không thể sửa file ngoài repository hoặc .git.",
       "notChecked": "Chưa kiểm tra",
       "noCode": {
-        "Proposing": "AI đang soạn code cho giải pháp.",
-        "Reworking": "AI đang soạn giải pháp bổ sung.",
+        "Proposing": "Đang soạn bản sửa",
+        "Reworking": "Đang soạn bản sửa bổ sung.",
         "ProposalFailed": "Chưa có code vì AI chưa đưa ra được giải pháp dùng được. Bấm Tạo lại giải pháp.",
         "NoChange": "Không có code vì AI kết luận không cần sửa.",
         "NeedsClarification": "Không có code vì cần làm rõ trước. Tạo lại giải pháp kèm hướng dẫn.",
@@ -1200,10 +1226,10 @@
       "you": "Bạn"
     },
     "check": {
-      "title": "Agent kiểm tra bản sửa",
-      "trust": "Tin tưởng AI",
-      "intro": "Agent đọc phần đã sửa, đoán phần bị ảnh hưởng, tự chạy app và kiểm tra đúng các phần đó, sửa tiếp nếu chưa đạt. Bạn chỉ cần xem và duyệt.",
-      "trustOn": "Đang tin tưởng AI: agent làm liền các bước, kết quả đạt được tự duyệt; bạn vẫn xác nhận lần cuối trước khi ghi Git.",
+      "title": "Kiểm tra bản sửa",
+      "trust": "Tự duyệt kiểm tra đạt",
+      "intro": "Kiểm tra ảnh hưởng của bản sửa, chạy thử app và cập nhật bản sửa khi kiểm tra thất bại.",
+      "trustOn": "Kết quả đạt sẽ được tự duyệt. Bạn vẫn xác nhận trước khi ghi Git.",
       "start": "Kiểm tra",
       "again": "Kiểm tra lại",
       "stop": "Dừng",
@@ -1240,11 +1266,11 @@
       "approve": "Duyệt kết quả",
       "approveDenied": "Cần quyền chấp nhận giải pháp để duyệt.",
       "approved": "{name} đã duyệt kết quả lúc {time}.",
-      "approvedTrust": "Tự duyệt vì {name} tin tưởng AI.",
+      "approvedTrust": "Tự duyệt theo cài đặt của {name}.",
       "latent": "Rà lại vấn đề tiềm ẩn",
       "latentBusy": "Đang rà lại…",
-      "latentNone": "Agent rà lại và không thấy vấn đề tiềm ẩn.",
-      "latentFound": "Agent thấy {count} vấn đề tiềm ẩn:",
+      "latentNone": "Không phát hiện vấn đề tiềm ẩn.",
+      "latentFound": "Phát hiện {count} vấn đề tiềm ẩn:",
       "reworkNote": "Hướng sửa thêm (không bắt buộc)",
       "rework": "Làm lại với giải pháp bổ sung"
     },
@@ -1268,7 +1294,7 @@
       "runCommand": "Tôi chạy lệnh trên terminal: {name}.",
       "passed": "{target}: đạt.",
       "notPassed": "{target}: chưa đạt.",
-      "working": "Agent đang làm…",
+      "working": "Đang xử lý…",
       "prev": "Bước trước",
       "next": "Bước sau",
       "play": "Phát",
@@ -1277,12 +1303,12 @@
       "full": "Xem toàn bộ hội thoại",
       "less": "Thu gọn",
       "task": "Giao việc",
-      "placeholder": "Hỏi agent hoặc giao thêm việc…",
+      "placeholder": "Đặt câu hỏi hoặc giao thêm việc…",
       "ask": "Hỏi",
       "giveTask": "Giao việc"
     },
     "body": {
-      "proposing": "AI đang soạn giải pháp…",
+      "proposing": "Đang soạn giải pháp…",
       "failed": "AI chưa đưa ra được giải pháp dùng được",
       "failedNoReason": "Không rõ lý do. Bấm Tạo lại giải pháp.",
       "noChange": "AI không đề xuất sửa code",
@@ -1292,7 +1318,7 @@
       "files": "File thay đổi",
       "testing": "Kiểm thử",
       "regenerate": "Tạo lại giải pháp",
-      "guidance": "Hướng dẫn thêm cho AI (không bắt buộc)",
+      "guidance": "Hướng dẫn thêm cho Fix Proposer (không bắt buộc)",
       "regenerateGo": "Tạo lại",
       "cancel": "Hủy",
       "regenerateNote": "Giải pháp mới cần được chấp nhận và kiểm tra lại trước khi ghi Git."
@@ -1416,8 +1442,8 @@
     "collapse": "Thu gọn thanh bên",
     "expand": "Mở thanh bên",
     "activity": {
-      "title": "Hoạt động agent · trực tiếp",
-      "label": "Hoạt động agent",
+      "title": "Hoạt động trực tiếp",
+      "label": "Hoạt động",
       "none": "Chưa có hoạt động.",
       "hot": "cập nhật nóng",
       "restart": "khởi động lại",
@@ -1449,17 +1475,17 @@
         "env_hot_reload": "Cập nhật nóng xong · phiên bản v{version}",
         "env_failed": "Môi trường lỗi: {message}",
         "session_ended": "Phiên kết thúc",
-        "env_setup": "Lần đầu: AI đang thiết lập môi trường",
+        "env_setup": "Đang thiết lập môi trường lần đầu",
         "env_profile": "Đã thiết lập môi trường: {message}",
-        "env_diagnosing": "AI đang chẩn đoán lỗi khởi động",
-        "env_repaired": "AI đã sửa môi trường: {message}",
+        "env_diagnosing": "Đang chẩn đoán lỗi khởi động",
+        "env_repaired": "Đã sửa môi trường: {message}",
         "env_code_error": "Lỗi trong code: {message}",
         "env_unresolved": "Chưa sửa được: {message}"
       }
     },
     "chat": {
-      "title": "Chat với agent · Realtime",
-      "label": "Chat với agent",
+      "title": "Trao đổi với Fix Proposer",
+      "label": "Trao đổi với Fix Proposer",
       "sending": "Đang gửi…",
       "receiving": "Tin nhắn · Đang nhận phản hồi",
       "you": "Bạn",
@@ -1468,7 +1494,7 @@
       "answering": " · đang trả lời…",
       "viewDiff": "Xem diff {code}",
       "note": "Thay đổi áp dụng trong bản nháp của phiên. Có thể xem diff, thử lại hoặc hoàn tác.",
-      "field": "Nhắn với agent",
+      "field": "Nhắn với Fix Proposer",
       "placeholder": "Nhập yêu cầu sửa thử, thêm test hoặc mock…",
       "send": "Gửi",
       "replyFailed": "Không trả lời được. Thử lại sau ít phút; nếu vẫn lỗi, kiểm tra Quản trị → Nhà cung cấp AI."
@@ -1581,7 +1607,7 @@
       "show": "Hiện",
       "regenerate": "Gợi ý lại",
       "retry": "Thử lại",
-      "generating": "AI đang tìm các màn hình và API liên quan tới thay đổi…",
+      "generating": "Đang tìm màn hình và API liên quan…",
       "waiting": "Danh sách sẽ có khi ứng dụng chạy xong.",
       "failed": "Chưa tạo được danh sách.",
       "none": "Không tìm thấy chỗ nào cần xem.",
@@ -1621,7 +1647,7 @@
     "codeError": {
       "title": "Ứng dụng không chạy vì lỗi trong code",
       "unresolved": "Chưa khởi động được ứng dụng",
-      "askFix": "Nhờ AI sửa",
+      "askFix": "Nhờ Fix Proposer sửa",
       "suggestion": "Gợi ý: {text}",
       "prompt": "Sửa lỗi khởi động: {summary} {where}. {suggestion}"
     }
@@ -1752,7 +1778,7 @@
         "runbox_env": "Môi trường Runbox (thiết lập, chẩn đoán, chỗ cần xem)",
         "security_reviewer": "Rà soát bảo mật",
         "security_refuter": "Phản biện phát hiện bảo mật",
-        "solution_checker": "Agent kiểm tra giải pháp"
+        "solution_checker": "Kiểm tra giải pháp"
       },
       "tier": {
         "economy": "rẻ nhất",

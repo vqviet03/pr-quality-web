@@ -1,7 +1,7 @@
 import { Alert, Box, Button, Checkbox, Chip, FormControlLabel, Radio, RadioGroup, Step, StepLabel, Stepper, Table, TableBody, TableCell, TableHead, TableRow, TextField, Typography, Stack } from '@mui/material';
 import { useEffect, useState } from 'react';
 import { Link as RouterLink, Navigate, useNavigate, useParams, useSearchParams } from 'react-router-dom';
-import { AgentTrace, DiffView, ErrorState, ExternalLink, GlassButton, KeyValue, LoadingState, PageHeader, RowItem, RunStatusChip, Section, StatusChip, formatTime, shortSha } from '@prq/ui';
+import { AgentIdentity, AgentTrace, DiffView, ErrorState, ExternalLink, GlassButton, KeyValue, LoadingState, PageHeader, RowItem, RunStatusChip, Section, StatusChip, formatTime, shortSha } from '@prq/ui';
 import { api, ApiError, useAction, useApi, useMe, useTz } from '@prq/api';
 import { useTranslations } from '@prq/i18n';
 import { usePr } from './PrLayout';
@@ -33,7 +33,7 @@ function FixHeader({ s, code, title }: { s: any; code: string; title: string }) 
       <PageHeader code={code} title={title} subtitle={t('subtitle', { code: s.finding.code, title: s.finding.title, label: s.solution.label })}
         meta={<Stack direction="row" spacing={0.5} useFlexGap flexWrap="wrap">
           <RunStatusChip value={s.solution.status} />
-          <Chip size="small" color={s.solution.author.kind === 'ai' ? 'info' : 'default'} label={s.solution.author.kind === 'ai' ? tf('aiSuggestion') : tf('byUser', { name: s.solution.author.name })} />
+          {s.solution.author.kind === 'ai' ? <AgentIdentity role="fix_proposer" size={24} /> : <Chip size="small" label={tf('byUser', { name: s.solution.author.name })} />}
           {s.solution.accepted && <Chip size="small" color="success" label={tf('acceptedBy', { name: s.solution.accepted.name })} />}
           <Chip size="small" label={t('base', { sha: shortSha(s.drafts[0]?.baseSha ?? s.solution.baseSha) })} /><Chip size="small" label={t('head', { sha: shortSha(s.pr.headSha) })} />
         </Stack>} />
@@ -63,8 +63,10 @@ function Thread({ s, refetch, canComment }: { s: any; refetch: () => void; canCo
       <Stack spacing={1} sx={{ mb: 1.5 }} data-testid="solution-thread">
         {s.thread.map((c: any) => (
           <Box key={c.id} sx={{ p: 1.25, borderRadius: 1, bgcolor: c.kind === 'event' ? 'transparent' : 'action.hover', border: c.kind === 'event' ? '1px dashed' : 'none', borderColor: 'divider' }}>
-            <Typography variant="caption" color="text.secondary">{c.author} · {formatTime(c.createdAt, tz)}</Typography>
-            <Typography sx={{ whiteSpace: 'pre-wrap', fontStyle: c.kind === 'event' ? 'italic' : 'normal' }}>{c.kind === 'event' ? `${c.author} ${c.body}` : c.body}</Typography>
+            {c.agentRole === 'fix_proposer'
+              ? <AgentIdentity role="fix_proposer" size={24}><Typography component="span" variant="caption" color="text.secondary">{formatTime(c.createdAt, tz)}</Typography></AgentIdentity>
+              : <Typography variant="caption" color="text.secondary">{c.author} · {formatTime(c.createdAt, tz)}</Typography>}
+            <Typography sx={{ whiteSpace: 'pre-wrap', fontStyle: c.kind === 'event' ? 'italic' : 'normal' }}>{c.kind === 'event' && !c.agentRole ? `${c.author} ${c.body}` : c.body}</Typography>
           </Box>
         ))}
       </Stack>
@@ -158,7 +160,7 @@ export function FixProgress() {
       <Section title={t('step3')}><GlassButton data-testid="to-publish" disabled={!s.solution.accepted || !s.publishOptions.some((o: any) => o.available)} onClick={() => navigate(`${base}/fixes/${fix}/publish`)}>{t('confirm')}</GlassButton>
         {!s.publishOptions.some((o: any) => o.available) && <Typography variant="caption" color="text.secondary" display="block" sx={{ mt: 1 }}>{s.publishOptions[0]?.reason}</Typography>}
       </Section>
-      <AgentTrace subject={`solution:${s.solution.id}`} />
+      {!s.check && <AgentTrace subject={`solution:${s.solution.id}`} pendingRole={['Proposing', 'Reworking'].includes(s.solution.status) ? 'fix_proposer' : undefined} />}
       <Thread s={s} canComment={can('comment')} refetch={() => q.refetch()} />
     </>
   );

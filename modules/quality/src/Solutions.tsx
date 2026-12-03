@@ -1,6 +1,6 @@
 import { Stack, Typography } from '@mui/material';
 import { useNavigate } from 'react-router-dom';
-import { ErrorState, LoadingState, RowItem, RunStatusChip, Section, SeverityChip, StatusChip, formatTime } from '@prq/ui';
+import { AgentIdentity, ErrorState, LoadingState, RowItem, RunStatusChip, Section, SeverityChip, formatTime } from '@prq/ui';
 import { useApi, useTz } from '@prq/api';
 import { useTranslations } from '@prq/i18n';
 import { usePr } from './PrLayout';
@@ -22,8 +22,8 @@ export function SolutionsPage() {
       {q.data!.map((s) => (
         <RowItem key={s.id} onClick={() => navigate(`${base}/fixes/${s.id}`)}
           primary={`${s.finding?.code ?? ''} · ${s.label} · ${s.title || s.finding?.title || ''}`}
-          secondary={[s.author.kind === 'ai' ? tf('aiSuggestion') : tf('byUser', { name: s.author.name }), s.accepted ? t('accepted', { name: s.accepted.name }) : null, t('comments', { count: s.comments }), t('activity', { time: formatTime(s.lastActivity, tz) })].filter(Boolean).join(' · ')}
-          trailing={<Stack direction="row" spacing={0.5}>{s.finding && <SeverityChip value={s.finding.severity} />}{s.author.kind === 'ai' && !s.accepted && <StatusChip tone="info" label={tf('aiSuggestion')} />}<RunStatusChip value={s.status} /></Stack>} />
+          secondary={[s.author.kind === 'ai' ? null : tf('byUser', { name: s.author.name }), s.accepted ? t('accepted', { name: s.accepted.name }) : null, t('comments', { count: s.comments }), t('activity', { time: formatTime(s.lastActivity, tz) })].filter(Boolean).join(' · ')}
+          trailing={<Stack direction="row" spacing={0.5}>{s.finding && <SeverityChip value={s.finding.severity} />}{s.author.kind === 'ai' && <AgentIdentity role="fix_proposer" size={24} />}<RunStatusChip value={s.status} /></Stack>} />
       ))}
     </Section>
   );

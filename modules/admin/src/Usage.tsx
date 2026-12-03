@@ -1,6 +1,6 @@
 import { Box, Stack, Table, TableBody, TableCell, TableHead, TableRow, TextField, Typography } from '@mui/material';
 import { useEffect, useState } from 'react';
-import { ErrorState, GlassButton, LoadingState, PageHeader, Section, StatusChip, formatTime } from '@prq/ui';
+import { AgentIdentity, agentIdentities, ErrorState, GlassButton, LoadingState, PageHeader, Section, StatusChip, formatTime } from '@prq/ui';
 import { useFormatter, useTranslations } from '@prq/i18n';
 import { useAction, useApi, useTz } from '@prq/api';
 
@@ -46,7 +46,7 @@ export function UsagePage() {
       </Section>
       <Section title={t('agentRuns')}>
         <Box sx={{ overflowX: 'auto' }}><Table size="small"><TableHead><TableRow><TableCell>{t('time')}</TableCell><TableCell>{t('role')}</TableCell><TableCell>{t('providerModel')}</TableCell><TableCell>{t('prompt')}</TableCell><TableCell align="right">{t('inOut')}</TableCell><TableCell>{t('status')}</TableCell></TableRow></TableHead>
-          <TableBody>{d.agentRuns.map((r: any) => <TableRow key={r.id}><TableCell>{formatTime(r.createdAt, tz)}</TableCell><TableCell>{r.role}</TableCell><TableCell>{r.providerName} · {r.model}{r.fallbackFrom ? t('fallback', { from: r.fallbackFrom }) : ''}</TableCell><TableCell>{r.promptVersion}</TableCell><TableCell align="right">{r.inputTokens}/{r.outputTokens}</TableCell><TableCell>{r.status}{r.error ? ` · ${r.error}` : ''}</TableCell></TableRow>)}</TableBody></Table></Box>
+          <TableBody>{d.agentRuns.map((r: any) => <TableRow key={r.id}><TableCell>{formatTime(r.createdAt, tz)}</TableCell><TableCell>{Object.hasOwn(agentIdentities,r.role) ? <AgentIdentity role={r.role} size={24} /> : r.role}</TableCell><TableCell>{r.providerName} · {r.model}{r.fallbackFrom ? t('fallback', { from: r.fallbackFrom }) : ''}</TableCell><TableCell>{r.promptVersion}</TableCell><TableCell align="right">{r.inputTokens}/{r.outputTokens}</TableCell><TableCell>{r.status}{r.error ? ` · ${r.error}` : ''}</TableCell></TableRow>)}</TableBody></Table></Box>
       </Section>
     </>
   );

@@ -1,7 +1,7 @@
 import { Alert, Box, Button, Chip, Link, Stack, TextField, Typography } from '@mui/material';
 import { useEffect, useRef, useState } from 'react';
 import { Link as RouterLink, useNavigate, useParams, useSearchParams } from 'react-router-dom';
-import { AiContent, AgentTrace, SecurityPanel, CriterionChip, DiffView, EmptyState, ErrorState, ExternalLink, GlassButton, KeyValue, LoadingState, LogView, NavTabs, RunStatusChip, Section, SeverityChip, StatusChip, VerificationChip, formatTime, shortSha } from '@prq/ui';
+import { AgentIdentity, AiContent, AgentTrace, SecurityPanel, CriterionChip, DiffView, EmptyState, ErrorState, ExternalLink, GlassButton, KeyValue, LoadingState, LogView, NavTabs, RunStatusChip, Section, SeverityChip, StatusChip, VerificationChip, formatTime, shortSha } from '@prq/ui';
 import { api, ApiError, useAction, useApi, useTz, useLiveText } from '@prq/api';
 import { useTranslations } from '@prq/i18n';
 import { usePr } from './PrLayout';
@@ -135,8 +135,9 @@ function SolutionsTab({ d }: { d: any }) {
     <>
       {error && <ErrorState error={error} />}
       {q.data!.map((s) => (
-        <Section key={s.id} title={t('solution', { label: s.label, title: s.title || t('proposingTitle') })} actions={<Stack direction="row" spacing={0.5} useFlexGap flexWrap="wrap">{s.recommended && <StatusChip tone="success" label={t('recommended')} />}<StatusChip tone={s.author.kind === 'ai' ? 'info' : 'neutral'} label={s.author.kind === 'ai' ? t('aiSuggestion') : t('byUser', { name: s.author.name })} />{s.accepted && <StatusChip tone="success" label={t('acceptedBy', { name: s.accepted.name })} />}<RunStatusChip value={s.status} />{s.stale && <StatusChip tone="warn" label={t('recheck')} />}</Stack>}>
+        <Section key={s.id} title={t('solution', { label: s.label, title: s.title || t('proposingTitle') })} actions={<Stack direction="row" spacing={0.5} useFlexGap flexWrap="wrap">{s.recommended && <StatusChip tone="success" label={t('recommended')} />}{s.author.kind === 'ai' ? <AgentIdentity role="fix_proposer" size={24} /> : <StatusChip tone="neutral" label={t('byUser', { name: s.author.name })} />}{s.accepted && <StatusChip tone="success" label={t('acceptedBy', { name: s.accepted.name })} />}<RunStatusChip value={s.status} />{s.stale && <StatusChip tone="warn" label={t('recheck')} />}</Stack>}>
           <SolutionBody s={s} />
+          <AgentTrace subject={`solution:${s.id}`} pendingRole={s.status === 'Proposing' ? 'fix_proposer' : undefined} />
           <KeyValue items={[[t('scope'), s.scope.join(', ') || '—'], [t('acceptance'), s.acceptance.join('; ')], [t('draft'), s.draft ? t('draftValue', { version: s.draft.version, hash: s.draft.patchHash.slice(0, 12) }) : t('noDraft')]]} />
           {s.draft?.files.map((f: any) => <Box key={f.path} sx={{ mt: 1.5 }}><DiffView path={f.path} language={f.language} lines={f.diff} beforeLabel={t('before', { sha: shortSha(s.baseSha) })} afterLabel={t('after', { sha: s.label })} /></Box>)}
           <Stack direction="row" spacing={1} useFlexGap flexWrap="wrap" sx={{ mt: 1 }}>
@@ -164,7 +165,9 @@ function AgentTab({ d }: { d: any }) {
   const t = useTranslations('quality.finding');
   const navigate = useNavigate();
   const { data: pr, base } = usePr();
-  const msgs = useApi<any[]>(`/v1/findings/${d.finding.id}/agent`);
+  const msgs = useApi<any[]>(`/v1/findings/${d.finding.id}/agent`, {
+    refetchInterval: q => (q.state.data as any[])?.some(m => m.status === 'answering') ? 2000 : false,
+  });
   const [text, setText] = useState('');
   const [pending, setPending] = useState<string | null>(null);
   const [dismissed, setDismissed] = useState<string | null>(null);
@@ -184,18 +187,19 @@ function AgentTab({ d }: { d: any }) {
   };
   return (
     <>
-    <Section title={t('agentTitle')}>
+    <Section title={<AgentIdentity role="explainer" />}>
       <Box role="log" aria-live="polite" sx={{ maxHeight: 420, overflow: 'auto', mb: 1.5 }}>
         {(msgs.data ?? []).length === 0 && !pending && <Typography color="text.secondary">{t('agentHint')}</Typography>}
         {(msgs.data ?? []).map((m) => (
           <Box key={m.id} sx={(t) => ({ border: `1px solid ${t.palette.prq.line}`, borderRadius: 1, p: 1.25, mb: 1, bgcolor: m.role === 'user' ? 'background.default' : 'background.paper' })}>
-            <Typography variant="caption" color="text.secondary">{m.role === 'user' ? t('you') : t('agent')} · {formatTime(m.createdAt, tz)}</Typography>
+            {m.role === 'user' ? <Typography variant="caption" color="text.secondary">{t('you')} · {formatTime(m.createdAt, tz)}</Typography>
+              : <AgentIdentity role="explainer" size={24}><Typography variant="caption" color="text.secondary">{formatTime(m.createdAt, tz)}</Typography></AgentIdentity>}
             {m.role === 'agent' && m.kind && <StatusChip sx={{ ml: 1 }} tone={m.kind === 'conclusion' ? 'success' : m.kind === 'request_change' ? 'info' : 'warn'} label={m.kind === 'conclusion' ? t('conclusion') : m.kind === 'request_change' ? t('changeRequest') : t('hypothesis')} />}
             {m.role === 'agent' ? <AgentText m={m} /> : <Typography sx={{ whiteSpace: 'pre-wrap' }}>{m.text}</Typography>}
             {JSON.parse(m.sources || '[]').map((s: any, i: number) => <Typography key={i} variant="caption" sx={{ fontFamily: 'monospace', mr: 1 }}>{s.path}:{s.line}</Typography>)}
           </Box>
         ))}
-        {pending && <Box sx={{ p: 1.25, mb: 1 }}><Typography variant="caption" color="text.secondary">{t('sending')}</Typography><Typography>{pending}</Typography><Typography variant="caption" color="text.secondary">{t('answering')}</Typography></Box>}
+        {pending && <Box sx={{ p: 1.25, mb: 1 }}><Typography variant="caption" color="text.secondary">{t('sending')}</Typography><Typography>{pending}</Typography></Box>}
         <div ref={end} />
       </Box>
       {error && <ErrorState error={error} />}
@@ -209,7 +213,7 @@ function AgentTab({ d }: { d: any }) {
         <GlassButton onClick={send} disabled={!text.trim() || Boolean(pending) || !pr.access.actions.includes('ai_chat')}>{t('send')}</GlassButton>
       </Stack>
     </Section>
-    <AgentTrace subject={`finding:${d.finding.id}`} />
+    <AgentTrace subject={`finding:${d.finding.id}`} pendingRole={pending || lastAgent?.status === 'answering' ? 'explainer' : undefined} />
     </>
   );
 }
@@ -238,6 +242,6 @@ function AgentText({ m }: { m: any }) {
   const t = useTranslations('quality.finding');
   const live = useLiveText(m.status === 'answering' ? m.id : null);
   if (m.status === 'failed') return <Typography color="error" sx={{ whiteSpace: 'pre-wrap' }}>{t('answerFailed', { error: m.text })}</Typography>;
-  if (m.status === 'answering') return <><AiContent text={live} /><Typography variant="caption" color="text.secondary">{t('answering')}</Typography></>;
+  if (m.status === 'answering') return <AiContent text={live} />;
   return <AiContent text={m.text} />;
 }

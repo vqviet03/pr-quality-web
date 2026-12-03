@@ -1,7 +1,7 @@
 import { Alert, Box, Chip, Link, Stack, Tab, Tabs, Typography } from '@mui/material';
 import ArrowForward from '@mui/icons-material/ArrowForward';
 import { useParams, useSearchParams } from 'react-router-dom';
-import { AiContent, EmptyState, ErrorState, GlassButton, LoadingState, PageHeader, RunStatusChip, Section, StatusChip, formatTime, shortSha } from '@prq/ui';
+import { AgentTrace, AiContent, EmptyState, ErrorState, GlassButton, LoadingState, PageHeader, RunStatusChip, Section, StatusChip, formatTime, shortSha } from '@prq/ui';
 import { useAction, useApi, useTz } from '@prq/api';
 import { RepoTabs } from './common';
 import { useTranslations } from '@prq/i18n';
@@ -43,7 +43,7 @@ export function MapPage() {
   const [params, setParams] = useSearchParams();
   const tab = params.get('section') ?? 'structure';
   const detail = useApi<any>(`/v1/projects/${id}`);
-  const map = useApi<any>(`/v1/projects/${id}/map`);
+  const map = useApi<any>(`/v1/projects/${id}/map`, { refetchInterval: q => ['Queued', 'Indexing'].includes((q.state.data as any)?.pending?.status) ? 2000 : false });
   const refresh = useAction<{ branch?: string }>('post', `/v1/projects/${id}/map/refresh`, [`/v1/projects/${id}/map`]);
   if (map.isLoading || detail.isLoading) return <LoadingState />;
   if (map.error) return <><PageHeader code="GIT-06" title={t('title')} /><ErrorState error={map.error} /></>;
@@ -58,6 +58,7 @@ export function MapPage() {
         actions={<GlassButton onClick={() => refresh.mutate({})} disabled={refresh.isPending || pending?.status === 'Indexing'}>{t('refresh')}</GlassButton>} />
       <RepoTabs id={id!} canConfigure={detail.data.repo.actions.includes('configure')} />
       {pending && pending.status !== 'Failed' && <Alert severity="info" sx={{ mb: 2, borderRadius: 1 }} data-testid="map-pending">{t('pending', { branch: pending.branch, sha: shortSha(pending.commitSha), state: pending.status === 'Queued' ? t('stateQueued') : t('stateIndexing') })}</Alert>}
+      <AgentTrace subject={`map:${id}`} pendingRole={['Queued', 'Indexing'].includes(pending?.status) ? 'project_mapper' : undefined} />
       {pending?.status === 'Failed' && <ErrorState error={{ code: 'map_failed', message: t('failed', { branch: pending.branch, sha: shortSha(pending.commitSha), error: pending.error ?? t('unknown') }) }} onRetry={() => refresh.mutate({})} />}
       {refresh.error && <ErrorState error={refresh.error} />}
       {!current ? <EmptyState title={t('emptyTitle')} description={t('emptyBody', { branch: detail.data.repo.defaultBranch })} /> : (

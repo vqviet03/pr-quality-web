@@ -1,6 +1,6 @@
 import { Alert, Box, Button, Collapse, Dialog, DialogActions, DialogContent, DialogTitle, Stack, Table, TableBody, TableCell, TableHead, TableRow, TextField, Typography } from '@mui/material';
 import { useState } from 'react';
-import { AiContent, ErrorState, GlassButton, KeyValue, LoadingState, Section, StatusChip, formatTime } from '@prq/ui';
+import { AgentIdentity, AgentTrace, AiContent, ErrorState, GlassButton, KeyValue, LoadingState, Section, StatusChip, formatTime } from '@prq/ui';
 import { useAction, useApi, useTz } from '@prq/api';
 import { useTranslations } from '@prq/i18n';
 
@@ -80,6 +80,7 @@ export function RunboxEnvSection({ repoId, canConfigure }: { repoId: string; can
         </Stack>
       )}
       {[setup, save].map((a, i) => a.error && <ErrorState key={i} error={a.error} />)}
+      <AgentTrace subject={`runbox_env:${repoId}`} pendingRole={d.status === 'setting_up' ? 'runbox_env' : undefined} />
       <Collapse in={showLog}><Box component="pre" sx={{ mt: 1, p: 1, bgcolor: '#0b1626', color: '#e6eef8', borderRadius: 1, fontSize: 12, maxHeight: 300, overflow: 'auto', whiteSpace: 'pre-wrap' }}>{d.log}</Box></Collapse>
       {d.history?.length > 0 && (
         <Box sx={{ mt: 2 }}>
@@ -88,7 +89,10 @@ export function RunboxEnvSection({ repoId, canConfigure }: { repoId: string; can
             <Stack key={i} direction="row" spacing={1} alignItems="baseline" sx={{ mb: 0.5 }}>
               <Typography variant="caption" color="text.secondary" sx={{ minWidth: 150 }}>{formatTime(h.at, tz)}</Typography>
               <StatusChip tone={h.ok ? 'success' : 'error'} label={t(`kind.${h.kind}` as any)} />
-              <AiContent variant="body2" text={h.summary} />
+              <Box sx={{ minWidth: 0 }}>
+                {['setup', 'doctor'].includes(h.kind) && <AgentIdentity role="runbox_env" size={24} />}
+                <AiContent variant="body2" text={h.summary} />
+              </Box>
             </Stack>
           ))}
         </Box>

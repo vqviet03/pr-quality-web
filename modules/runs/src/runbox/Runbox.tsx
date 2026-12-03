@@ -6,6 +6,7 @@ import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { AgentTrace, DiffView, ErrorState, GlassButton, KeyValue, LoadingState, LogView, RunStatusChip, StatusChip, useIsMobile, shortSha, type LogLine } from '@prq/ui';
 import { api, ApiError, useApi, useRunboxEvents, useTz } from '@prq/api';
 import { useTranslations } from '@prq/i18n';
+import { chatFrom } from './model';
 import { ActivityPanel, ChatPanel, EnvPanel } from './Panels';
 import { HttpTool, TerminalTool, WebTool } from './Tools';
 import { CodeErrorAlert, GuideCard, MocksTab, type GuideTarget } from './Guide';
@@ -160,7 +161,8 @@ function RunboxSession({ id }: { id: string | undefined }) {
             onUseRequest={(r) => { setPrefill({ ...r }); setParams({ tab: 'test', tool: 'http' }); }} />}
           {tab === 'data' && <MocksTab sessionId={id!} ready={envStatus === 'Ready'} refreshKey={mockVersion} />}
           {tab === 'logs' && <Logs events={events} />}
-          <AgentTrace subject={`runbox:${id}`} />
+          <AgentTrace subject={`runbox:${id}`} defaultOpen={tab === 'logs'}
+            pendingRole={['Starting', 'Restarting'].includes(envStatus) ? 'runbox_env' : chatFrom(events).typing ? 'fix_proposer' : undefined} />
           {tab === 'config' && settings && <Config cfg={cfg} s={s} settings={settings} saveSettings={saveSettings} />}
           {mobile && (
             <Box sx={{ mt: 2 }}>
@@ -230,8 +232,8 @@ function Logs({ events }: { events: any[] }) {
     if (e.type === 'log') return [{ id: e.seq, source: e.payload.source, level: e.payload.level, text: e.payload.text, scenario: e.payload.scenario, version: `v${e.version}` }];
     if (e.type === 'terminal.output') return [{ id: e.seq, source: e.payload.stream, level: e.payload.stream === 'stderr' ? 'warn' : 'info', text: `[terminal] ${e.payload.text}`, version: `v${e.version}` }];
     if (e.type === 'http.exchange') return [{ id: e.seq, source: 'http', level: e.payload.response.status >= 400 ? 'warn' : 'info', text: `${e.payload.request.method} ${e.payload.request.path} → ${e.payload.response.status} (${e.payload.response.timeMs} ms)`, version: `v${e.version}` }];
-    if (e.channel === 'env' && e.type.startsWith('env.')) return [{ id: e.seq, source: 'system', level: ['env.failed', 'env.code_error', 'env.unresolved'].includes(e.type) ? 'error' : e.type === 'env.repaired' ? 'warn' : 'info', text: e.payload.message ?? e.type, version: `v${e.version}` }];
-    if (e.channel === 'activity') return [{ id: e.seq, source: 'agent', level: e.payload.status === 'failed' ? 'error' : 'info', text: `${e.type} ${e.payload.name ?? e.payload.title ?? e.payload.path ?? ''} ${e.payload.status ?? ''}`, version: `v${e.version}` }];
+    if (e.channel === 'env' && e.type.startsWith('env.')) return [{ id: e.seq, source: 'system', agentRole: ['env.setup', 'env.profile', 'env.diagnosing', 'env.repaired', 'env.code_error'].includes(e.type) ? 'runbox_env' : undefined, level: ['env.failed', 'env.code_error', 'env.unresolved'].includes(e.type) ? 'error' : e.type === 'env.repaired' ? 'warn' : 'info', text: e.payload.message ?? e.type, version: `v${e.version}` }];
+    if (e.channel === 'activity') return [{ id: e.seq, source: 'activity', agentRole: e.type.startsWith('agent.') ? 'fix_proposer' : e.type.startsWith('guide.') ? 'runbox_env' : undefined, level: e.payload.status === 'failed' ? 'error' : 'info', text: `${e.type} ${e.payload.tool ?? e.payload.name ?? e.payload.title ?? e.payload.path ?? ''} ${e.payload.status ?? ''}`, version: `v${e.version}` }];
     return [];
   }
   return <Card sx={{ p: 1.75 }}><Typography variant="h3" component="h2" sx={{ mb: 1 }}>{t('title')}</Typography><LogView lines={lines} height={520} empty={t('empty')} timeZone={tz} /></Card>;

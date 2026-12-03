@@ -1,6 +1,6 @@
-import { Alert, Box, Button, FormControlLabel, LinearProgress, Stack, Switch, TextField, Typography } from '@mui/material';
+import { Alert, Box, Button, FormControlLabel, Stack, Switch, TextField, Typography } from '@mui/material';
 import { useState } from 'react';
-import { AiContent, ErrorState, GlassButton, Section, StatusChip, formatTime } from '@prq/ui';
+import { AgentIdentity, AgentTrace, AiContent, ErrorState, GlassButton, Section, StatusChip, formatTime } from '@prq/ui';
 import { api, useAction, useApi, useTz, type ApiError } from '@prq/api';
 import { useTranslations } from '@prq/i18n';
 import { CheckStage } from './Stage';
@@ -48,7 +48,7 @@ export function AgentCheck({ s, onChange }: { s: any; onChange: () => void }) {
   const failing = (c?.impacts ?? []).filter((i: any) => i.status === 'fail');
   const issues = c?.latent?.issues ?? [];
   return (
-    <Section title={t('title')} actions={
+    <Section title={<AgentIdentity role="solution_checker"><Typography component="span" variant="body2" color="text.secondary">{t('title')}</Typography></AgentIdentity>} actions={
       <FormControlLabel control={<Switch size="small" checked={Boolean(q.data?.trustAi)} onChange={(e) => run(() => api.put('/v1/fix-settings', { trustAi: e.target.checked }))} inputProps={{ 'data-testid': 'trust-ai' } as any} />}
         label={<Typography variant="body2">{t('trust')}</Typography>} />}>
       <Typography variant="body2" color="text.secondary" sx={{ mb: 1.5 }}>{q.data?.trustAi ? t('trustOn') : t('intro')}</Typography>
@@ -69,7 +69,8 @@ export function AgentCheck({ s, onChange }: { s: any; onChange: () => void }) {
             <Typography variant="body2" color="text.secondary">{t('meta', { version: c.draftVersion, round: c.round, max: c.maxRounds, time: formatTime(c.updatedAt, tz) })}</Typography>
             {!current && <StatusChip tone="warn" label={t('outdated')} />}
           </Stack>
-          {c.status === 'Running' && <LinearProgress />}
+          <AgentTrace subject={`solution:${id}`} pendingRole={['Proposing', 'Reworking'].includes(s.solution.status) || c.status === 'Running' && c.stage === 'fix' ? 'fix_proposer' : c.status === 'Running' ? c.stage === 'env' ? 'runbox_env' : c.stage === 'run' ? 'runner' : 'solution_checker' : undefined}
+            pendingMessage={c.log?.filter((l: any) => l.caption).at(-1)?.caption} />
           {c.summary && <AiContent text={c.summary} />}
           {c.envNote && <Alert severity="warning" sx={{ borderRadius: 1 }}>{c.envNote}</Alert>}
 

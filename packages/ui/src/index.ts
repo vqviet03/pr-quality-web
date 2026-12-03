@@ -6,3 +6,5 @@ export * from './code';
 export * from './trace';
 export * from './security';
 export * from './ai-content';
+export * from './agent-activity';
+export * from './agent-identities';

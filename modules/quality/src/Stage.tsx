@@ -1,6 +1,6 @@
 import { Box, Button, IconButton, Stack, TextField, Typography } from '@mui/material';
 import { useEffect, useMemo, useState } from 'react';
-import { AiContent, DiffView } from '@prq/ui';
+import { AgentActivity, AgentIdentity, AiContent, DiffView } from '@prq/ui';
 import { api } from '@prq/api';
 import { useTranslations } from '@prq/i18n';
 
@@ -95,7 +95,7 @@ export function CheckStage({ check, draft, solutionId, canAsk, canTask, onChange
   const [playing, setPlaying] = useState(true);
   const [full, setFull] = useState(false);
   const [text, setText] = useState('');
-  const [busy, setBusy] = useState(false);
+  const [busy, setBusy] = useState<"question" | "task" | null>(null);
   const live = check?.status === 'Running';
   // While the agent works, follow the newest scene; otherwise play through and stop at the end.
   useEffect(() => { if (live) setN(Math.max(0, scenes.length - 1)); }, [live, scenes.length]);
@@ -107,8 +107,8 @@ export function CheckStage({ check, draft, solutionId, canAsk, canTask, onChange
   const s = scenes[Math.min(n, scenes.length - 1)];
   const send = async (task: boolean) => {
     if (!text.trim()) return;
-    setBusy(true);
-    try { await api.post(`/v1/solutions/${solutionId}/check/ask`, { text: text.trim(), task }); setText(''); setFull(true); onChange(); } finally { setBusy(false); }
+    setBusy(task ? "task" : "question");
+    try { await api.post(`/v1/solutions/${solutionId}/check/ask`, { text: text.trim(), task }); setText(''); setFull(true); onChange(); } finally { setBusy(null); }
   };
   const chat = (check?.log ?? []).filter((l: any) => full || l.kind === 'user' || l.kind === 'agent' || l.kind === 'task');
   return (
@@ -138,17 +138,20 @@ export function CheckStage({ check, draft, solutionId, canAsk, canTask, onChange
           {chat.map((l: any, i: number) => (
             <Box key={i} sx={{ alignSelf: l.kind === 'user' || l.kind === 'task' ? 'flex-end' : 'flex-start', maxWidth: '92%', px: 1.25, py: 0.75, borderRadius: 1.5,
               bgcolor: l.kind === 'user' || l.kind === 'task' ? 'primary.main' : 'action.hover', color: l.kind === 'user' || l.kind === 'task' ? 'primary.contrastText' : 'text.primary' }}>
+              {l.kind !== 'user' && l.kind !== 'task' && <AgentIdentity size={22}
+                role={l.kind === 'agent' ? 'explainer' : l.kind === 'fix' || l.kind === 'draft' ? 'fix_proposer' : l.kind === 'env' ? 'runbox_env' : l.kind === 'run' ? 'runner' : 'solution_checker'} />}
               {l.kind === 'agent' ? <AiContent text={l.text} /> : <Typography variant="body2" sx={{ whiteSpace: 'pre-wrap' }}>{l.kind === 'task' ? `${t('task')}: ` : ''}{l.caption && l.kind !== 'user' && l.kind !== 'task' ? <b>{l.caption} </b> : null}{l.caption && l.kind !== 'user' && l.kind !== 'task' ? <span style={{ opacity: 0.75 }}>· {l.text}</span> : l.text}</Typography>}
             </Box>
           ))}
         </Box>
       )}
+      {busy === "question" && <AgentActivity role="explainer" busy />}
       {(canAsk || canTask) && (
         <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1} sx={{ mt: 1 }}>
           <TextField size="small" fullWidth placeholder={t('placeholder')} value={text} onChange={(e) => setText(e.target.value)} inputProps={{ maxLength: 2000, 'data-testid': 'stage-input' }}
             onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); void send(false); } }} />
-          {canAsk && <Button data-testid="stage-ask" variant="contained" disabled={busy || !text.trim()} onClick={() => send(false)}>{t('ask')}</Button>}
-          {canTask && <Button data-testid="stage-task" disabled={busy || !text.trim()} onClick={() => send(true)}>{t('giveTask')}</Button>}
+          {canAsk && <Button data-testid="stage-ask" variant="contained" disabled={Boolean(busy) || !text.trim()} onClick={() => send(false)}>{t('ask')}</Button>}
+          {canTask && <Button data-testid="stage-task" disabled={Boolean(busy) || !text.trim()} onClick={() => send(true)}>{t('giveTask')}</Button>}
         </Stack>
       )}
     </Box>

@@ -1,6 +1,6 @@
 import { Alert, Box, Button, Stack, Typography } from '@mui/material';
 import { Link as RouterLink, useNavigate, useParams } from 'react-router-dom';
-import { ErrorState, GlassButton, KeyValue, LoadingState, LogView, PageHeader, RunStatusChip, Section, StatusChip, formatTime, shortSha } from '@prq/ui';
+import { AgentTrace, ErrorState, GlassButton, KeyValue, LoadingState, LogView, PageHeader, RunStatusChip, Section, StatusChip, formatTime, shortSha } from '@prq/ui';
 import { api, useAction, useApi, useTz } from '@prq/api';
 import { useTranslations } from '@prq/i18n';
 
@@ -13,7 +13,7 @@ export function RunDetail() {
   const navigate = useNavigate();
   const t = useTranslations('runs.detail');
   const ts = useTranslations('status.run');
-  const q = useApi<any>(`/v1/runs/${id}`);
+  const q = useApi<any>(`/v1/runs/${id}`, { refetchInterval: q => running((q.state.data as any)?.run?.status) ? 2000 : false });
   const retry = useAction<any, any>('post', `/v1/runs/${id}/retry`, ['/v1/runs']);
   if (q.isLoading) return <LoadingState />;
   if (q.error) return <><PageHeader code="RUN-03" title={t('title')} /><ErrorState error={q.error} /></>;
@@ -31,6 +31,7 @@ export function RunDetail() {
       <Section title={t('info')}>
         <KeyValue items={[[t('trigger'), run.triggeredBy], [t('created'), formatTime(run.createdAt, tz)], [t('startEnd'), `${formatTime(run.startedAt, tz)} → ${formatTime(run.endedAt, tz)}`], [t('runner'), run.runnerId ?? '—'], [t('job'), job ? `${t('jobValue', { status: ts.has(job.status as any) ? ts(job.status as any) : job.status, attempt: job.attempt, max: job.maxAttempts })}${job.waitReason ? ` · ${job.waitReason}` : ''}` : '—']]} />
       </Section>
+      <AgentTrace subject={`run:${id}`} pendingRole={running(run.status) ? 'runner' : undefined} />
       <Section title={t('results')}>
         {run.results.length === 0 && <Typography color="text.secondary">{running(run.status) ? t('running') : t('noResults')}</Typography>}
         {run.results.map((r: any) => (
@@ -67,6 +68,7 @@ export function RunLogs() {
   return (
     <>
       <PageHeader code="RUN-04" title={t('logs')} subtitle={t('version', { version: q.data.versionLabel })} actions={<GlassButton component={RouterLink as any} to={`/runs/${id}`}>{t('back')}</GlassButton>} />
+      <AgentTrace subject={`run:${id}`} defaultOpen />
       <Section><LogView lines={q.data.lines.map((l: any) => ({ ...l, version: q.data.versionLabel }))} height={560} /></Section>
     </>
   );
