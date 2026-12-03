@@ -1,7 +1,7 @@
 import { Box, Button, Card, Link, Stack, TextField, Typography } from '@mui/material';
 import { useEffect, useRef, useState } from 'react';
 import type { RunboxEvent } from '@prq/api';
-import { GlassButton, RunStatusChip, StatusChip } from '@prq/ui';
+import { AiContent, GlassButton, RunStatusChip, StatusChip } from '@prq/ui';
 import { useTranslations } from '@prq/i18n';
 import { chatFrom, tlabel, typeKey } from './model';
 
@@ -63,7 +63,7 @@ export function ChatPanel({ events, onSend, disabled, onOpenChange, sessionLabel
           <Box key={m.id} sx={(t) => ({ border: `1px solid ${t.palette.prq.line}`, borderRadius: 1, p: 1, mb: 1, bgcolor: m.role === 'user' ? 'background.default' : 'background.paper' })}>
             <Typography variant="caption" color="text.secondary">{m.role === 'user' ? t('you') : `${t('agent')}${m.changeId ? t('pending') : ''}`}{!m.done ? t('answering') : ''}</Typography>
             {m.error && <Typography variant="caption" color="error" sx={{ display: 'block' }}>{t('replyFailed')}</Typography>}
-            <Typography variant="body2" sx={{ whiteSpace: 'pre-wrap' }}>{m.text}</Typography>
+            {m.role === 'user' || m.error ? <Typography variant="body2" sx={{ whiteSpace: 'pre-wrap' }}>{m.text}</Typography> : <AiContent variant="body2" text={m.text} />}
             {m.changeId && <Stack direction="row" spacing={1} sx={{ mt: 0.75 }}><Button size="small" onClick={() => onOpenChange(m.changeId!)}>{t('viewDiff', { code: m.changeCode ?? '' })}</Button></Stack>}
           </Box>
         ))}

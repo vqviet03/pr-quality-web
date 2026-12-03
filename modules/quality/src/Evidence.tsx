@@ -1,6 +1,6 @@
 import { Box, Button, Chip, Stack, Typography } from '@mui/material';
 import { useNavigate, useParams } from 'react-router-dom';
-import { CriterionChip, ErrorState, ExternalLink, LoadingState, RowItem, RunStatusChip, Section, StatusChip, formatTime, shortSha } from '@prq/ui';
+import { AiContent, CriterionChip, ErrorState, ExternalLink, LoadingState, RowItem, RunStatusChip, Section, StatusChip, formatTime, shortSha } from '@prq/ui';
 import { api, useApi, useTz } from '@prq/api';
 import { useTranslations } from '@prq/i18n';
 import { usePr } from './PrLayout';
@@ -28,7 +28,7 @@ export function EvidencePage() {
       </Section>
       <Section title={t('byCriterion')}>
         {d.criteria.map((c: any) => (
-          <RowItem key={c.code} primary={`${c.code} · ${c.text}`} secondary={c.missing ? t('missing', { reason: c.missing }) : c.evidence.map((e: any) => `${e.type === 'ci' ? t('ci') : t('run')} ${e.name} (${e.versionLabel})`).join(' · ') || t('fromSource')} trailing={<CriterionChip value={c.status} />} />
+          <RowItem key={c.code} primary={`${c.code} · ${c.text}`} secondary={c.missing ? <AiContent variant="body2" text={t('missing', { reason: c.missing })} /> : c.evidence.map((e: any) => `${e.type === 'ci' ? t('ci') : t('run')} ${e.name} (${e.versionLabel})`).join(' · ') || t('fromSource')} trailing={<CriterionChip value={c.status} />} />
         ))}
       </Section>
       <Section title={t('ciOn', { sha: shortSha(d.headSha) })}>

@@ -1,7 +1,7 @@
 import { Alert, Box, Chip, Link, Stack, Tab, Tabs, Typography } from '@mui/material';
 import ArrowForward from '@mui/icons-material/ArrowForward';
 import { useParams, useSearchParams } from 'react-router-dom';
-import { EmptyState, ErrorState, GlassButton, LoadingState, PageHeader, RunStatusChip, Section, StatusChip, formatTime, shortSha } from '@prq/ui';
+import { AiContent, EmptyState, ErrorState, GlassButton, LoadingState, PageHeader, RunStatusChip, Section, StatusChip, formatTime, shortSha } from '@prq/ui';
 import { useAction, useApi, useTz } from '@prq/api';
 import { RepoTabs } from './common';
 import { useTranslations } from '@prq/i18n';
@@ -66,7 +66,8 @@ export function MapPage() {
             {sections.map((s) => <Tab key={s.kind} value={s.kind} label={`${s.title} (${s.items.length})`} />)}
           </Tabs>
           {active && (
-            <Section title={active.title} actions={<Typography variant="body2" color="text.secondary">{active.summary}</Typography>}>
+            <Section title={active.title}>
+              <AiContent variant="body2" color="text.secondary" text={active.summary} sx={{ mb: 1 }} />
               {active.items.map((it, i) => (
                 <Box key={i} sx={(t) => ({ border: `1px solid ${t.palette.prq.line}`, borderRadius: 1, p: 1.5, mb: 1 })}>
                   <Stack direction="row" spacing={1} alignItems="center" useFlexGap flexWrap="wrap">
@@ -74,7 +75,7 @@ export function MapPage() {
                     {it.needsVerification && <StatusChip tone="warn" label={t('verify')} />}
                     {it.reanalyzed && current.changedPaths?.length > 0 && <StatusChip tone="info" label={t('reanalyzed')} />}
                   </Stack>
-                  <Typography variant="body2" color="text.secondary">{it.description}</Typography>
+                  <AiContent variant="body2" color="text.secondary" text={it.description} />
                   <Stack direction="row" spacing={1.5} useFlexGap flexWrap="wrap" sx={{ mt: 0.5 }}>{it.sources.map((s, k) => <SourceLink key={k} base={base} s={s} />)}</Stack>
                   {it.steps.length > 1 && <FlowDiagram steps={it.steps} base={base} />}
                 </Box>

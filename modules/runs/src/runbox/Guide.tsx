@@ -1,7 +1,7 @@
 import { Alert, Box, Button, Card, Chip, Collapse, MenuItem, Stack, Table, TableBody, TableCell, TableHead, TableRow, TextField, Typography } from '@mui/material';
 import { useState } from 'react';
 import { api, ApiError, useApi, useTz, type RunboxEvent } from '@prq/api';
-import { ErrorState, GlassButton, LoadingState, formatTime } from '@prq/ui';
+import { AiContent, ErrorState, GlassButton, LoadingState, formatTime } from '@prq/ui';
 import { useTranslations } from '@prq/i18n';
 
 export interface GuideStep { action: string; selector?: string | null; value?: string | null; note?: string | null }
@@ -50,14 +50,14 @@ export function GuideCard({ sessionId, ready, guideVersion, onApplied }: { sessi
                       <Chip size="small" label={t(`kind.${g.kind}` as any)} sx={{ mr: 0.5, height: 18 }} />{g.route}{g.viewport ? ` · ${g.viewport.join('×')}` : ''}
                       {Object.entries(g.mocks ?? {}).map(([m, s]) => ` · ${t('mock', { mock: m, scenario: s ?? t('defaultScenario') })}`).join('')}
                     </Typography>
-                    {g.why && <Typography variant="caption" sx={{ display: 'block' }}>{g.why}</Typography>}
-                    {g.expect && <Typography variant="caption" color="text.secondary" sx={{ display: 'block' }}>{t('expect', { text: g.expect })}</Typography>}
+                    {g.why && <AiContent variant="caption" text={g.why} />}
+                    {g.expect && <AiContent variant="caption" color="text.secondary" text={t('expect', { text: g.expect })} />}
                   </Box>
                   <GlassButton size="small" disabled={!ready || busy !== null} onClick={() => apply(g)} data-testid={`guide-open-${g.id}`}>{busy === g.id ? t('opening') : t('open')}</GlassButton>
                 </Stack>
                 {g.steps.length > 0 && (
                   <Typography variant="caption" color="text.secondary" component="ol" sx={{ m: 0, mt: 0.5, pl: 2.5 }}>
-                    {g.steps.map((s, i) => <li key={i}>{s.note ?? `${s.action} ${s.selector ?? ''} ${s.value ?? ''}`}</li>)}
+                    {g.steps.map((s, i) => <li key={i}>{s.note ? <AiContent variant="caption" text={s.note} /> : `${s.action} ${s.selector ?? ''} ${s.value ?? ''}`}</li>)}
                   </Typography>
                 )}
               </Box>
@@ -103,7 +103,7 @@ export function MocksTab({ sessionId, ready, refreshKey }: { sessionId: string; 
                       <Typography variant="body2" sx={{ fontWeight: 600 }}>{m.name}</Typography>
                       <Typography variant="caption" sx={{ fontFamily: 'monospace' }}>{m.method} {m.path}</Typography>
                     </TableCell>
-                    <TableCell sx={{ minWidth: 220 }}><Typography variant="body2">{m.target === 'app-api' ? t('appApi') : m.target}</Typography><Typography variant="caption" color="text.secondary">{m.description}</Typography></TableCell>
+                    <TableCell sx={{ minWidth: 220 }}><Typography variant="body2">{m.target === 'app-api' ? t('appApi') : m.target}</Typography><AiContent variant="caption" color="text.secondary" text={m.description} /></TableCell>
                     <TableCell><Typography variant="caption">{(m.usedBy ?? []).join(', ') || '—'}</Typography></TableCell>
                     <TableCell align="right">{m.hits}</TableCell>
                     <TableCell>
@@ -163,9 +163,9 @@ export function CodeErrorAlert({ events, onAskFix }: { events: RunboxEvent[]; on
     <Alert severity={last.type === 'env.code_error' ? 'error' : 'warning'} sx={{ mb: 1.5 }} data-testid="runbox-code-error"
       action={last.type === 'env.code_error' ? <Button color="inherit" onClick={() => onAskFix(t('prompt', { summary: p.message, where, suggestion: p.suggestion ?? '' }))}>{t('askFix')}</Button> : undefined}>
       <Typography variant="body2" sx={{ fontWeight: 700 }}>{last.type === 'env.code_error' ? t('title') : t('unresolved')}</Typography>
-      <Typography variant="body2">{p.message}{where ? ` · ${where}` : ''}</Typography>
-      {p.explanation && <Typography variant="caption" sx={{ display: 'block' }}>{p.explanation}</Typography>}
-      {p.suggestion && <Typography variant="caption" sx={{ display: 'block' }}>{t('suggestion', { text: p.suggestion })}</Typography>}
+      <AiContent variant="body2" text={p.message} />{where && <Typography variant="caption" component="div">{where}</Typography>}
+      {p.explanation && <AiContent variant="caption" text={p.explanation} />}
+      {p.suggestion && <AiContent variant="caption" text={t('suggestion', { text: p.suggestion })} />}
     </Alert>
   );
 }

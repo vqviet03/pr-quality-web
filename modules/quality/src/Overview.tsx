@@ -1,6 +1,6 @@
 import { Box, Link, Stack, Typography } from '@mui/material';
 import { Link as RouterLink, useNavigate } from 'react-router-dom';
-import { AgentTrace, SecurityCoverage, CriterionChip, ExternalLink, GlassButton, KeyValue, RunStatusChip, Section, SeverityChip, StatusChip, formatTime, shortSha } from '@prq/ui';
+import { AiContent, AgentTrace, SecurityCoverage, CriterionChip, ExternalLink, GlassButton, KeyValue, RunStatusChip, Section, SeverityChip, StatusChip, formatTime, shortSha } from '@prq/ui';
 import { useAction, useTz } from '@prq/api';
 import { useTranslations } from '@prq/i18n';
 import { usePr } from './PrLayout';
@@ -52,7 +52,10 @@ export function PrOverview() {
             [t('status'), <RunStatusChip key="s" value={run.stale ? 'Stale' : run.status} />],
             [t('used'), t('usedValue', { sha: shortSha(run.headSha), version: run.descVersion })],
             [t('trigger'), `${run.trigger} · ${run.actor} · ${formatTime(run.createdAt, tz)}`],
-            [t('summary'), run.summary ?? '—'],
+            [t('summary'), run.summary ? <AiContent text={run.summary} /> : '—'],
+            [t('diffCoverageLabel'), run.diffFilesTotal == null || run.diffFilesLoaded == null
+              ? t('diffCoverageUnknown')
+              : t(run.diffFilesLoaded < run.diffFilesTotal ? 'diffCoveragePartial' : 'diffCoverage', { loaded: run.diffFilesLoaded, total: run.diffFilesTotal })],
             [t('criteria'), <Stack key="c" direction="row" spacing={0.5} useFlexGap flexWrap="wrap">{Object.entries(d.criteria).map(([k, v]) => <Stack key={k} direction="row" alignItems="center" spacing={0.25}><CriterionChip value={k} /><span>×{v}</span></Stack>)}</Stack>],
             [t('posted'), run.publishedUrl ? (run.publishFellBack ? t('postedFallback') : t('postedInline')) : t('notPosted')],
           ]} />

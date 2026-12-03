@@ -1,7 +1,7 @@
 import { Alert, Box, Button, Chip, Link, Stack, TextField, Typography } from '@mui/material';
 import { useEffect, useRef, useState } from 'react';
 import { Link as RouterLink, useNavigate, useParams, useSearchParams } from 'react-router-dom';
-import { AgentTrace, SecurityPanel, CriterionChip, DiffView, EmptyState, ErrorState, ExternalLink, GlassButton, KeyValue, LoadingState, LogView, NavTabs, RunStatusChip, Section, SeverityChip, StatusChip, VerificationChip, formatTime, shortSha } from '@prq/ui';
+import { AiContent, AgentTrace, SecurityPanel, CriterionChip, DiffView, EmptyState, ErrorState, ExternalLink, GlassButton, KeyValue, LoadingState, LogView, NavTabs, RunStatusChip, Section, SeverityChip, StatusChip, VerificationChip, formatTime, shortSha } from '@prq/ui';
 import { api, ApiError, useAction, useApi, useTz, useLiveText } from '@prq/api';
 import { useTranslations } from '@prq/i18n';
 import { usePr } from './PrLayout';
@@ -45,7 +45,7 @@ function OverviewTab({ d }: { d: any }) {
     <>
     <Section title={t('overview')}>
       <KeyValue items={[
-        [t('symptom'), f.summary], [t('condition'), d.condition ?? '—'], [t('impact'), d.impact ?? '—'],
+        [t('symptom'), <AiContent text={f.summary} />], [t('condition'), d.condition ? <AiContent text={d.condition} /> : '—'], [t('impact'), d.impact ? <AiContent text={d.impact} /> : '—'],
         [t('severity'), <SeverityChip key="s" value={f.severity} />], [t('verification'), <VerificationChip key="v" value={f.verification} />],
         [t('time'), formatTime(f.createdAt, tz)],
         [t('criterion'), d.requirement ? <Stack key="r" direction="row" spacing={1} alignItems="center" useFlexGap flexWrap="wrap"><span>{d.requirement.code} · {d.requirement.text}</span><CriterionChip value={d.requirement.status} /></Stack> : '—'],
@@ -141,7 +141,7 @@ function SolutionsTab({ d }: { d: any }) {
               <Typography color="error">{t('proposalFailed', { error: s.rationale })}</Typography>
               {pr.access.actions.includes('ai_edit') && <Button size="small" data-testid={`retry-${s.label}`} onClick={async () => { setError(null); try { await api.post(`/v1/solutions/${s.id}/retry`, {}); await q.refetch(); } catch (e) { setError(e as ApiError); } }}>{t('retry')}</Button>}
             </Stack>
-          ) : <Typography sx={{ mb: 1 }}>{s.rationale}</Typography>}
+          ) : <AiContent text={s.rationale} solution={s.author.kind === 'ai'} sx={{ mb: 1 }} />}
           <KeyValue items={[[t('scope'), s.scope.join(', ') || '—'], [t('acceptance'), s.acceptance.join('; ')], [t('draft'), s.draft ? t('draftValue', { version: s.draft.version, hash: s.draft.patchHash.slice(0, 12) }) : t('noDraft')]]} />
           {s.draft?.files.map((f: any) => <Box key={f.path} sx={{ mt: 1.5 }}><DiffView path={f.path} language={f.language} lines={f.diff} beforeLabel={t('before', { sha: shortSha(s.baseSha) })} afterLabel={t('after', { sha: s.label })} /></Box>)}
           <Stack direction="row" spacing={1} useFlexGap flexWrap="wrap" sx={{ mt: 1 }}>
@@ -242,6 +242,6 @@ function AgentText({ m }: { m: any }) {
   const t = useTranslations('quality.finding');
   const live = useLiveText(m.status === 'answering' ? m.id : null);
   if (m.status === 'failed') return <Typography color="error" sx={{ whiteSpace: 'pre-wrap' }}>{t('answerFailed', { error: m.text })}</Typography>;
-  if (m.status === 'answering') return <><Typography sx={{ whiteSpace: 'pre-wrap' }}>{live}</Typography><Typography variant="caption" color="text.secondary">{t('answering')}</Typography></>;
-  return <Typography sx={{ whiteSpace: 'pre-wrap' }}>{m.text}</Typography>;
+  if (m.status === 'answering') return <><AiContent text={live} /><Typography variant="caption" color="text.secondary">{t('answering')}</Typography></>;
+  return <AiContent text={m.text} />;
 }

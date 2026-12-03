@@ -80,7 +80,7 @@ export function ExternalLink({ href, children }: { href?: string | null; childre
 
 export function KeyValue({ items }: { items: [ReactNode, ReactNode][] }) {
   return (
-    <Box component="dl" sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: 'minmax(140px, 220px) 1fr' }, columnGap: 2, rowGap: { xs: 0.25, sm: 1 }, m: 0 }}>
+    <Box component="dl" sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: 'minmax(140px, 220px) minmax(0, 1fr)' }, columnGap: 2, rowGap: { xs: 0.25, sm: 1 }, m: 0 }}>
       {items.map(([k, v], i) => (
         <Box key={i} sx={{ display: 'contents' }}>
           <Typography component="dt" variant="body2" color="text.secondary" sx={{ mt: { xs: i ? 1 : 0, sm: 0 } }}>{k}</Typography>
