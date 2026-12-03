@@ -13,7 +13,7 @@ test('changes tab marks the flagged code blocks with the explanation', async ({ 
   await noHorizontalScroll(page);
 });
 
-test('fix flow: AI suggestion → discussion → accept → checks → new branch and PR with edited Git texts, written once', async ({ page }, info) => {
+test('fix flow: AI suggestion → discussion → accept → agent check → approve → new branch and PR with edited Git texts, written once', async ({ page }, info) => {
   test.skip(info.project.name !== 'desktop', 'writes to Git once per stack; run on desktop only');
   const { pr, api } = await reviewedPr();
   const findings = (await (await api.get(`/v1/pulls/${pr.id}/findings`)).json()).data.items;
@@ -30,12 +30,21 @@ test('fix flow: AI suggestion → discussion → accept → checks → new branc
   await expect(page.getByTestId('solution-thread')).toContainText('Đã kiểm tra trên màn hình hẹp.');
   await page.getByTestId('accept').click();
   await expect(page.getByTestId('accepted')).toContainText('Minh Trần');
-  await page.getByRole('button', { name: 'Chạy kiểm tra bắt buộc' }).click();
-  await expect(page.getByTestId('to-publish')).toBeEnabled({ timeout: 120_000 });
+  // The agent checks the fix in place of a tester (only the affected screen, with screenshots); a person approves the result.
+  await expect(page.getByTestId('to-publish')).toBeDisabled();
+  await page.getByTestId('check-start').click();
+  await expect(page.getByTestId('check-approve')).toBeVisible({ timeout: 180_000 });
+  await expect(page.getByTestId('check-result')).toContainText('Màn hình');
+  await page.getByTestId('check-approve').click();
+  await expect(page.getByTestId('to-publish')).toBeEnabled();
   await page.getByTestId('to-publish').click();
   await expect(page.getByText('Bị khóa: Tổ chức chưa cho phép cập nhật lịch sử nhánh.')).toBeVisible();
+  // A pull request's fix defaults to a commit on it; here a new branch and PR, each Git text confirmed in turn.
+  await expect(page.getByTestId('action-commit')).toBeChecked();
   await page.getByTestId('action-new_branch_pr').check();
   await page.getByTestId('git-branch').fill(`fix/remove-debug-log-${Date.now()}`);
+  await page.getByTestId('git-next').click();
+  await page.getByTestId('git-next').click();
   await page.getByTestId('git-pr-title').fill('Remove debug log');
   await page.getByRole('checkbox', { name: /Tôi đã xem diff/ }).check();
   await page.getByTestId('publish').click();
