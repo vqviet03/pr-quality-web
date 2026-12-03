@@ -15,10 +15,12 @@ export function NewRun() {
   const pr = pulls.data?.items.find((p: any) => p.id === prId);
   const project = useApi<any>(pr ? `/v1/projects/${pr.repoId}` : null);
   const [selected, setSelected] = useState<string[]>([]);
+  const [configured, setConfigured] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<ApiError | null>(null);
-  useEffect(() => { if (project.data) setSelected(project.data.scenarios.filter((s: any) => s.enabled).map((s: any) => s.id)); }, [project.data]);
-  const run = async () => { setBusy(true); setError(null); try { const r = await api.post<any>('/v1/runs', { prId, scenarioIds: selected }); navigate(`/runs/${r.id}`); } catch (e) { setError(e as ApiError); } finally { setBusy(false); } };
+  useEffect(() => { setConfigured(false); if (project.data) setSelected(project.data.scenarios.filter((s: any) => s.enabled).map((s: any) => s.id)); }, [project.data]);
+  const privateRun = configured && project.data?.privateRuntimeInputs && project.data.repo.actions.includes('configure');
+  const run = async () => { setBusy(true); setError(null); try { const r = await api.post<any>('/v1/runs', { prId, scenarioIds: selected, dataMode: privateRun ? 'configured' : 'mock', confirm: !!privateRun }); navigate(`/runs/${r.id}`); } catch (e) { setError(e as ApiError); } finally { setBusy(false); } };
   const runbox = async () => { setBusy(true); setError(null); try { const r = await api.post<any>('/v1/runbox', { prId }); navigate(`/runs/${r.id}/preview?tab=test`); } catch (e) { setError(e as ApiError); } finally { setBusy(false); } };
   const canOperate = project.data?.repo.actions.includes('runbox');
   return (
@@ -38,6 +40,9 @@ export function NewRun() {
             ))}
           </Stack>
           {!canOperate && <ErrorState error={{ code: 'action_denied', message: t('denied') }} />}
+          {canOperate && project.data.privateRuntimeInputs && project.data.repo.actions.includes('configure') &&
+            <FormControlLabel control={<Checkbox checked={configured} onChange={e => setConfigured(e.target.checked)} />} label={t('personal')} />}
+          {privateRun && <Alert severity="info">{t('personalConfirm')}</Alert>}
           {error && <ErrorState error={error} />}
           <Stack direction="row" spacing={1} useFlexGap flexWrap="wrap" sx={{ mt: 1 }}>
             <GlassButton disabled={!canOperate || selected.length === 0 || busy} onClick={run}>{t('run', { count: selected.length })}</GlassButton>
