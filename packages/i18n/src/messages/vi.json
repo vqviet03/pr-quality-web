@@ -2,10 +2,11 @@
   "visualEvidence": {
     "ready": "Ảnh đã kiểm tra",
     "issues": "Phát hiện lỗi giao diện",
-    "unusable": "Ảnh chưa đủ điều kiện",
+    "unusable": "Chưa chụp được",
     "unverified": "Chưa xác minh được ảnh",
     "legacy": "Ảnh cũ chưa có kết quả kiểm tra",
-    "purpose": "Mục đích kiểm tra · {purpose}"
+    "purpose": "Mục đích kiểm tra · {purpose}",
+    "attempts": "Agent đã chụp {count} lần"
   },
   "status": {
     "severity": {

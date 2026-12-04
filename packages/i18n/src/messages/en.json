@@ -2,10 +2,11 @@
   "visualEvidence": {
     "ready": "Image checked",
     "issues": "Visual issues found",
-    "unusable": "Image not usable",
+    "unusable": "Not captured yet",
     "unverified": "Image not verified",
     "legacy": "Earlier image without a review",
-    "purpose": "What this checks · {purpose}"
+    "purpose": "What this checks · {purpose}",
+    "attempts": "The agent captured {count} times"
   },
   "status": {
     "severity": {
