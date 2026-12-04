@@ -76,7 +76,8 @@
       "NoChange": "No change needed",
       "NeedsClarification": "Needs clarification",
       "WaitingDecision": "Waiting for your choice",
-      "ReviewFailed": "Review did not finish"
+      "ReviewFailed": "System error",
+      "SystemError": "System error"
     },
     "pr": {
       "open": "Open",
@@ -207,7 +208,8 @@
         "plan_solution": "I’m identifying the fix’s impact and writing scenarios.",
         "inspect_screenshot": "I’m checking the images against the expected state.",
         "judge_solution": "I’m comparing the results before and after the change."
-      }
+      },
+      "systemError": "System error · code {code}"
     },
     "security": {
       "title": "Security",
@@ -1125,7 +1127,8 @@
       },
       "current": "Current",
       "old": "Old",
-      "triggers": "Triggers and skip reasons"
+      "triggers": "Triggers and skip reasons",
+      "systemError": " · System error · code {code}"
     },
     "changes": {
       "title": "Pull request changes",
@@ -1249,8 +1252,8 @@
       "reviewDone": "Review finished",
       "reviewDoneOk": "The review run completed.",
       "reviewRunning": "The review is running; the verdict updates when it ends.",
-      "reviewFailedTitle": "The review did not finish. This is an error of the review run, not a verdict on the PR's code.",
-      "reviewFailedBody": "Reason: {detail}",
+      "reviewFailedTitle": "System error. The problem is on the system side, not in your code or repository.",
+      "reviewFailedBody": "Detail (managers only): {detail}",
       "reviewFailedSaved": "What was saved before it stopped is still shown below. Use \"Re-review the whole PR\" to run it again.",
       "requirement": "{code} · {text}",
       "noReason": "The AI gave no reason for this criterion.",
@@ -1267,7 +1270,9 @@
         "unknown": "Unclear"
       },
       "openFindings": "Open the Findings tab",
-      "openRequirements": "See it in the Requirements tab"
+      "openRequirements": "See it in the Requirements tab",
+      "systemCode": "Error code: {code}. Use \"Re-review the whole PR\" to run it again. If it fails again, send this code to a manager to look up.",
+      "systemShort": "System error · code {code}"
     }
   },
   "fix": {
@@ -2819,6 +2824,18 @@
       "historyTitle": "Versions of \"{name}\"",
       "current": "Current",
       "restore": "Use this version again"
+    },
+    "errors": {
+      "title": "Look up an error code",
+      "hint": "Users only see \"System error\" with a code. Enter it to see the detail: the review run, job, app run and every AI call with its errors.",
+      "code": "Error code",
+      "lookup": "Look up",
+      "none": "Nothing found for this code.",
+      "review": "Review of PR #{number}",
+      "job": "Job {kind} · attempt {attempt}/{max}",
+      "run": "App run · {kind}",
+      "agents": "{count} AI calls",
+      "fallback": "fell back from {from}"
     }
   },
   "diagram": {

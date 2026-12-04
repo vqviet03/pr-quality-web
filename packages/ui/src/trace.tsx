@@ -14,7 +14,7 @@ import { RunStatusChip } from './chips';
 import { Section, formatTime } from './layout';
 
 interface Step { seq: number; kind: string; name: string; detail: string; durationMs: number; at: string }
-interface Run { id: string; role: AgentRoleId | 'runner'; providerName: string; model: string; status: string; error?: string; durationMs: number; createdAt: string; costUsd: number; steps: Step[]; progress?: { completed: number; total: number } }
+interface Run { id: string; role: AgentRoleId | 'runner'; providerName: string; model: string; status: string; error?: string; errorCode?: string | null; durationMs: number; createdAt: string; costUsd: number; steps: Step[]; progress?: { completed: number; total: number } }
 const active = (status: string) => ['Queued', 'Preparing', 'Running'].includes(status);
 const statusChip = (status: string) => status === 'Succeeded' ? 'Passed' : status === 'Interrupted' ? 'Error' : status;
 
@@ -59,6 +59,7 @@ export function AgentTrace({ subject, defaultOpen, pendingRole, pendingMessage, 
                     {[r.role !== 'runner' && r.providerName, r.model, formatTime(r.createdAt, tz), r.durationMs && `${(r.durationMs / 1000).toFixed(1)} s`, r.costUsd && `$${r.costUsd.toFixed(4)}`].filter(Boolean).join(' · ')}
                   </Typography>
                 </AgentIdentity>
+                {r.status === 'SystemError' && r.errorCode && <Typography variant="caption" color="text.secondary" display="block" sx={{ mt: 0.5 }}>{t('systemError', { code: r.errorCode })}</Typography>}
                 <Box component="ol" sx={{ mt: 0.75, mb: 0, pl: 0, listStyle: 'none' }}>
                   {r.steps.map(s => {
                     const isTool = s.kind.startsWith('tool');
