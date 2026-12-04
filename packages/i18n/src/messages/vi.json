@@ -1720,6 +1720,14 @@
         "notFound": "Bước {n}: không thấy {selector} ({label})",
         "failed": "Bước {n}: {error}",
         "unreachable": "Không truy cập được trang xem trước"
+      },
+      "demo": {
+        "locked": "Khoá ở {route}",
+        "view": "Phạm vi hiển thị",
+        "component": "Chỉ thành phần",
+        "route": "Cả màn hình",
+        "notFound": "Chưa thấy thành phần lỗi — đang hiện cả màn hình.",
+        "blocked": "Khung demo chỉ cho xem màn hình của lỗi; đã chặn chuyển tới {path}."
       }
     },
     "terminal": {
@@ -1855,7 +1863,17 @@
       "expired": "Đã hết thời gian chọn; lượt chạy đang dừng.",
       "chosen": "Đã nhận lựa chọn của bạn."
     },
-    "finding": " · lỗi {code}"
+    "finding": " · lỗi {code}",
+    "demo": {
+      "label": "Khung demo",
+      "scenario": "Kịch bản tái hiện: {name}",
+      "compare": "So sánh trước và sau khi sửa",
+      "before": "Trước",
+      "after": "Sau",
+      "switching": "Đang chuyển code…",
+      "showingBefore": "Đang chạy code trước khi sửa",
+      "showingAfter": "Đang chạy code đã sửa"
+    }
   },
   "admin": {
     "tabs": {

@@ -9,6 +9,14 @@ test('Runbox: preview is interactive and unclipped, chat → mock → restart, t
   await page.goto(`/quality/${pr.id}/findings/${finding}?tab=solutions`);
   await page.getByRole('button', { name: 'Mở Runbox' }).first().click();
   await page.waitForURL(/\/runs\/.+\/preview/);
+  // The session is a demo frame of the finding: its screen is locked, and a solution shows the fixed code with a Trước / Sau switch.
+  const demo = page.getByTestId('runbox-demo');
+  await expect(demo).toBeVisible();
+  await expect(page.getByTestId('demo-after')).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.getByTestId('runbox-route')).toHaveClass(/Mui-disabled/);
+  // Interact with the whole screen (the component-only view hides everything around the checked element).
+  const whole = page.getByTestId('demo-view-route');
+  if (await whole.isVisible()) await whole.click();
   const frame = page.frameLocator('[data-testid=runbox-preview]');
   await frame.locator('[data-testid=add-group]').waitFor({ timeout: 45_000 });
   await expect(async () => {
