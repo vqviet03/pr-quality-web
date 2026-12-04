@@ -6,11 +6,10 @@ import ExpandMore from '@mui/icons-material/ExpandMore';
 import Lock from '@mui/icons-material/Lock';
 import Upload from '@mui/icons-material/Upload';
 import { useEffect, useMemo, useState } from 'react';
-import { ErrorState, GlassButton, LoadingState, PageHeader, Section, StatusChip } from '@prq/ui';
+import { AgentAvatar, ErrorState, GlassButton, LoadingState, PageHeader, Section, StatusChip } from '@prq/ui';
 import { useTranslations } from '@prq/i18n';
 import { api, useApi, type ApiError } from '@prq/api';
 import { ModelPicker, modelKind, priceOf, usd, type Model, type Preset, type Usage } from '../Providers';
-import { AgentAvatar } from './AgentAvatar';
 
 type Provider = { id: string; name: string; kind: string; defaultModel: string; enabled: boolean; dataClasses: string[] };
 type SkillRef = { id: string; name: string; kind: string; currentVersion: number; mandatory: boolean };
