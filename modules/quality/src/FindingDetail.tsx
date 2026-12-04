@@ -7,6 +7,7 @@ import { useTranslations } from '@prq/i18n';
 import { usePr } from './PrLayout';
 import { RegenerateSolution, SolutionBody } from './SolutionBody';
 import { FindingStatusControl, FindingStatusHistory } from './FindingStatus';
+import { useOpenRunbox, useRunboxEligible } from './runbox';
 
 const TABS = [['overview'], ['code'], ['evidence'], ['solutions'], ['agent'], ['publish']] as const;
 
@@ -18,6 +19,8 @@ export function FindingDetail() {
   const t = useTranslations('quality.finding');
   const tab = TABS.some(([k]) => k === params.get('tab')) ? params.get('tab')! : 'overview';
   const q = useApi<any>(`/v1/findings/${finding}`);
+  const eligible = useRunboxEligible(pr.pr.id);
+  const runbox = useOpenRunbox();
   if (q.isLoading) return <LoadingState />;
   if (q.error) return <ErrorState error={q.error} />;
   const d = q.data; const f = d.finding;
@@ -28,6 +31,11 @@ export function FindingDetail() {
         <Typography variant="body2" color="text.secondary" sx={{ mb: 1 }}>{label} · {f.filePath ?? '—'}{f.line ? `:${f.line}` : ''} · commit {shortSha(f.commitSha)}</Typography>
         <Stack direction="row" spacing={0.75} useFlexGap flexWrap="wrap"><SeverityChip value={f.severity} /><VerificationChip value={f.verification} />{f.category === 'duplication' && <StatusChip tone="info" label={t('duplication')} title={t('duplicationHint')} />}{f.security?.cwe && <StatusChip tone="error" label={f.security.cwe.split(',')[0]} title={t('securityHint')} />}{f.stale && <StatusChip tone="neutral" label={t('staleAt', { sha: shortSha(pr.pr.headSha) })} />}</Stack>
         <Box sx={{ mt: 1.5 }}><FindingStatusControl finding={f} canEdit={d.access.state === 'operate'} /></Box>
+        {eligible.has(f.id) && pr.access.actions.includes('runbox') && <Box sx={{ mt: 1.5 }}>
+          <GlassButton data-testid="finding-runbox" disabled={runbox.opening !== null} onClick={() => runbox.open(f.id, { prId: pr.pr.id, findingId: f.id })}>{runbox.opening ? t('opening') : t('openRunboxFinding')}</GlassButton>
+          <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mt: 0.5 }}>{t('runboxFindingHint')}</Typography>
+          {runbox.error && <ErrorState error={runbox.error} />}
+        </Box>}
       </Section>
       <NavTabs value={tab} onChange={(v) => setParams({ tab: v })} label={t('tabs')} items={TABS.map(([k]) => ({ value: k, label: t(`tab.${k}`) }))} />
       {tab === 'overview' && <OverviewTab d={d} />}
@@ -128,6 +136,7 @@ function SolutionsTab({ d }: { d: any }) {
   const [opening, setOpening] = useState<string | null>(null);
   const [error, setError] = useState<ApiError | null>(null);
   const canOperate = pr.access.actions.includes('runbox');
+  const eligible = useRunboxEligible(pr.pr.id).has(d.finding.id);
   const openRunbox = async (s: any) => {
     setOpening(s.id); setError(null);
     try { const r = await api.post<any>('/v1/runbox', { prId: pr.pr.id, solutionId: s.id, draftVersion: s.currentVersion }); navigate(`/runs/${r.id}/preview?tab=test`); }
@@ -145,7 +154,7 @@ function SolutionsTab({ d }: { d: any }) {
           <KeyValue items={[[t('scope'), s.scope.join(', ') || '—'], [t('acceptance'), s.acceptance.join('; ')], [t('draft'), s.draft ? t('draftValue', { version: s.draft.version, hash: s.draft.patchHash.slice(0, 12) }) : t('noDraft')]]} />
           {s.draft?.files.map((f: any) => <Box key={f.path} sx={{ mt: 1.5 }}><DiffView path={f.path} language={f.language} lines={f.diff} beforeLabel={t('before', { sha: shortSha(s.baseSha) })} afterLabel={t('after', { sha: s.label })} /></Box>)}
           <Stack direction="row" spacing={1} useFlexGap flexWrap="wrap" sx={{ mt: 1 }}>
-            {canOperate ? <GlassButton disabled={!s.draft || opening === s.id} onClick={() => openRunbox(s)}>{opening === s.id ? t('opening') : t('openRunbox')}</GlassButton> : <StatusChip tone="neutral" label={t('runboxDenied')} />}
+            {eligible && (canOperate ? <GlassButton disabled={!s.draft || opening === s.id} onClick={() => openRunbox(s)}>{opening === s.id ? t('opening') : t('openRunbox')}</GlassButton> : <StatusChip tone="neutral" label={t('runboxDenied')} />)}
             <GlassButton arrow={false} data-testid={`open-solution-${s.label}`} onClick={() => navigate(`${base}/fixes/${s.id}`)}>{t('openThread')}</GlassButton>
             <Typography variant="caption" color="text.secondary" sx={{ alignSelf: 'center' }}>{t('comments', { count: s.comments })}</Typography>
           </Stack>

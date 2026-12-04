@@ -1054,7 +1054,9 @@
       "threadOpen": "đang mở",
       "retry": "Thử lại",
       "securityHint": "Lỗ hổng bảo mật; xem phần Bảo mật bên dưới.",
-      "statusHistory": "Lịch sử trạng thái"
+      "statusHistory": "Lịch sử trạng thái",
+      "openRunboxFinding": "Mở Runbox xem lỗi",
+      "runboxFindingHint": "Lỗi này đã tái hiện được trên màn hình khi chạy app, nên có thể mở Runbox để xem trực tiếp."
     },
     "evidence": {
       "byCriterion": "Theo tiêu chí",
@@ -1839,7 +1841,8 @@
       "expires": "Chọn hướng tiếp theo trong {time}; nếu không ai chọn, lượt chạy sẽ tự dừng.",
       "expired": "Đã hết thời gian chọn; lượt chạy đang dừng.",
       "chosen": "Đã nhận lựa chọn của bạn."
-    }
+    },
+    "finding": " · lỗi {code}"
   },
   "admin": {
     "tabs": {

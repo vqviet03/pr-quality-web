@@ -1,12 +1,12 @@
 import { expect, test } from '@playwright/test';
-import { login, noHorizontalScroll, reviewedPr } from './helpers';
+import { login, noHorizontalScroll, reviewedPr, runboxFinding } from './helpers';
 
 test('Runbox: preview is interactive and unclipped, chat → mock → restart, terminal and HTTP, stop', async ({ page }) => {
   const { pr, api } = await reviewedPr();
-  const findings = (await (await api.get(`/v1/pulls/${pr.id}/findings`)).json()).data.items;
-  const high = findings.find((f: any) => f.severity === 'high');
+  // Runbox opens only for a finding reproduced on screen (and its solutions).
+  const finding = await runboxFinding(api, pr.id);
   await login(page, 'minh-tran');
-  await page.goto(`/quality/${pr.id}/findings/${high.id}?tab=solutions`);
+  await page.goto(`/quality/${pr.id}/findings/${finding}?tab=solutions`);
   await page.getByRole('button', { name: 'Mở Runbox' }).first().click();
   await page.waitForURL(/\/runs\/.+\/preview/);
   const frame = page.frameLocator('[data-testid=runbox-preview]');

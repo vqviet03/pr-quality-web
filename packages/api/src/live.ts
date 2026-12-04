@@ -5,7 +5,7 @@ import { api } from './client';
 /** Lists that show a given kind of record, refreshed when any record of that kind changes. */
 const LISTS: Record<string, string[]> = {
   PullRequest: ['/v1/pulls', '/v1/overview', '/v1/search'], PrRevision: ['/v1/pulls'], ReviewRun: ['/v1/pulls', '/v1/overview'],
-  Requirement: ['/v1/pulls'], Finding: ['/v1/pulls', '/v1/findings', '/v1/overview', '/v1/search'], AgentMessage: ['/v1/findings', '/v1/ask'], FindingStatusChange: ['/v1/findings', '/v1/pulls'],
+  Requirement: ['/v1/pulls'], Finding: ['/v1/pulls', '/v1/findings', '/v1/overview', '/v1/search', '/v1/runbox/eligible'], AgentMessage: ['/v1/findings', '/v1/ask'], FindingStatusChange: ['/v1/findings', '/v1/pulls'],
   Run: ['/v1/runs', '/v1/overview', '/v1/pulls'], RunStep: ['/v1/runs'], RunLog: ['/v1/runs'], Artifact: ['/v1/runs', '/v1/pulls'],
   Notification: ['/v1/notifications', '/v1/overview'],
   Repository: ['/v1/projects', '/v1/overview'], Trigger: ['/v1/projects'], CheckScenario: ['/v1/projects'], RuntimeProfile: ['/v1/projects'], ProjectMap: ['/v1/projects'],

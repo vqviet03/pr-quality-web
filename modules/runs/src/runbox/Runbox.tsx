@@ -110,7 +110,7 @@ function RunboxSession({ id }: { id: string | undefined }) {
   if (q.isLoading) return <LoadingState label={t('opening')} />;
   if (q.error) return <ErrorState error={q.error} />;
   const s = q.data.session; const cfg = q.data.config;
-  const solutionPart = s.solutionLabel ? t('solution', { label: s.solutionLabel }) : '';
+  const solutionPart = s.solutionLabel ? t('solution', { label: s.solutionLabel }) : s.findingCode ? t('finding', { code: s.findingCode }) : '';
   const label = s.prNumber ? t('label', { pr: s.prNumber, solution: solutionPart }) : t('trial.branch');
   const configured = s.dataMode === 'configured';
   const requested = [...events].reverse().find(e => e.type === 'env.inputs_required');
@@ -121,7 +121,7 @@ function RunboxSession({ id }: { id: string | undefined }) {
   const reopen = async () => {
     await act(async () => {
       if (!ended) await api.post(`/v1/runbox/${id}/stop`);
-      const source = s.prId ? { prId: s.prId, solutionId: s.solutionId, draftVersion: s.draftVersion } : { repoId: s.repoId };
+      const source = { prId: s.prId, findingId: s.findingId ?? undefined, solutionId: s.solutionId ?? undefined, draftVersion: s.draftVersion ?? undefined };
       // Personal configuration may be switched off since this session opened: reopen it with synthetic data then.
       const allowed = configured ? (await api.get<{ configuredAllowed: boolean }>('/v1/runbox/policy').catch(() => ({ configuredAllowed: false }))).configuredAllowed : false;
       const dataMode = configured && !allowed ? 'mock' : s.dataMode;

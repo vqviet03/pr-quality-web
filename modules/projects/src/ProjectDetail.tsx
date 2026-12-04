@@ -4,7 +4,6 @@ import { ErrorState, ExternalLink, GlassButton, KeyValue, LoadingState, PageHead
 import { useAction, useApi, useTz } from '@prq/api';
 import { useTranslations } from '@prq/i18n';
 import { accessTone, RepoTabs, type RepoDto } from './common';
-import { RunboxTrial } from './RunboxTrial';
 import { RunboxEnvSection } from './RunboxEnv';
 
 /** GIT-03 · /projects/:id — repo overview, PRs, review history, CI and visible configuration. */
@@ -29,7 +28,7 @@ export function ProjectDetail() {
     <>
       <PageHeader code="GIT-03" title={repo.fullName} subtitle={t('subtitle', { server: repo.server.name, branch: repo.defaultBranch })}
         meta={<Stack direction="row" spacing={1} useFlexGap flexWrap="wrap"><StatusChip tone={accessTone[repo.access]} label={tc(`access.${repo.access}` as any)} /><StatusChip tone={repo.webhookInstalled ? 'success' : 'warn'} label={repo.webhookInstalled ? t('webhookOk') : t('webhookMissing')} />{d.codeIndex && <StatusChip data-testid="code-index" tone={d.codeIndex.status === 'Ready' ? 'success' : d.codeIndex.status === 'Failed' ? 'error' : 'info'} label={d.codeIndex.status === 'Ready' ? t('codeIndexReady', { files: d.codeIndex.files, sha: shortSha(d.codeIndex.commitSha) }) : d.codeIndex.status === 'Failed' ? t('codeIndexFailed') : t('codeIndexRunning')} title={t('codeIndexHint')} />}</Stack>}
-        actions={<>{d.runboxTrial && repo.actions.includes('runbox') && <RunboxTrial repoId={id!} canConfigure={canConfigure} />}<GlassButton data-testid="sync-pulls" onClick={() => sync.mutate({})} disabled={sync.isPending}>{sync.isPending ? t('syncing') : t('sync')}</GlassButton>
+        actions={<><GlassButton data-testid="sync-pulls" onClick={() => sync.mutate({})} disabled={sync.isPending}>{sync.isPending ? t('syncing') : t('sync')}</GlassButton>
           {repo.actions.includes('configure') && <GlassButton arrow={false} data-testid="webhook-resync" disabled={webhook.isPending} onClick={() => webhook.mutate({})} title={t('webhookResyncHint')}>{t('webhookResync')}</GlassButton>}
           <GlassButton arrow={false} data-testid="scan-repo" onClick={() => navigate(`/quality/scans/${id}`)}>{t('scan')}</GlassButton><ExternalLink href={repo.webUrl}>{tc('openOnGit')}</ExternalLink></>} />
       <RepoTabs id={id!} canConfigure={canConfigure} />

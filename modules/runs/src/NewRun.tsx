@@ -5,7 +5,7 @@ import { ErrorState, GlassButton, PageHeader, Section, StatusChip } from '@prq/u
 import { api, ApiError, useApi, useRunnerPolicy } from '@prq/api';
 import { useTranslations } from '@prq/i18n';
 
-/** RUN-02 · /runs/new?pr= — pick configured scenarios, or open a Runbox to try things by hand. */
+/** RUN-02 · /runs/new?pr= — pick configured scenarios. Runbox opens from a reproduced UI finding, not for a whole PR. */
 export function NewRun() {
   const [params, setParams] = useSearchParams();
   const prId = params.get('pr') ?? '';
@@ -22,7 +22,6 @@ export function NewRun() {
   const policy = useRunnerPolicy();
   const privateRun = policy.configuredAllowed && configured && project.data?.privateRuntimeInputs && project.data.repo.actions.includes('configure');
   const run = async () => { setBusy(true); setError(null); try { const r = await api.post<any>('/v1/runs', { prId, scenarioIds: selected, dataMode: privateRun ? 'configured' : 'mock', confirm: !!privateRun }); navigate(`/runs/${r.id}`); } catch (e) { setError(e as ApiError); } finally { setBusy(false); } };
-  const runbox = async () => { setBusy(true); setError(null); try { const r = await api.post<any>('/v1/runbox', { prId }); navigate(`/runs/${r.id}/preview?tab=test`); } catch (e) { setError(e as ApiError); } finally { setBusy(false); } };
   const canOperate = project.data?.repo.actions.includes('runbox');
   return (
     <>
@@ -47,7 +46,6 @@ export function NewRun() {
           {error && <ErrorState error={error} />}
           <Stack direction="row" spacing={1} useFlexGap flexWrap="wrap" sx={{ mt: 1 }}>
             <GlassButton disabled={!canOperate || selected.length === 0 || busy} onClick={run}>{t('run', { count: selected.length })}</GlassButton>
-            {project.data.runtime && <GlassButton arrow={false} disabled={!canOperate || busy} onClick={runbox}>{t('runbox', { tools: project.data.runtime.tools.join(', ') })}</GlassButton>}
           </Stack>
         </Section>
       )}

@@ -1054,7 +1054,9 @@
       "threadOpen": "open",
       "retry": "Retry",
       "securityHint": "Security weakness; see the Security section below.",
-      "statusHistory": "Status history"
+      "statusHistory": "Status history",
+      "openRunboxFinding": "Open Runbox for this bug",
+      "runboxFindingHint": "This bug was reproduced on screen when running the app, so it can be shown live in Runbox."
     },
     "evidence": {
       "byCriterion": "By criterion",
@@ -1839,7 +1841,8 @@
       "expires": "Choose what to do next within {time}; if nobody chooses, the run stops.",
       "expired": "Time to choose is over; the run is stopping.",
       "chosen": "Your choice was received."
-    }
+    },
+    "finding": " · bug {code}"
   },
   "admin": {
     "tabs": {

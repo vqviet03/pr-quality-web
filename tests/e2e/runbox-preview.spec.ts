@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { login } from './helpers';
+import { login, runboxFinding } from './helpers';
 
 test('isolated Runbox preview recovers without realtime and can call its app', async ({ page }) => {
   await login(page, 'minh-tran');
@@ -7,7 +7,7 @@ test('isolated Runbox preview recovers without realtime and can call its app', a
   const { data } = await response.json();
   const pr = data.items.find((item: { number: number }) => item.number === 128);
   const opened = await page.request.post('/v1/runbox', {
-    headers: { 'X-PRQ-CSRF': '1' }, data: { prId: pr.id },
+    headers: { 'X-PRQ-CSRF': '1' }, data: { prId: pr.id, findingId: await runboxFinding(page.request, pr.id) },
   });
   expect(opened.ok()).toBeTruthy();
   const { data: { id } } = await opened.json();

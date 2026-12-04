@@ -7,6 +7,7 @@ import { useTranslations } from '@prq/i18n';
 import { usePr } from './PrLayout';
 import { AgentCheck } from './Check';
 import { RegenerateSolution, SolutionBody } from './SolutionBody';
+import { useRunboxEligible } from './runbox';
 
 function useSolution(id?: string | null) {
   return useApi<any>(id ? `/v1/solutions/${id}` : null);
@@ -112,6 +113,7 @@ export function FixProgress() {
   const q = useSolution(fix);
   const accept = useAction('post', `/v1/solutions/${fix}/accept`, [`/v1/solutions/${fix}`]);
   const sessions = useApi<any[]>('/v1/runbox');
+  const eligible = useRunboxEligible(pr.pr.id);
   const fromRunbox = useAction<{ sessionId: string }>('post', `/v1/solutions/${fix}/drafts/from-runbox`, [`/v1/solutions/${fix}`]);
   const [err, setErr] = useState<ApiError | null>(null);
   const [editing, setEditing] = useState(false);
@@ -142,7 +144,7 @@ export function FixProgress() {
       </Section>
       <Section title={t('code')} actions={<Stack direction="row" spacing={1}>
         {can('edit_code') && draft && !editing && <Button size="small" onClick={() => setEditing(true)}>{t('editCode')}</Button>}
-        {can('runbox') && <GlassButton size="small" onClick={openRunbox} disabled={!draft || openingRunbox}>{t('openRunbox')}</GlassButton>}
+        {can('runbox') && eligible.has(s.finding.id) && <GlassButton size="small" onClick={openRunbox} disabled={!draft || openingRunbox}>{t('openRunbox')}</GlassButton>}
         <Button size="small" component={RouterLink} to={`${base}/fixes/${fix}/diff`}>{t('viewDiff')}</Button></Stack>}>
         {!draft && (['Proposing', 'Reworking'].includes(s.solution.status)
           ? <Box data-testid="no-code"><Busy label={t(`noCode.${s.solution.status}` as any)} /></Box>
