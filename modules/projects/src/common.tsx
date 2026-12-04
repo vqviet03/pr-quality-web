@@ -20,6 +20,7 @@ export function RepoTabs({ id, canConfigure }: { id: string; canConfigure: boole
     { to: `/projects/${id}/map`, label: t('map') },
     { to: `/quality/scans/${id}`, label: t('scan') },
     { to: `/projects/${id}/access`, label: t('access') },
+    { to: `/projects/${id}/skills`, label: t('skills') },
     ...(canConfigure ? [{ to: `/projects/${id}/settings/triggers`, label: t('triggers') }, { to: `/projects/${id}/settings/checks`, label: t('checks') }] : []),
   ];
   const value = tabs.find((t) => t.to === pathname)?.to ?? false;

@@ -502,7 +502,8 @@
       "checks": "Kịch bản kiểm thử",
       "label": "Dashboard repository",
       "access": "Phân quyền",
-      "scan": "Quét dự án"
+      "scan": "Quét dự án",
+      "skills": "Skill AI"
     },
     "list": {
       "title": "Danh sách dự án",
@@ -738,14 +739,17 @@
         "findingsHint": "Đổi trạng thái, bỏ qua phát hiện",
         "run_testsHint": "Chạy kiểm thử app, trả lời quyết định chạy lại",
         "runbox_envHint": "Dựng, sửa môi trường Runbox và cấu hình cá nhân (cần admin Git)",
-        "checkHint": "Cho agent kiểm tra, làm lại, đổi nền giải pháp"
+        "checkHint": "Cho agent kiểm tra, làm lại, đổi nền giải pháp",
+        "ai_skills": "Quản lý skill AI",
+        "ai_skillsHint": "Thêm, sửa skill cho agent trong dự án này và tắt các skill không bắt buộc của tổ chức."
       },
       "group": {
         "view": "Xem & thảo luận",
         "review": "Review & kiểm thử",
         "runbox": "Runbox",
         "fixes": "Giải pháp",
-        "settings": "Cài đặt"
+        "settings": "Cài đặt",
+        "ai": "AI"
       },
       "lockedByOrg": "Tổ chức đã khoá quyền này"
     },
@@ -822,6 +826,18 @@
       "start": "Bắt đầu quét",
       "requirementsLink": "Xem yêu cầu của dự án",
       "mapLink": "Xem bản đồ dự án"
+    },
+    "skills": {
+      "title": "Skill AI của dự án",
+      "note": "Skill của dự án chỉ được thêm vào agent khi agent làm việc trong dự án này. Skill của tổ chức vẫn áp dụng; dự án có thể tắt những skill không bắt buộc.",
+      "readOnly": "Bạn chỉ xem được. Cần quyền \"Quản lý skill AI\" trong dự án này để thay đổi.",
+      "projectSkills": "Skill riêng của dự án",
+      "byAgent": "Skill từng agent dùng trong dự án",
+      "agentOff": "Agent đang tắt",
+      "none": "Chưa có skill nào.",
+      "mandatory": "Skill bắt buộc của tổ chức, không tắt được.",
+      "fromOrg": "Tổ chức",
+      "fromProject": "Dự án"
     }
   },
   "quality": {
