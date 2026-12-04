@@ -41,7 +41,7 @@ export function PrOverview() {
           <Link component={RouterLink} to="evidence" sx={{ fontWeight: 600 }}>{t('evidence')}</Link>
         </Stack>
         <Stack direction="row" spacing={1} useFlexGap flexWrap="wrap" sx={{ mt: 1.5 }}>
-          {d.access.actions.includes('runbox') ? <GlassButton onClick={() => navigate(`/runs/new?pr=${d.pr.id}`)}>{t('verify')}</GlassButton> : <StatusChip tone="neutral" label={t('verifyDenied')} />}
+          {d.access.actions.includes('run_tests') ? <GlassButton onClick={() => navigate(`/runs/new?pr=${d.pr.id}`)}>{t('verify')}</GlassButton> : <StatusChip tone="neutral" label={t('verifyDenied')} />}
           {canTrigger && <GlassButton arrow={false} disabled={trigger.isPending} onClick={() => trigger.mutate({}, { onSuccess: refetch })}>{t('rereview')}</GlassButton>}
         </Stack>
         {trigger.data && <Typography variant="body2" sx={{ mt: 1 }}>{t('triggerResult', { outcome: trigger.data.outcome === 'queued' ? t('queued') : t('skipped'), reason: trigger.data.reason })}</Typography>}

@@ -31,7 +31,7 @@ export function FindingDetail() {
         <Typography variant="h2" component="h2">{f.code} · {f.title}</Typography>
         <Typography variant="body2" color="text.secondary" sx={{ mb: 1 }}>{label} · {f.filePath ?? '—'}{f.line ? `:${f.line}` : ''} · commit {shortSha(f.commitSha)}</Typography>
         <Stack direction="row" spacing={0.75} useFlexGap flexWrap="wrap"><SeverityChip value={f.severity} /><VerificationChip value={f.verification} />{f.category === 'duplication' && <StatusChip tone="info" label={t('duplication')} title={t('duplicationHint')} />}{f.security?.cwe && <StatusChip tone="error" label={f.security.cwe.split(',')[0]} title={t('securityHint')} />}{f.stale && <StatusChip tone="neutral" label={t('staleAt', { sha: shortSha(pr.pr.headSha) })} />}</Stack>
-        <Box sx={{ mt: 1.5 }}><FindingStatusControl finding={f} canEdit={d.access.state === 'operate'} /></Box>
+        <Box sx={{ mt: 1.5 }}><FindingStatusControl finding={f} canEdit={d.access.actions.includes('findings')} /></Box>
         {eligible.has(f.id) && pr.access.actions.includes('runbox') && <Box sx={{ mt: 1.5 }}>
           <GlassButton data-testid="finding-runbox" disabled={runbox.opening !== null} onClick={() => runbox.open(f.id, { prId: pr.pr.id, findingId: f.id })}>{runbox.opening ? t('opening') : t('openRunboxFinding')}</GlassButton>
           <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mt: 0.5 }}>{t('runboxFindingHint')}</Typography>

@@ -22,7 +22,7 @@ export function NewRun() {
   const policy = useRunnerPolicy();
   const privateRun = policy.configuredAllowed && configured && project.data?.privateRuntimeInputs && project.data.repo.actions.includes('configure');
   const run = async () => { setBusy(true); setError(null); try { const r = await api.post<any>('/v1/runs', { prId, scenarioIds: selected, dataMode: privateRun ? 'configured' : 'mock', confirm: !!privateRun }); navigate(`/runs/${r.id}`); } catch (e) { setError(e as ApiError); } finally { setBusy(false); } };
-  const canOperate = project.data?.repo.actions.includes('runbox');
+  const canOperate = project.data?.repo.actions.includes('run_tests');
   return (
     <>
       <PageHeader code="RUN-02" title={t('title')} subtitle={t('subtitle')} />

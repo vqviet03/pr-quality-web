@@ -1,3 +1,4 @@
+import Lock from '@mui/icons-material/Lock';
 import { Box, Button, Checkbox, FormControl, InputLabel, MenuItem, Select, Stack, Table, TableBody, TableCell, TableHead, TableRow, TextField, Tooltip, Typography } from '@mui/material';
 import { useEffect, useState } from 'react';
 import { useParams } from 'react-router-dom';
@@ -6,7 +7,7 @@ import { api, useApi, type ApiError } from '@prq/api';
 import { useTranslations } from '@prq/i18n';
 import { RepoTabs } from './common';
 
-type Role = { id: string; name: string; description?: string; builtin?: string; actions: string[]; assigned: number };
+type Role = { id: string; name: string; description?: string; builtin?: string; actions: string[]; assigned: number; locked?: string[] };
 type Group = { id: string; name: string; members: string[] };
 type Assignment = { subjectKind: 'user' | 'group'; subjectId: string; roleId: string };
 
@@ -15,6 +16,7 @@ export function AccessPage() {
   const { id } = useParams();
   const t = useTranslations('projects.access');
   const ta = useTranslations('projects.access.action');
+  const tg = useTranslations('projects.access.group');
   const detail = useApi<any>(`/v1/projects/${id}`);
   const q = useApi<any>(`/v1/repos/${id}/access-control`);
   const [error, setError] = useState<ApiError | null>(null);
@@ -59,17 +61,25 @@ export function AccessPage() {
           <Typography variant="body2" color="text.secondary" sx={{ mb: 1 }}>{t('rolesNote')}</Typography>
           <Box sx={{ overflowX: 'auto' }}>
             <Table size="small" aria-label={t('roles')}>
-              <TableHead><TableRow><TableCell>{t('role')}</TableCell>{d.actions.map((a: string) => <TableCell key={a} align="center" sx={{ whiteSpace: 'nowrap' }}><Tooltip title={ta(`${a}Hint` as any)}><span>{ta(a as any)}</span></Tooltip></TableCell>)}<TableCell /></TableRow></TableHead>
+              <TableHead>
+                <TableRow><TableCell />{(d.actionGroups ?? []).map((g: any) => <TableCell key={g.group} align="center" colSpan={g.actions.length} sx={{ fontWeight: 600, borderBottom: 0 }}>{tg(g.group as any)}</TableCell>)}<TableCell /></TableRow>
+                <TableRow><TableCell>{t('role')}</TableCell>{d.actions.map((a: string) => <TableCell key={a} align="center" sx={{ whiteSpace: 'nowrap' }}><Tooltip title={ta(`${a}Hint` as any)}><span>{ta(a as any)}</span></Tooltip></TableCell>)}<TableCell /></TableRow>
+              </TableHead>
               <TableBody>
                 {d.roles.map((r: Role) => (
                   <TableRow key={r.id} data-role={r.builtin ?? r.name}>
                     <TableCell sx={{ whiteSpace: 'nowrap', fontWeight: 600 }}>{r.name}{r.builtin ? '' : ` · ${t('custom')}`}<Typography variant="caption" display="block" color="text.secondary">{t('assignedCount', { count: r.assigned })}</Typography></TableCell>
-                    {d.actions.map((a: string) => (
-                      <TableCell key={a} align="center">
-                        <Checkbox size="small" checked={r.actions.includes(a)} disabled={a === 'read'} inputProps={{ 'aria-label': `${r.name} · ${ta(a as any)}` }}
-                          onChange={(e) => run(() => api.put(`/v1/repos/${id}/roles/${r.id}`, { actions: e.target.checked ? [...r.actions, a] : r.actions.filter((x) => x !== a) }))} />
-                      </TableCell>
-                    ))}
+                    {d.actions.map((a: string) => {
+                      // Locked by the organization's template, or not allowed in custom roles: shown, not changeable here.
+                      const locked = r.locked?.includes(a) || (!r.builtin && a !== 'read' && !(d.customAllowed ?? d.actions).includes(a));
+                      const box = <Checkbox size="small" checked={r.actions.includes(a)} disabled={a === 'read' || locked} inputProps={{ 'aria-label': `${r.name} · ${ta(a as any)}` }}
+                        onChange={(e) => run(() => api.put(`/v1/repos/${id}/roles/${r.id}`, { actions: e.target.checked ? [...r.actions, a] : r.actions.filter((x) => x !== a) }))} />;
+                      return (
+                        <TableCell key={a} align="center" sx={{ whiteSpace: 'nowrap' }}>
+                          {locked ? <Tooltip title={t('lockedByOrg')}><span>{box}<Lock sx={{ fontSize: 12, verticalAlign: 'middle', opacity: 0.6 }} /></span></Tooltip> : box}
+                        </TableCell>
+                      );
+                    })}
                     <TableCell>{!r.builtin && <Button size="small" color="error" onClick={() => run(() => api.delete(`/v1/repos/${id}/roles/${r.id}`))}>{t('delete')}</Button>}</TableCell>
                   </TableRow>
                 ))}

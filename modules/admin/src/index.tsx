@@ -15,8 +15,8 @@ import { SecretsPage } from './Secrets';
 import { CostsPage } from './costs/Costs';
 
 const PAGES = [
-  ['organizations', 'members.manage'], ['roles', 'roles.manage'], ['git-servers', 'git.servers'], ['providers', 'providers.manage'], ['secrets', 'secrets.manage'],
-  ['usage', 'usage.view'], ['costs', 'usage.view'], ['artifacts', 'retention.manage'], ['audit', 'audit.view'], ['health', 'ops.health'],
+  ['organizations', 'members.view'], ['roles', 'roles.view'], ['git-servers', 'git_servers.view'], ['providers', 'ai.providers.view'], ['secrets', 'system.secrets'],
+  ['usage', 'usage.view'], ['costs', 'costs.view'], ['artifacts', 'system.retention'], ['audit', 'audit.view'], ['health', 'ops.health.view'],
 ] as const;
 
 /** Admin portal. The API enforces every permission; the UI only hides what the role cannot use (STA-04). */
