@@ -15,6 +15,7 @@ export const agentIdentities = {
   verification_planner: { name: "Verification Planner", image: verification_planner },
   security_reviewer: { name: "Security Reviewer", image: security_reviewer },
   security_refuter: { name: "Security Refuter", image: security_refuter },
+  finding_refuter: { name: "Finding Refuter", image: security_refuter },
   fix_proposer: { name: "Fix Proposer", image: fix_proposer },
   visual_inspector: { name: "Visual Inspector", image: verification_planner },
   solution_checker: { name: "Solution Checker", image: solution_checker },

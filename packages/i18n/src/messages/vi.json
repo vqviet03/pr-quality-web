@@ -25,6 +25,8 @@
     },
     "verification": {
       "verified": "Đã kiểm chứng",
+      "confirmed": "Đã kiểm tra chéo",
+      "plausible": "Có thể đúng",
       "unverified": "Chưa kiểm chứng",
       "needs_clarification": "Cần làm rõ"
     },
@@ -196,6 +198,7 @@
         "verification_planner": "Tôi đang chọn kịch bản kiểm thử phù hợp.",
         "security_reviewer": "Tôi đang rà các vấn đề bảo mật.",
         "security_refuter": "Tôi đang đối chiếu bằng chứng cho từng phát hiện bảo mật.",
+        "finding_refuter": "Tôi đang đọc code để cố bác bỏ từng phát hiện trước khi báo cáo.",
         "fix_proposer": "Tôi đang đọc mã nguồn và chuẩn bị bản sửa.",
         "solution_checker": "Tôi đang xác định phần cần kiểm tra.",
         "explainer": "Tôi đang tra cứu và soạn câu trả lời.",
@@ -2158,6 +2161,7 @@
         "runbox_env": "Môi trường Runbox (thiết lập, chẩn đoán, chỗ cần xem)",
         "security_reviewer": "Rà soát bảo mật",
         "security_refuter": "Phản biện phát hiện bảo mật",
+        "finding_refuter": "Phản biện phát hiện (không phải bảo mật)",
         "solution_checker": "Kiểm tra giải pháp",
         "visual_inspector": "Soát giao diện qua ảnh chụp"
       },
