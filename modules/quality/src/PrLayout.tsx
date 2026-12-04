@@ -1,7 +1,7 @@
 import { Alert, Box, Button, Stack } from '@mui/material';
 import { createContext, useContext, useState, type ReactNode } from 'react';
 import { Link as RouterLink, Navigate, Outlet, useLocation, useNavigate, useParams } from 'react-router-dom';
-import { ErrorState, GlassButton, LoadingState, NavTabs, PageHeader, PrStateChip, RunStatusChip, StatusChip, shortSha } from '@prq/ui';
+import { ErrorState, GlassButton, LoadingState, NavTabs, PageHeader, PrStateChip, RunStatusChip, reviewStatus, StatusChip, shortSha } from '@prq/ui';
 import { api, useAction, useApi, type ApiError } from '@prq/api';
 import { useTranslations } from '@prq/i18n';
 
@@ -66,7 +66,7 @@ export function PrLayout() {
         meta={<Stack direction="row" spacing={1} useFlexGap flexWrap="wrap">
           <PrStateChip value={d.pr.state} />
           <StatusChip tone={d.access.state === 'operate' ? 'success' : 'info'} label={d.access.state === 'operate' ? t('canAct') : t('readOnly')} />
-          {run && <RunStatusChip value={run.stale ? 'Stale' : run.status} />}
+          {run && <RunStatusChip value={reviewStatus(run.status, run.stale)} />}
           <StatusChip tone="neutral" label={t('version', { sha: shortSha(d.pr.headSha), version: d.pr.descVersion })} />
         </Stack>} />
       {d.shownRun?.stale && (

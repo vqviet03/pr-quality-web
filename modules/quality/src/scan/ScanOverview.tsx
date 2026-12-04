@@ -1,7 +1,7 @@
 import { Alert, Box, Checkbox, FormControl, FormControlLabel, InputLabel, MenuItem, Radio, RadioGroup, Select, Stack, TextField, Typography } from '@mui/material';
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { AiContent, AgentTrace, ErrorState, GlassButton, RowItem, RunStatusChip, Section, SecurityCoverage, SeverityChip, formatTime, shortSha } from '@prq/ui';
+import { AiContent, AgentTrace, ErrorState, GlassButton, RowItem, RunStatusChip, reviewStatus, Section, SecurityCoverage, SeverityChip, formatTime, shortSha } from '@prq/ui';
 import { api, useApi, useTz, type ApiError } from '@prq/api';
 import { useTranslations } from '@prq/i18n';
 import { useScan } from './ScanLayout';
@@ -40,7 +40,7 @@ export function ScanOverview() {
       <Section title={ts('lastScan')} actions={d.canScan ? <GlassButton data-testid="scan-now" onClick={() => setChoosing((v) => !v)}>{t('runNow')}</GlassButton> : undefined}>
         {!last ? <Typography color="text.secondary">{t('noRuns')}</Typography> : (
           <Stack spacing={1} data-testid="scan-progress">
-            <Stack direction="row" spacing={1} alignItems="center"><RunStatusChip value={last.status} /><Typography variant="body2" color="text.secondary">{t('runRow', { actor: last.actor, sha: shortSha(last.headSha), time: formatTime(last.createdAt, tz) })}</Typography></Stack>
+            <Stack direction="row" spacing={1} alignItems="center"><RunStatusChip value={reviewStatus(last.status)} /><Typography variant="body2" color="text.secondary">{t('runRow', { actor: last.actor, sha: shortSha(last.headSha), time: formatTime(last.createdAt, tz) })}</Typography></Stack>
             {last.filesTotal != null && (
               <Box>
                 <Typography variant="body2">{ts('filesRead', { read: last.filesRead ?? 0, total: last.filesTotal, unchanged: last.filesUnchanged ?? 0 })}</Typography>
@@ -141,7 +141,7 @@ export function ScanOverview() {
       <Section title={t('runs')}>
         {d.runs.length === 0 ? <Typography color="text.secondary">{t('noRuns')}</Typography> : d.runs.map((r: any) => (
           <RowItem key={r.id} primary={t('runRow', { actor: r.actor, sha: shortSha(r.headSha), time: formatTime(r.createdAt, tz) })} secondary={r.summary ? <AiContent variant="body2" text={r.summary} /> : r.statusDetail}
-            trailing={<RunStatusChip value={r.status} />} />
+            trailing={<RunStatusChip value={reviewStatus(r.status)} />} />
         ))}
       </Section>
     </>

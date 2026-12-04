@@ -75,7 +75,8 @@
       "Reworking": "Đang soạn giải pháp bổ sung",
       "NoChange": "Không cần sửa",
       "NeedsClarification": "Cần làm rõ",
-      "WaitingDecision": "Chờ bạn chọn"
+      "WaitingDecision": "Chờ bạn chọn",
+      "ReviewFailed": "Review chưa chạy xong"
     },
     "pr": {
       "open": "Đang mở",
@@ -1235,6 +1236,38 @@
       "compare": "So sánh trước và sau",
       "before": "Trước",
       "after": "Sau"
+    },
+    "verdict": {
+      "title": "Kết luận và tiêu chí chấm",
+      "pass": "Đạt",
+      "fail": "Chưa đạt",
+      "unknown": "Chưa đủ để kết luận",
+      "passBody": "Mọi tiêu chí bên dưới đều đạt.",
+      "failBody": "Chưa đạt vì: {items}.",
+      "unknownBody": "Không có tiêu chí nào trượt, nhưng còn mục chưa kiểm chứng được: {items}.",
+      "how": "PR đạt khi review chạy xong, mọi yêu cầu trích từ PR đều được kiểm chứng là đạt, và không có phát hiện mức nghiêm trọng hoặc cao. Bấm vào từng dòng để xem chi tiết.",
+      "reviewDone": "Review chạy xong",
+      "reviewDoneOk": "Lượt review đã hoàn tất.",
+      "reviewRunning": "Review đang chạy, kết luận sẽ cập nhật khi xong.",
+      "reviewFailedTitle": "Review chưa chạy xong. Đây là lỗi của lượt review, không phải kết luận về code của PR.",
+      "reviewFailedBody": "Lý do: {detail}",
+      "reviewFailedSaved": "Những gì đã kịp lưu trước khi dừng vẫn hiện bên dưới. Bấm \"Review lại toàn bộ PR\" để chạy lại.",
+      "requirement": "{code} · {text}",
+      "noReason": "AI chưa ghi lý do cho tiêu chí này.",
+      "noRequirements": "PR không nêu yêu cầu nào để kiểm chứng.",
+      "severe": "Không có phát hiện mức nghiêm trọng hoặc cao",
+      "severeOk": "Không có.",
+      "severeFail": "{critical} nghiêm trọng, {high} cao. Xem tab Phát hiện.",
+      "security": "Rà soát bảo mật",
+      "securityOk": "Đã rà soát.",
+      "securityMissing": "Chưa có kết quả rà soát bảo mật cho lượt này.",
+      "item": {
+        "passed": "Đạt",
+        "failed": "Không đạt",
+        "unknown": "Chưa rõ"
+      },
+      "openFindings": "Mở tab Phát hiện",
+      "openRequirements": "Xem trong tab Yêu cầu"
     }
   },
   "fix": {

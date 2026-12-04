@@ -2,7 +2,7 @@ import { Box, Button, FormControl, InputAdornment, InputLabel, MenuItem, Paginat
 import SearchIcon from '@mui/icons-material/Search';
 import { useEffect, useState } from 'react';
 import { Link as RouterLink, useNavigate, useSearchParams } from 'react-router-dom';
-import { EmptyState, ErrorState, GlassButton, FilterBar, LoadingState, PageHeader, PrStateChip, RowItem, RunStatusChip, Section, SeverityChip, StatusChip, formatTime } from '@prq/ui';
+import { EmptyState, ErrorState, GlassButton, FilterBar, LoadingState, PageHeader, PrStateChip, RowItem, RunStatusChip, reviewStatus, Section, SeverityChip, StatusChip, formatTime } from '@prq/ui';
 import { useApi, useTz } from '@prq/api';
 import { useTranslations } from '@prq/i18n';
 
@@ -83,7 +83,7 @@ export function PullList() {
               trailing={<>
                 <PrStateChip value={p.state} />
                 {!p.tracked && <StatusChip tone="neutral" label={t('untracked')} />}
-                {p.review ? <RunStatusChip value={p.review.stale ? 'Stale' : p.review.status} /> : <StatusChip tone="neutral" label={t('notReviewed')} />}
+                {p.review ? <RunStatusChip value={reviewStatus(p.review.status, p.review.stale)} /> : <StatusChip tone="neutral" label={t('notReviewed')} />}
                 {SEV.filter((s) => p.findings[s] > 0).map((s) => <Stack key={s} direction="row" alignItems="center" spacing={0.25}><SeverityChip value={s} /><Typography variant="body2" aria-label={t('count', { count: p.findings[s] })}>×{p.findings[s]}</Typography></Stack>)}
               </>} />
           ))}
