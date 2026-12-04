@@ -62,13 +62,13 @@ export function AgentsPage() {
           {[{ id: 'all', name: t('allGroups') }, ...d.groups, { id: 'none', name: t('noGroup') }].map((g) => (
             <Chip key={g.id} role="tab" aria-selected={group === g.id} color={group === g.id ? 'primary' : 'default'} variant={group === g.id ? 'filled' : 'outlined'}
               label={`${g.name} · ${d.agents.filter((a) => g.id === 'all' || (g.id === 'none' ? !a.groupId : a.groupId === g.id)).length}`} onClick={() => setGroup(g.id)}
-              onDelete={d.can.groups && g.id !== 'all' && g.id !== 'none' ? () => run(() => api.delete(`/v1/admin/agent-groups/${g.id}`)) : undefined} data-testid={`group-${g.id}`} />
+              onDelete={d.can.groups && g.id !== 'all' && g.id !== 'none' ? () => { if (window.confirm(t('deleteGroup', { name: g.name }))) void run(() => api.delete(`/v1/admin/agent-groups/${g.id}`)); } : undefined} data-testid={`group-${g.id}`} />
           ))}
         </Stack>
         {d.can.groups && (
           <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1} sx={{ mt: 1.5 }}>
             <TextField size="small" label={t('newGroup')} value={newGroup} onChange={(e) => setNewGroup(e.target.value)} inputProps={{ maxLength: 80, 'data-testid': 'new-agent-group' }} />
-            <GlassButton disabled={!newGroup.trim() || busy} onClick={() => run(async () => { await api.post('/v1/admin/agent-groups', { name: newGroup, sort: d.groups.length }); setNewGroup(''); })}>{t('addGroup')}</GlassButton>
+            <GlassButton sx={{ whiteSpace: 'nowrap', flexShrink: 0 }} disabled={!newGroup.trim() || busy} onClick={() => run(async () => { await api.post('/v1/admin/agent-groups', { name: newGroup, sort: d.groups.length }); setNewGroup(''); })}>{t('addGroup')}</GlassButton>
           </Stack>
         )}
       </Section>
@@ -155,8 +155,8 @@ function AgentCard({ agent, d, allSkills, busy, run }: { agent: Agent; d: Agents
             <Typography variant="subtitle2" sx={{ mb: 1 }}>{t('profile')}</Typography>
             <Stack spacing={1.5}>
               <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1}>
-                <TextField size="small" label={t('name')} value={v.name} disabled={!d.can.profile} onChange={(e) => setV({ ...v, name: e.target.value })} inputProps={{ maxLength: 80 }} sx={{ minWidth: 220 }} />
-                <TextField size="small" label={t('description')} value={v.description ?? ''} disabled={!d.can.profile} onChange={(e) => setV({ ...v, description: e.target.value })} inputProps={{ maxLength: 500 }} sx={{ flex: 1 }} />
+                <TextField size="small" label={t('name')} value={v.name} disabled={!d.can.profile} onChange={(e) => setV({ ...v, name: e.target.value })} inputProps={{ maxLength: 80 }} sx={{ width: { xs: '100%', sm: 260 }, flexShrink: 0 }} />
+                <TextField size="small" label={t('description')} value={v.description ?? ''} disabled={!d.can.profile} onChange={(e) => setV({ ...v, description: e.target.value })} inputProps={{ maxLength: 500 }} sx={{ flex: 1, minWidth: 0 }} />
               </Stack>
               <Box>
                 <Typography variant="caption" color="text.secondary">{t('avatar')}</Typography>

@@ -502,7 +502,8 @@
       "checks": "Test scenarios",
       "label": "Repository dashboard",
       "access": "Access",
-      "scan": "Scan"
+      "scan": "Scan",
+      "skills": "AI skills"
     },
     "list": {
       "title": "Projects",
@@ -738,14 +739,17 @@
         "findingsHint": "Change status of findings, ignore them",
         "run_testsHint": "Run app tests, answer retry decisions",
         "runbox_envHint": "Set up and fix the Runbox environment and personal configuration (Git admin)",
-        "checkHint": "Let the agent check, rework and rebase solutions"
+        "checkHint": "Let the agent check, rework and rebase solutions",
+        "ai_skills": "Manage AI skills",
+        "ai_skillsHint": "Add and edit agent skills for this project and switch off the organization's optional skills."
       },
       "group": {
         "view": "View & discuss",
         "review": "Review & tests",
         "runbox": "Runbox",
         "fixes": "Solutions",
-        "settings": "Settings"
+        "settings": "Settings",
+        "ai": "AI"
       },
       "lockedByOrg": "Locked by the organization"
     },
@@ -822,6 +826,18 @@
       "start": "Start scan",
       "requirementsLink": "Project requirements",
       "mapLink": "Project map"
+    },
+    "skills": {
+      "title": "Project AI skills",
+      "note": "Project skills are added to an agent only when it works on this project. The organization's skills still apply; the project may switch off the optional ones.",
+      "readOnly": "View only. You need \"Manage AI skills\" in this project to change them.",
+      "projectSkills": "This project's skills",
+      "byAgent": "Skills each agent uses in this project",
+      "agentOff": "Agent off",
+      "none": "No skills.",
+      "mandatory": "Mandatory organization skill; it cannot be switched off.",
+      "fromOrg": "Organization",
+      "fromProject": "Project"
     }
   },
   "quality": {
@@ -2104,7 +2120,8 @@
         "runbox_env": "Runbox environments (setup, diagnosis, places to check)",
         "security_reviewer": "Security review",
         "security_refuter": "Security finding challenger",
-        "solution_checker": "Solution checker"
+        "solution_checker": "Solution checker",
+        "visual_inspector": "Visual inspection of screenshots"
       },
       "tier": {
         "economy": "cheapest",
@@ -2732,7 +2749,8 @@
       "lockedTools": "Tools",
       "lockedLimits": "Limits: {tokens} answer tokens · {calls} tool calls · {seconds} s",
       "lockedPrompt": "Core instructions: {version}",
-      "lockedContract": "Answer format: {name}"
+      "lockedContract": "Answer format: {name}",
+      "deleteGroup": "Delete group \"{name}\"? Its agents move to \"No group\"."
     },
     "skills": {
       "title": "Skills",

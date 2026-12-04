@@ -6,6 +6,7 @@ import { TriggersPage } from './Triggers';
 import { ChecksPage } from './Checks';
 import { MapPage } from './Map';
 import { AccessPage } from './Access';
+import { ProjectSkillsPage } from './Skills';
 
 /** Projects/Git module: repositories, dashboards, triggers, checks and Bản đồ dự án. */
 export default function ProjectsModule() {
@@ -18,6 +19,7 @@ export default function ProjectsModule() {
       <Route path=":id/settings/checks" element={<ChecksPage />} />
       <Route path=":id/map" element={<MapPage />} />
       <Route path=":id/access" element={<AccessPage />} />
+      <Route path=":id/skills" element={<ProjectSkillsPage />} />
       <Route path=":id/scan" element={<ToScan />} />
     </Routes>
   );
