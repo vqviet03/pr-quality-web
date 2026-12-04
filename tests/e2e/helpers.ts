@@ -44,3 +44,13 @@ export async function noHorizontalScroll(page: Page) {
   const [sw, iw] = await page.evaluate(() => [document.documentElement.scrollWidth, window.innerWidth]);
   expect(sw, 'page must not scroll horizontally').toBeLessThanOrEqual(iw);
 }
+
+/** A finding of the PR reproduced on screen: Runbox opens only for such findings and their solutions. */
+export async function runboxFinding(api: { get: (url: string) => Promise<any> }, prId: string): Promise<string> {
+  for (let i = 0; i < 120; i++) {
+    const ids: string[] = (await (await api.get(`/v1/runbox/eligible?prId=${prId}`)).json()).data.findingIds;
+    if (ids.length > 0) return ids[0];
+    await new Promise((r) => setTimeout(r, 1000));
+  }
+  throw new Error('no finding was reproduced on screen');
+}

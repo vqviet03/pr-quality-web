@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { login, noHorizontalScroll, reviewedPr } from './helpers';
+import { login, noHorizontalScroll, reviewedPr, runboxFinding } from './helpers';
 
 test('Runbox lists places to check: opening one applies route, viewport and mock scenario; mocks are explained', async ({ page }) => {
   const { pr, api } = await reviewedPr();
@@ -7,7 +7,7 @@ test('Runbox lists places to check: opening one applies route, viewport and mock
   const setup = await api.post(`/v1/repos/${pr.repoId}/runbox-env/setup`, { data: { prId: pr.id } });
   expect(setup.ok() || setup.status() === 409, await setup.text()).toBeTruthy();
   await expect.poll(async () => (await (await api.get(`/v1/repos/${pr.repoId}/runbox-env`)).json()).data.status, { timeout: 120_000 }).toBe('ready');
-  const s = (await (await api.post('/v1/runbox', { data: { prId: pr.id } })).json()).data;
+  const s = (await (await api.post('/v1/runbox', { data: { prId: pr.id, findingId: await runboxFinding(api, pr.id) } })).json()).data;
   await login(page, 'minh-tran');
   await page.goto(`/runs/${s.id}/preview?tab=test&tool=web`);
   const guide = page.getByTestId('runbox-guide');
