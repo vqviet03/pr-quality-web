@@ -3,10 +3,12 @@ import { AiContent, CriterionChip, EmptyState, ErrorState, LoadingState, Section
 import { useApi } from '@prq/api';
 import { useTranslations } from '@prq/i18n';
 import { usePr } from './PrLayout';
+import { useReviewBusy } from './busy';
 
 /** REV-04 · /quality/:id/requirements — requirements, author claims and system evidence kept separate. */
 export function RequirementsPage() {
   const { data: d } = usePr();
+  const busy = useReviewBusy();
   const t = useTranslations('quality.requirements');
   const tp = useTranslations('quality.pr');
   const tc = useTranslations('common');
@@ -19,7 +21,7 @@ export function RequirementsPage() {
   const base = d.repo.webUrl;
   return (
     <>
-      <Section title={t('title')} actions={<Chip size="small" label={tp('version', { sha: shortSha(q.data.run.headSha), version: q.data.descriptionVersion })} />}>
+      <Section title={t('title')} busy={busy} actions={<Chip size="small" label={tp('version', { sha: shortSha(q.data.run.headSha), version: q.data.descriptionVersion })} />}>
         <AiContent variant="body2" color="text.secondary" sx={{ mb: 1.5 }} text={q.data.summary} />
         {reqs.map((r: any) => (
           <Box key={r.id} data-code={r.code} sx={(t) => ({ border: `1px solid ${t.palette.prq.line}`, borderRadius: 1, p: 1.5, mb: 1 })}>

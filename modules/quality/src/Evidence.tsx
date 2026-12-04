@@ -4,11 +4,13 @@ import { AiContent, CriterionChip, ErrorState, ExternalLink, LoadingState, RowIt
 import { api, useApi, useTz } from '@prq/api';
 import { useTranslations } from '@prq/i18n';
 import { usePr } from './PrLayout';
+import { useReviewBusy } from './busy';
 import { ArtifactGrid } from './FindingDetail';
 
 /** REV-07 · /quality/:id/evidence — per criterion and per run; shows what is missing. */
 export function EvidencePage() {
   const { data: pr, base } = usePr();
+  const busy = useReviewBusy();
   const tz = useTz();
   const navigate = useNavigate();
   const t = useTranslations('quality.evidence');
@@ -18,7 +20,7 @@ export function EvidencePage() {
   const d = q.data;
   return (
     <>
-      <Section title={t('screens')}>
+      <Section title={t('screens')} busy={busy}>
         {(d.screens ?? []).length === 0 ? <Typography variant="body2" color="text.secondary">{t('noScreens')}</Typography> : d.screens.map((sc: any) => (
           <Box key={sc.name} sx={{ mb: 1.5 }}>
             <Typography variant="subtitle2" sx={{ mb: 0.5 }}>{sc.name}</Typography>

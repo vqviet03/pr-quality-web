@@ -1,3 +1,4 @@
+import { Busy } from './busy';
 import { Box, Button, type ButtonProps, Card, Collapse, Link, Stack, Tab, Tabs, Typography, useMediaQuery, useTheme } from '@mui/material';
 import ArrowForward from '@mui/icons-material/ArrowForward';
 import OpenInNew from '@mui/icons-material/OpenInNew';
@@ -20,12 +21,16 @@ export function PageHeader({ title, subtitle, actions, meta, code }: { title: Re
 }
 
 /** Content card (Figma "Bộ lọc", "Kết quả", "Biểu mẫu"). */
-export function Section({ title, actions, children, dense, id, sx }: { title?: ReactNode; actions?: ReactNode; children: ReactNode; dense?: boolean; id?: string; sx?: object }) {
+/** A page section. `busy` shows a small spinner (with its text, if any) next to the title while this section waits for work. */
+export function Section({ title, actions, children, dense, id, sx, busy }: { title?: ReactNode; actions?: ReactNode; children: ReactNode; dense?: boolean; id?: string; sx?: object; busy?: ReactNode | boolean }) {
   return (
     <Card component="section" id={id} aria-label={typeof title === 'string' ? title : undefined} sx={{ p: dense ? 1.5 : { xs: 1.75, sm: 2.25 }, mb: 2, ...sx }}>
-      {(title || actions) && (
+      {(title || actions || busy) && (
         <Stack direction="row" alignItems="center" justifyContent="space-between" spacing={1} useFlexGap flexWrap="wrap" sx={{ mb: 1.5 }}>
-          {title && <Typography variant="h3" component="h2">{title}</Typography>}
+          <Stack direction="row" alignItems="center" spacing={1.25} useFlexGap flexWrap="wrap" sx={{ minWidth: 0 }}>
+            {title && <Typography variant="h3" component="h2">{title}</Typography>}
+            {busy && <Busy variant="caption" label={busy === true ? undefined : busy} testId="section-busy" />}
+          </Stack>
           {actions && <Stack direction="row" spacing={1} useFlexGap flexWrap="wrap">{actions}</Stack>}
         </Stack>
       )}

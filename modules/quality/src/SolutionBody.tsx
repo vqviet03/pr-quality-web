@@ -1,6 +1,6 @@
 import { Alert, Box, Button, Chip, Stack, TextField, Typography } from '@mui/material';
 import { useState } from 'react';
-import { AiContent, ErrorState } from '@prq/ui';
+import { AiContent, Busy, ErrorState } from '@prq/ui';
 import { api, type ApiError } from '@prq/api';
 import { useTranslations } from '@prq/i18n';
 
@@ -13,7 +13,7 @@ const BUSY = ['Proposing', 'Reworking', 'Checking', 'Published', 'ReadyToPublish
  */
 export function SolutionBody({ s, files }: { s: any; files?: string[] }) {
   const t = useTranslations('fix.body');
-  if (s.status === 'Proposing' || s.status === 'Reworking') return <Typography color="text.secondary" sx={{ mb: 1 }}>{t('proposing')}</Typography>;
+  if (s.status === 'Proposing' || s.status === 'Reworking') return <Box sx={{ mb: 1 }}><Busy label={t('proposing')} /></Box>;
   if (s.status === 'ProposalFailed')
     return <Alert severity="error" sx={{ mb: 1.5, borderRadius: 1 }} data-testid="solution-failed"><Typography variant="subtitle2">{t('failed')}</Typography><AiContent text={s.rationale || t('failedNoReason')} /></Alert>;
   if (s.decision === 'no_change' || s.decision === 'needs_clarification')

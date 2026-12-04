@@ -242,6 +242,15 @@
       "notCovered": "Not checked (not to be read as safe)",
       "boundaries": "Trust boundaries identified",
       "rejected": "Dropped after cross-check ({n})"
+    },
+    "busy": {
+      "reviewing": "Reviewing the PR…",
+      "verifying": "Running verification…",
+      "reading": "Reading the PR…",
+      "proposing": "Writing the solution…",
+      "checking": "Checking…",
+      "running": "Running…",
+      "environment": "Setting up the environment…"
     }
   },
   "shell": {

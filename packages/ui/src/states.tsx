@@ -1,3 +1,4 @@
+import { Busy } from './busy';
 import { Alert, AlertTitle, Box, Button, Skeleton, Stack, Typography } from '@mui/material';
 import Inbox from '@mui/icons-material/Inbox';
 import Lock from '@mui/icons-material/Lock';
@@ -13,7 +14,7 @@ export function LoadingState({ label, rows = 3 }: { label?: string; rows?: numbe
   const t = useTranslations('ui');
   return (
     <Section>
-      <Typography role="status" aria-live="polite" variant="body2" color="text.secondary" sx={{ mb: 1 }}>{label ?? t('loading')}</Typography>
+      <Box sx={{ mb: 1 }}><Busy label={label ?? t('loading')} testId="loading" /></Box>
       <Stack spacing={1}>{Array.from({ length: rows }).map((_, i) => <Skeleton key={i} variant="rounded" height={52} />)}</Stack>
     </Section>
   );

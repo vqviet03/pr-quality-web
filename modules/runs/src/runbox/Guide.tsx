@@ -1,7 +1,7 @@
 import { Alert, Box, Button, Card, Chip, Collapse, MenuItem, Stack, Table, TableBody, TableCell, TableHead, TableRow, TextField, Typography } from '@mui/material';
 import { useState } from 'react';
 import { api, ApiError, useApi, useTz, type RunboxEvent } from '@prq/api';
-import { AgentActivity, AgentIdentity, AiContent, ErrorState, GlassButton, LoadingState, formatTime } from '@prq/ui';
+import { AgentActivity, AgentIdentity, AiContent, Busy, ErrorState, GlassButton, LoadingState, formatTime } from '@prq/ui';
 import { useTranslations } from '@prq/i18n';
 
 export interface GuideStep { action: string; selector?: string | null; value?: string | null; note?: string | null }
@@ -35,7 +35,7 @@ export function GuideCard({ sessionId, ready, guideVersion, onApplied }: { sessi
       </Stack>
       <Collapse in={open}>
         {q.isLoading ? <LoadingState rows={1} /> : status === 'pending' || status === 'generating' ? (
-          ready ? <AgentActivity role="runbox_env" message={t('generating')} busy /> : <Typography variant="body2" color="text.secondary">{t('waiting')}</Typography>
+          ready ? <AgentActivity role="runbox_env" message={t('generating')} busy /> : <Busy label={t('waiting')} />
         ) : status === 'failed' ? (
           <Alert severity="warning" action={<Button onClick={regenerate} disabled={!ready}>{t('retry')}</Button>}>{q.data.error ?? t('failed')}</Alert>
         ) : (
@@ -83,7 +83,7 @@ export function MocksTab({ sessionId, ready, refreshKey }: { sessionId: string; 
     try { await api.put(`/v1/runbox/${sessionId}/mocks/${encodeURIComponent(mockId)}`, { scenario: scenario === DEFAULT ? null : scenario }); q.refetch(); }
     catch (e) { setError(e as ApiError); }
   };
-  if (!ready) return <Card sx={{ p: 1.75 }}><Typography color="text.secondary">{t('waiting')}</Typography></Card>;
+  if (!ready) return <Card sx={{ p: 1.75 }}><Busy label={t('waiting')} /></Card>;
   if (q.isLoading) return <LoadingState />;
   if (q.error) return <ErrorState error={q.error} />;
   const d = q.data;
