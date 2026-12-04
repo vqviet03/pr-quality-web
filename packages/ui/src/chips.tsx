@@ -46,7 +46,7 @@ export function CriterionChip({ value }: { value: string }) {
   return <StatusChip tone={c.tone} label={t.has(value) ? t(value) : value} icon={c.icon} data-status={value} />;
 }
 
-const verification: Record<string, Tone> = { verified: 'success', unverified: 'neutral', needs_clarification: 'warn' };
+const verification: Record<string, Tone> = { verified: 'success', confirmed: 'info', plausible: 'neutral', unverified: 'neutral', needs_clarification: 'warn' };
 export function VerificationChip({ value }: { value: string }) {
   const t = useTranslations('status.verification');
   // Anything but the known values (e.g. a sentence an AI put there) shows as "not verified", never as raw text.
