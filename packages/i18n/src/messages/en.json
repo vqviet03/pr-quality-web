@@ -2840,6 +2840,23 @@
       "run": "App run · {kind}",
       "agents": "{count} AI calls",
       "fallback": "fell back from {from}"
+    },
+    "aiQuality": {
+      "title": "AI output quality",
+      "hint": "How often each agent's answer was sent back to be redone, given up on after the last attempt, or used without its invalid items; with the most frequent reasons. Managers only.",
+      "period": "Period",
+      "days": "{count} days",
+      "summary": "{calls} AI calls · {retried} sent back ({rate}) · {gaveUp} given up · {salvaged} used without invalid items",
+      "none": "No AI calls in this period.",
+      "col": {
+        "agent": "Agent",
+        "calls": "Calls",
+        "retryRate": "Retry rate",
+        "gaveUp": "Given up",
+        "salvaged": "Items dropped",
+        "providerFailed": "Provider errors",
+        "topErrors": "Top reasons"
+      }
     }
   },
   "diagram": {
