@@ -75,7 +75,8 @@
       "Reworking": "Writing an additional fix",
       "NoChange": "No change needed",
       "NeedsClarification": "Needs clarification",
-      "WaitingDecision": "Waiting for your choice"
+      "WaitingDecision": "Waiting for your choice",
+      "ReviewFailed": "Review did not finish"
     },
     "pr": {
       "open": "Open",
@@ -1235,6 +1236,38 @@
       "compare": "Compare before and after",
       "before": "Before",
       "after": "After"
+    },
+    "verdict": {
+      "title": "Verdict and grading criteria",
+      "pass": "Passes",
+      "fail": "Does not pass",
+      "unknown": "Not enough to decide",
+      "passBody": "Every criterion below passes.",
+      "failBody": "Does not pass because of: {items}.",
+      "unknownBody": "No criterion fails, but some could not be verified: {items}.",
+      "how": "A PR passes when the review finished, every requirement taken from the PR is verified as met, and there is no critical or high finding. Open a row for its details.",
+      "reviewDone": "Review finished",
+      "reviewDoneOk": "The review run completed.",
+      "reviewRunning": "The review is running; the verdict updates when it ends.",
+      "reviewFailedTitle": "The review did not finish. This is an error of the review run, not a verdict on the PR's code.",
+      "reviewFailedBody": "Reason: {detail}",
+      "reviewFailedSaved": "What was saved before it stopped is still shown below. Use \"Re-review the whole PR\" to run it again.",
+      "requirement": "{code} · {text}",
+      "noReason": "The AI gave no reason for this criterion.",
+      "noRequirements": "The PR states no requirement to verify.",
+      "severe": "No critical or high finding",
+      "severeOk": "None.",
+      "severeFail": "{critical} critical, {high} high. See the Findings tab.",
+      "security": "Security review",
+      "securityOk": "Reviewed.",
+      "securityMissing": "No security review result for this run.",
+      "item": {
+        "passed": "Pass",
+        "failed": "Fail",
+        "unknown": "Unclear"
+      },
+      "openFindings": "Open the Findings tab",
+      "openRequirements": "See it in the Requirements tab"
     }
   },
   "fix": {

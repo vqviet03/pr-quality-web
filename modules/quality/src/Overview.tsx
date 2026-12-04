@@ -1,11 +1,12 @@
 import type { ReactNode } from 'react';
 import { Box, Link, Stack, Typography } from '@mui/material';
 import { Link as RouterLink, useNavigate } from 'react-router-dom';
-import { AiContent, AgentTrace, SecurityCoverage, CriterionChip, ExternalLink, GlassButton, KeyValue, RunStatusChip, Section, SeverityChip, StatusChip, formatTime, shortSha } from '@prq/ui';
+import { AiContent, AgentTrace, SecurityCoverage, CriterionChip, ExternalLink, GlassButton, KeyValue, RunStatusChip, reviewStatus, Section, SeverityChip, StatusChip, formatTime, shortSha } from '@prq/ui';
 import { useAction, useTz } from '@prq/api';
 import { useTranslations } from '@prq/i18n';
 import { usePr } from './PrLayout';
 import { useReviewBusy } from './busy';
+import { Verdict } from './Verdict';
 
 /** REV-03 · /quality/:id (+ ACL-01 read-only / ACL-02 operate). */
 export function PrOverview() {
@@ -24,6 +25,7 @@ export function PrOverview() {
   return (
     <Box data-screen={d.access.state === 'operate' ? 'ACL-02' : 'ACL-01'}>
       <AgentTrace subject={latest ? `review_run:${latest.id}` : null} pendingRole={pending} pendingMessage={latest?.statusDetail} />
+      <Verdict />
       <Section>
         <Typography variant="subtitle1">{t('author', { name: d.pr.author.name ?? d.pr.author.login, login: d.pr.author.login, state: d.pr.state === 'open' ? t('stateOpen') : d.pr.state === 'merged' ? t('stateMerged') : t('stateClosed') })}</Typography>
         <Typography variant="body2" color="text.secondary">{t('times', { created: formatTime(d.pr.createdAt, tz), updated: formatTime(d.pr.updatedAt, tz) })}</Typography>
@@ -57,7 +59,7 @@ export function PrOverview() {
       <Section title={t('shownRun')} busy={busy}>
         {run ? (
           <KeyValue items={[
-            [t('status'), <RunStatusChip key="s" value={run.stale ? 'Stale' : run.status} />],
+            [t('status'), <RunStatusChip key="s" value={reviewStatus(run.status, run.stale)} />],
             [t('used'), t('usedValue', { sha: shortSha(run.headSha), version: run.descVersion })],
             [t('trigger'), `${run.trigger} · ${run.actor} · ${formatTime(run.createdAt, tz)}`],
             [t('summary'), run.summary ? <AiContent text={run.summary} /> : '—'],

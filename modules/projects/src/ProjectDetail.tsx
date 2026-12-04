@@ -1,6 +1,6 @@
 import { Alert, Button, Chip, FormControl, FormControlLabel, InputLabel, MenuItem, Select, Stack, Switch, Typography } from '@mui/material';
 import { useNavigate, useParams } from 'react-router-dom';
-import { ErrorState, ExternalLink, GlassButton, KeyValue, LoadingState, PageHeader, RowItem, RunStatusChip, Section, StatusChip, formatTime, shortSha } from '@prq/ui';
+import { ErrorState, ExternalLink, GlassButton, KeyValue, LoadingState, PageHeader, RowItem, RunStatusChip, reviewStatus, Section, StatusChip, formatTime, shortSha } from '@prq/ui';
 import { useAction, useApi, useTz } from '@prq/api';
 import { useTranslations } from '@prq/i18n';
 import { accessTone, RepoTabs, type RepoDto } from './common';
@@ -40,7 +40,7 @@ export function ProjectDetail() {
         {pulls.data?.items.length === 0 && <Typography color="text.secondary">{t('noPulls')}</Typography>}
         {pulls.data?.items.map((p: any) => (
           <RowItem key={p.id} onClick={() => navigate(`/quality/${p.id}`)} primary={`#${p.number} · ${p.title}`} secondary={t('pullRow', { author: p.author.login, head: p.headBranch, base: p.baseBranch, time: formatTime(p.updatedAt, tz) })}
-            trailing={p.review ? <RunStatusChip value={p.review.stale ? 'Stale' : p.review.status} /> : <StatusChip tone="neutral" label={t('notReviewed')} />} />
+            trailing={p.review ? <RunStatusChip value={reviewStatus(p.review.status, p.review.stale)} /> : <StatusChip tone="neutral" label={t('notReviewed')} />} />
         ))}
       </Section>
       <Section title={t('ci')} actions={<Chip size="small" label={`${ci.data?.branch ?? ''} @ ${shortSha(ci.data?.sha)}`} />}>

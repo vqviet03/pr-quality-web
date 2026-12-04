@@ -56,7 +56,7 @@ export function VerificationChip({ value }: { value: string }) {
 
 const runStatus: Record<string, { tone: Tone; icon?: ReactElement }> = {
   Queued: { tone: 'neutral', icon: <Schedule /> }, Preparing: { tone: 'info', icon: <Autorenew /> },
-  Running: { tone: 'info', icon: <Autorenew /> }, Passed: { tone: 'success' }, Failed: { tone: 'error' },
+  Running: { tone: 'info', icon: <Autorenew /> }, Passed: { tone: 'success' }, Failed: { tone: 'error' }, ReviewFailed: { tone: 'warn' },
   Proposing: { tone: 'info', icon: <Autorenew /> }, ProposalFailed: { tone: 'error' },
   Error: { tone: 'error' }, Cancelled: { tone: 'neutral' }, Interrupted: { tone: 'warn' },
   Reading: { tone: 'info', icon: <Autorenew /> }, Reviewing: { tone: 'info', icon: <Autorenew /> },
@@ -73,6 +73,14 @@ export function RunStatusChip({ value }: { value: string }) {
   const t = useTranslations('status.run');
   const r = runStatus[value] ?? { tone: 'neutral' as Tone };
   return <StatusChip tone={r.tone} label={t.has(value) ? t(value) : value} icon={r.icon} data-status={value} />;
+}
+
+/**
+ * A review or scan run. "Failed" there means the run itself did not finish (an app or AI error), not that the code failed:
+ * it gets its own label so it is never read as a verdict on the pull request.
+ */
+export function reviewStatus(status: string, stale?: boolean) {
+  return stale && status !== 'Stale' ? 'Stale' : status === 'Failed' ? 'ReviewFailed' : status;
 }
 
 /** Pull request state on Git: open, closed or merged. */

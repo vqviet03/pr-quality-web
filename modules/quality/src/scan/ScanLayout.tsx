@@ -1,7 +1,7 @@
 import { Alert, Box, Button, Stack } from '@mui/material';
 import { createContext, useContext } from 'react';
 import { Link as RouterLink, Outlet, useLocation, useNavigate, useParams } from 'react-router-dom';
-import { EmptyState, ErrorState, LoadingState, NavTabs, PageHeader, RunStatusChip, StatusChip, shortSha } from '@prq/ui';
+import { EmptyState, ErrorState, LoadingState, NavTabs, PageHeader, RunStatusChip, reviewStatus, StatusChip, shortSha } from '@prq/ui';
 import { useApi } from '@prq/api';
 import { useTranslations } from '@prq/i18n';
 import { EntryProvider, type PrData } from '../PrLayout';
@@ -43,7 +43,7 @@ export function ScanLayout() {
       <PageHeader code="SCAN" title={t('title')} subtitle={`${detail.data?.repo?.fullName ?? ''} · ${t('subtitle')}`}
         actions={<Button size="small" component={RouterLink} to={`/projects/${repo}`}>{t('backToProject')}</Button>}
         meta={<Stack direction="row" spacing={1} useFlexGap flexWrap="wrap">
-          {last && <RunStatusChip value={last.status} />}
+          {last && <RunStatusChip value={reviewStatus(last.status)} />}
           {last && <StatusChip tone="neutral" label={t('commit', { sha: shortSha(last.headSha) })} />}
           {last?.filesTotal != null && <StatusChip tone="info" label={t('coverage', { read: last.filesRead ?? 0, total: last.filesTotal })} />}
         </Stack>} />
