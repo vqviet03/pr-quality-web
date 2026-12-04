@@ -1057,7 +1057,9 @@
       "securityHint": "Security weakness; see the Security section below.",
       "statusHistory": "Status history",
       "openRunboxFinding": "Open Runbox for this bug",
-      "runboxFindingHint": "This bug was reproduced on screen when running the app, so it can be shown live in Runbox."
+      "runboxFindingHint": "This bug was reproduced on screen when running the app, so it can be shown live in Runbox.",
+      "visualExplain": "Visual explanation",
+      "howFixWorks": "How the fix works"
     },
     "evidence": {
       "byCriterion": "By criterion",
@@ -1192,6 +1194,15 @@
         "git": "On Git",
         "solution": "{name} (solution)"
       }
+    },
+    "diagram": {
+      "loading": "Loading the explanation…",
+      "drawing": "The agent is reading the code and drawing the diagram…",
+      "failed": "The diagram could not be created.",
+      "redo": "Redraw",
+      "compare": "Compare before and after",
+      "before": "Before",
+      "after": "After"
     }
   },
   "fix": {
@@ -1264,7 +1275,8 @@
         "NoChange": "No code: the AI concluded nothing should change.",
         "NeedsClarification": "No code: it needs clarification. Make it again with guidance.",
         "other": "No draft code yet."
-      }
+      },
+      "howFixWorks": "How the fix works"
     },
     "diff": {
       "title": "Review diff and tests",
@@ -2550,6 +2562,21 @@
       "retriesLabel": "Retries per step",
       "retries": "{count} times",
       "retriesHint": "After each failure the AI reads it before retrying. Network or overload failures ask the person what to do next; if nobody chooses within {minutes} minutes the run stops."
+    }
+  },
+  "diagram": {
+    "bugPath": "Faulty path",
+    "fixPath": "Where the fix acts",
+    "clickHint": "click a step to see its code",
+    "hasCode": "Has source code",
+    "noCode": "This step is not tied to code.",
+    "kind": {
+      "step": "Step",
+      "actor": "Component",
+      "state": "State",
+      "data": "Data",
+      "decision": "Decision",
+      "external": "Outside the repository"
     }
   }
 }

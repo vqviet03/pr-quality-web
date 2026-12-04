@@ -8,5 +8,6 @@ export * from './security';
 export * from './ai-content';
 export * from './agent-activity';
 export * from './busy';
+export * from './diagram';
 export * from './agent-identities';
 export * from './visual-evidence';

@@ -8,6 +8,7 @@ import { usePr } from './PrLayout';
 import { RegenerateSolution, SolutionBody } from './SolutionBody';
 import { FindingStatusControl, FindingStatusHistory } from './FindingStatus';
 import { useOpenRunbox, useRunboxEligible } from './runbox';
+import { FindingDiagram, SolutionDiagram } from './Diagram';
 
 const TABS = [['overview'], ['code'], ['evidence'], ['solutions'], ['agent'], ['publish']] as const;
 
@@ -51,6 +52,8 @@ export function FindingDetail() {
 function OverviewTab({ d }: { d: any }) {
   const tz = useTz();
   const t = useTranslations('quality.finding');
+  const { data: pr } = usePr();
+  const shownOnScreen = useRunboxEligible(pr.pr.id);
   const f = d.finding;
   return (
     <>
@@ -65,6 +68,7 @@ function OverviewTab({ d }: { d: any }) {
         ...(f.gitThread ? [[t('thread'), f.gitThread === 'resolved' ? t('threadResolved') : t('threadOpen')] as [string, string]] : []),
       ]} />
     </Section>
+    {!shownOnScreen.has(f.id) && <Section title={t('visualExplain')}><FindingDiagram findingId={f.id} canRedo={pr.access.state === 'operate'} /></Section>}
     <Section title={t('statusHistory')}><FindingStatusHistory findingId={f.id} /></Section>
     {f.security && <SecurityPanel detail={f.security} fileUrl={d.code?.webUrl ? (path: string, line: number) => path === d.code.path ? `${d.code.webUrl}#L${line}` : undefined : undefined} />}
     </>
@@ -151,6 +155,7 @@ function SolutionsTab({ d }: { d: any }) {
         <Section key={s.id} title={t('solution', { label: s.label, title: s.title || t('proposingTitle') })} actions={<Stack direction="row" spacing={0.5} useFlexGap flexWrap="wrap">{s.recommended && <StatusChip tone="success" label={t('recommended')} />}{s.author.kind === 'ai' ? <AgentIdentity role="fix_proposer" size={24} /> : <StatusChip tone="neutral" label={t('byUser', { name: s.author.name })} />}{s.accepted && <StatusChip tone="success" label={t('acceptedBy', { name: s.accepted.name })} />}<RunStatusChip value={s.status} />{s.stale && <StatusChip tone="warn" label={t('recheck')} />}</Stack>}>
           <SolutionBody s={s} />
           <AgentTrace subject={`solution:${s.id}`} pendingRole={s.status === 'Proposing' ? 'fix_proposer' : undefined} />
+          {s.draft && <Box sx={{ my: 1.5 }}><Typography variant="subtitle2" sx={{ mb: 0.75 }}>{t('howFixWorks')}</Typography><SolutionDiagram solutionId={s.id} version={s.draft.version} canRedo={pr.access.state === 'operate'} /></Box>}
           <KeyValue items={[[t('scope'), s.scope.join(', ') || '—'], [t('acceptance'), s.acceptance.join('; ')], [t('draft'), s.draft ? t('draftValue', { version: s.draft.version, hash: s.draft.patchHash.slice(0, 12) }) : t('noDraft')]]} />
           {s.draft?.files.map((f: any) => <Box key={f.path} sx={{ mt: 1.5 }}><DiffView path={f.path} language={f.language} lines={f.diff} beforeLabel={t('before', { sha: shortSha(s.baseSha) })} afterLabel={t('after', { sha: s.label })} /></Box>)}
           <Stack direction="row" spacing={1} useFlexGap flexWrap="wrap" sx={{ mt: 1 }}>

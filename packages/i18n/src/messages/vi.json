@@ -1057,7 +1057,9 @@
       "securityHint": "Lỗ hổng bảo mật; xem phần Bảo mật bên dưới.",
       "statusHistory": "Lịch sử trạng thái",
       "openRunboxFinding": "Mở Runbox xem lỗi",
-      "runboxFindingHint": "Lỗi này đã tái hiện được trên màn hình khi chạy app, nên có thể mở Runbox để xem trực tiếp."
+      "runboxFindingHint": "Lỗi này đã tái hiện được trên màn hình khi chạy app, nên có thể mở Runbox để xem trực tiếp.",
+      "visualExplain": "Giải thích trực quan",
+      "howFixWorks": "Cách bản sửa xử lý lỗi"
     },
     "evidence": {
       "byCriterion": "Theo tiêu chí",
@@ -1192,6 +1194,15 @@
         "git": "Trên Git",
         "solution": "{name} (giải pháp)"
       }
+    },
+    "diagram": {
+      "loading": "Đang tải giải thích…",
+      "drawing": "Agent đang đọc mã và vẽ sơ đồ…",
+      "failed": "Chưa tạo được sơ đồ.",
+      "redo": "Tạo lại sơ đồ",
+      "compare": "So sánh trước và sau",
+      "before": "Trước",
+      "after": "Sau"
     }
   },
   "fix": {
@@ -1264,7 +1275,8 @@
         "NoChange": "Không có code vì AI kết luận không cần sửa.",
         "NeedsClarification": "Không có code vì cần làm rõ trước. Tạo lại giải pháp kèm hướng dẫn.",
         "other": "Chưa có bản nháp code."
-      }
+      },
+      "howFixWorks": "Cách bản sửa xử lý lỗi"
     },
     "diff": {
       "title": "Duyệt diff và kiểm thử",
@@ -2550,6 +2562,21 @@
       "retriesLabel": "Số lần chạy lại mỗi bước",
       "retries": "{count} lần",
       "retriesHint": "Mỗi lần lỗi, AI phân tích rồi mới chạy lại. Lỗi do mạng hoặc máy quá tải sẽ hỏi người dùng chọn hướng tiếp theo; không ai chọn trong {minutes} phút thì lượt chạy tự dừng."
+    }
+  },
+  "diagram": {
+    "bugPath": "Đường gây lỗi",
+    "fixPath": "Chỗ bản sửa tác động",
+    "clickHint": "bấm vào một bước để xem mã",
+    "hasCode": "Có mã nguồn",
+    "noCode": "Bước này không gắn với một đoạn mã.",
+    "kind": {
+      "step": "Bước xử lý",
+      "actor": "Thành phần",
+      "state": "Trạng thái",
+      "data": "Dữ liệu",
+      "decision": "Rẽ nhánh",
+      "external": "Bên ngoài repository"
     }
   }
 }

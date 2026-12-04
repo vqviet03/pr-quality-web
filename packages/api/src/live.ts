@@ -10,6 +10,7 @@ const LISTS: Record<string, string[]> = {
   Notification: ['/v1/notifications', '/v1/overview'],
   Repository: ['/v1/projects', '/v1/overview'], Trigger: ['/v1/projects'], CheckScenario: ['/v1/projects'], RuntimeProfile: ['/v1/projects'], ProjectMap: ['/v1/projects'],
   Solution: ['/v1/solutions', '/v1/findings'], Draft: ['/v1/solutions'], ScopeApproval: ['/v1/solutions'], PublishApproval: ['/v1/solutions'], GitOperation: ['/v1/solutions'], SolutionCheck: ['/v1/solutions'],
+  Explanation: ['/v1/findings', '/v1/solutions'],
   RunboxSession: ['/v1/runbox', '/v1/runs'], RunboxChange: ['/v1/runbox'],
   Organization: ['/v1/admin', '/v1/me'], Membership: ['/v1/admin', '/v1/me'], Invitation: ['/v1/admin'], ManagerAccount: ['/v1/admin'],
   GitServer: ['/v1/admin', '/v1/auth/servers'], RolePermission: ['/v1/admin', '/v1/me'], AiProvider: ['/v1/admin'], Quota: ['/v1/admin'], RetentionPolicy: ['/v1/admin'],

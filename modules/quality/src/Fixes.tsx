@@ -8,6 +8,7 @@ import { usePr } from './PrLayout';
 import { AgentCheck } from './Check';
 import { RegenerateSolution, SolutionBody } from './SolutionBody';
 import { useRunboxEligible } from './runbox';
+import { SolutionDiagram } from './Diagram';
 
 function useSolution(id?: string | null) {
   return useApi<any>(id ? `/v1/solutions/${id}` : null);
@@ -133,6 +134,7 @@ export function FixProgress() {
         <Typography variant="caption" color="text.secondary">{t('scopeRepo', { repo: pr.repo.fullName })}</Typography>
         <RegenerateSolution s={s.solution} canEdit={can('ai_edit')} onDone={() => q.refetch()} />
       </Section>
+      {draft && <Section title={t('howFixWorks')}><SolutionDiagram solutionId={fix!} version={draft.version} canRedo={can('ai_edit')} /></Section>}
       <Section title={t('accept')}>
         {s.solution.accepted ? <Typography data-testid="accepted">{t('acceptedBy', { name: s.solution.accepted.name, time: formatTime(s.solution.accepted.at, tz) })}</Typography> : (
           <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1} alignItems={{ sm: 'center' }}>
