@@ -2840,6 +2840,23 @@
       "run": "Lượt chạy app · {kind}",
       "agents": "{count} lượt gọi AI",
       "fallback": "chuyển từ {from}"
+    },
+    "aiQuality": {
+      "title": "Chất lượng đầu ra AI",
+      "hint": "Tỉ lệ câu trả lời của từng agent bị app trả lại để làm lại, bỏ cuộc sau hết lượt, hoặc dùng sau khi bỏ mục sai; kèm các lỗi hay gặp nhất. Chỉ quản lý thấy.",
+      "period": "Khoảng thời gian",
+      "days": "{count} ngày",
+      "summary": "{calls} lượt gọi AI · {retried} lượt phải làm lại ({rate}) · {gaveUp} lần bỏ cuộc · {salvaged} lần dùng sau khi bỏ mục sai",
+      "none": "Chưa có lượt gọi AI nào trong khoảng này.",
+      "col": {
+        "agent": "Agent",
+        "calls": "Lượt gọi",
+        "retryRate": "Tỉ lệ làm lại",
+        "gaveUp": "Bỏ cuộc",
+        "salvaged": "Bỏ mục sai",
+        "providerFailed": "Lỗi nhà cung cấp",
+        "topErrors": "Lỗi hay gặp"
+      }
     }
   },
   "diagram": {
