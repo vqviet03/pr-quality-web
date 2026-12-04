@@ -25,6 +25,15 @@ export function RunboxEnvSection({ repoId, canConfigure }: { repoId: string; can
   const d = q.data; const p = d.profile;
   const envNames = Object.keys(p.env ?? {});
   const secretNames = Object.keys(p.secretEnv ?? {});
+  const localStack: [string, string][] = [];
+  if (p.localStack) {
+    const { database, migrateCommand, seedCommand, backendCommand } = p.localStack;
+    if (database === 'postgres') localStack.push([t('database'), 'PostgreSQL']);
+    if (database === 'sqlite') localStack.push([t('database'), 'SQLite']);
+    if (migrateCommand) localStack.push([t('migrate'), migrateCommand]);
+    if (seedCommand) localStack.push([t('seed'), seedCommand]);
+    if (backendCommand) localStack.push([t('backend'), backendCommand]);
+  }
   return (
     <Section title={t('title')} actions={<Stack direction="row" spacing={1} alignItems="center"><StatusChip tone={tone(d.status)} label={t(`status.${d.status}` as any)} />{d.version > 0 && <Typography variant="caption">v{d.version}</Typography>}</Stack>}>
       <Typography variant="body2" color="text.secondary" sx={{ mb: 1.5 }}>{t('hint')}</Typography>
@@ -46,6 +55,7 @@ export function RunboxEnvSection({ repoId, canConfigure }: { repoId: string; can
           [t('install'), p.installCommand ? `${p.installCommand}${p.cachePaths?.length ? t('cached', { paths: p.cachePaths.join(', ') }) : ''}` : '—'],
           [t('build'), p.buildCommand ?? '—'],
           [t('start'), `${p.startCommand} · ${p.listen === 'tcp' ? t('tcp') : t('socket')}`],
+          ...localStack,
           [t('readiness'), t('readinessValue', { path: p.readinessPath, seconds: p.readinessTimeoutSeconds })],
           [t('env'), envNames.length ? envNames.map((k) => `${k}=${p.env[k]}`).join(' · ') : '—'],
           [t('secrets'), secretNames.length ? secretNames.map((k) => `${k} ← ${p.secretEnv[k]}`).join(' · ') : '—'],
