@@ -1249,8 +1249,8 @@
       "fail": "Chưa đạt",
       "unknown": "Chưa đủ để kết luận",
       "passBody": "Mọi tiêu chí bên dưới đều đạt.",
-      "failBody": "Chưa đạt vì: {items}.",
-      "unknownBody": "Không có tiêu chí nào trượt, nhưng còn mục chưa kiểm chứng được: {items}.",
+      "failBody": "Chưa đạt vì {items}.",
+      "unknownBody": "Chưa có tiêu chí nào trượt, nhưng chưa đủ để kết luận vì {items}.",
       "how": "PR đạt khi review chạy xong, mọi yêu cầu trích từ PR đều được kiểm chứng là đạt, và không có phát hiện mức nghiêm trọng hoặc cao. Bấm vào từng dòng để xem chi tiết.",
       "reviewDone": "Review chạy xong",
       "reviewDoneOk": "Lượt review đã hoàn tất.",
@@ -1275,7 +1275,15 @@
       "openFindings": "Mở tab Phát hiện",
       "openRequirements": "Xem trong tab Yêu cầu",
       "systemCode": "Mã lỗi: {code}. Bấm \"Review lại toàn bộ PR\" để chạy lại. Nếu vẫn lỗi, gửi mã này cho quản lý để tra.",
-      "systemShort": "Lỗi hệ thống · mã {code}"
+      "systemShort": "Lỗi hệ thống · mã {code}",
+      "why": {
+        "severe": "có {count} phát hiện mức nghiêm trọng hoặc cao ({critical} nghiêm trọng, {high} cao)",
+        "requirementFailed": "yêu cầu {code} không đạt",
+        "requirementUnknown": "yêu cầu {code} chưa kiểm chứng được",
+        "security": "chưa có kết quả rà soát bảo mật",
+        "running": "review chưa chạy xong",
+        "runFailed": "review dừng do lỗi hệ thống"
+      }
     }
   },
   "fix": {

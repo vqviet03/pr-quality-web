@@ -10,7 +10,8 @@ import { useTranslations } from '@prq/i18n';
 import { usePr } from './PrLayout';
 
 type Mark = 'passed' | 'failed' | 'unknown';
-type Row = { key: string; label: string; mark: Mark; body: string; chip?: string; to?: string };
+// `why` is the short reason the summary line gives when the row fails or is open.
+type Row = { key: string; label: string; mark: Mark; body: string; why?: string; chip?: string; to?: string };
 
 const ACTIVE = ['Queued', 'Reading', 'Reviewing', 'WaitingCi', 'Verifying', 'WaitingQuota', 'Publishing'];
 
@@ -39,6 +40,7 @@ export function Verdict() {
   rows.push({
     key: 'run', label: t('reviewDone'),
     mark: failedRun ? 'failed' : running ? 'unknown' : 'passed',
+    why: failedRun ? t('why.runFailed') : running ? t('why.running') : undefined,
     body: failedRun ? (latest.statusDetail ? t('reviewFailedBody', { detail: latest.statusDetail }) : t('systemShort', { code: latest.errorCode })) : running ? t('reviewRunning') : t('reviewDoneOk'),
   });
   const reqs: any[] = (q.data?.items ?? []).filter((i: any) => i.kind === 'requirement');
@@ -47,19 +49,20 @@ export function Verdict() {
       key: r.id, label: t('requirement', { code: r.code, text: r.text }), chip: r.status, to: 'requirements',
       mark: r.status === 'passed' ? 'passed' : r.status === 'failed' ? 'failed' : 'unknown',
       body: r.rationale || t('noReason'),
+      why: r.status === 'failed' ? t('why.requirementFailed', { code: r.code }) : t('why.requirementUnknown', { code: r.code }),
     });
   }
   const critical = d.findings?.critical ?? 0;
   const high = d.findings?.high ?? 0;
   if (run) {
-    rows.push({ key: 'severe', label: t('severe'), to: 'findings', mark: critical + high > 0 ? 'failed' : 'passed', body: critical + high > 0 ? t('severeFail', { critical, high }) : t('severeOk') });
-    rows.push({ key: 'security', label: t('security'), mark: run.security ? 'passed' : 'unknown', body: run.security ? t('securityOk') : t('securityMissing') });
+    rows.push({ key: 'severe', label: t('severe'), to: 'findings', mark: critical + high > 0 ? 'failed' : 'passed', why: t('why.severe', { count: critical + high, critical, high }), body: critical + high > 0 ? t('severeFail', { critical, high }) : t('severeOk') });
+    rows.push({ key: 'security', label: t('security'), mark: run.security ? 'passed' : 'unknown', why: t('why.security'), body: run.security ? t('securityOk') : t('securityMissing') });
   }
 
   // A run that did not finish says nothing about the code: it leaves the verdict open, it does not make the PR fail.
   const failed = rows.filter((r) => r.mark === 'failed' && r.key !== 'run');
   const unknown = rows.filter((r) => r.mark === 'unknown' || (r.key === 'run' && r.mark === 'failed'));
-  const name = (r: Row) => (r.key === 'run' || r.key === 'severe' || r.key === 'security' ? r.label : r.label.split(' · ')[0]);
+  const name = (r: Row) => r.why ?? r.label;
   const overall: Mark = failed.length > 0 ? 'failed' : unknown.length > 0 ? 'unknown' : 'passed';
 
   return (
@@ -77,7 +80,7 @@ export function Verdict() {
         <Typography variant="h3" component="p">{overall === 'passed' ? t('pass') : overall === 'failed' ? t('fail') : t('unknown')}</Typography>
       </Stack>
       <Typography variant="body2" sx={{ mb: 0.5 }}>
-        {overall === 'passed' ? t('passBody') : overall === 'failed' ? t('failBody', { items: failed.map(name).join(', ') }) : t('unknownBody', { items: unknown.map(name).join(', ') })}
+        {overall === 'passed' ? t('passBody') : overall === 'failed' ? t('failBody', { items: failed.map(name).join('; ') }) : t('unknownBody', { items: unknown.map(name).join('; ') })}
       </Typography>
       <Typography variant="caption" color="text.secondary" display="block" sx={{ mb: 1.5 }}>{t('how')}</Typography>
       {reqs.length === 0 && !q.isLoading && <Typography variant="body2" color="text.secondary" sx={{ mb: 1 }}>{t('noRequirements')}</Typography>}
