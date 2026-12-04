@@ -11,7 +11,7 @@ const STATUSES = ['RUNNING', 'PROVISIONING', 'STAGING', 'STOPPING', 'TERMINATED'
 export function RunnerVmSection() {
   const t = useTranslations('admin.runnerVm');
   const tz = useTz();
-  const canEdit = useHas('org.admin');
+  const canEdit = useHas('ops.runner.edit');
   const q = useApi<any>('/v1/admin/runner-vm', { refetchInterval: 15_000 });
   const save = useAction<{ idleMinutes: number | null; maxSessions?: number | null; maxRetries?: number | null }>('put', '/v1/admin/runner-vm', ['/v1/admin/runner-vm']);
   const [value, setValue] = useState<string>('default');

@@ -484,7 +484,7 @@ function Connections() {
   const tz = useTz();
   const { usd } = useMoney();
   const { provider } = useLabels();
-  const canManage = useHas('costs.manage');
+  const canManage = useHas('costs.connections.manage');
   const q = useApi<any[]>('/v1/admin/costs/connections');
   const sync = useAction<string>('post', (id) => `/v1/admin/costs/connections/${id}/sync`, ['/v1/admin/costs']);
   const test = useAction<string, any>('post', (id) => `/v1/admin/costs/connections/${id}/test`, ['/v1/admin/costs/connections']);

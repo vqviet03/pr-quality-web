@@ -30,7 +30,7 @@ export function FindingsPage() {
   const [selected, setSelected] = useState<string[]>([]);
   const [ignoring, setIgnoring] = useState(false);
   const bulk = useAction('post', `/v1/pulls/${d.pr.id}/findings/status`, ['/v1/pulls', '/v1/findings', '/v1/overview']);
-  const canEdit = d.access.state === 'operate';
+  const canEdit = d.access.actions.includes('findings');
   const setParam = (k: string, v: string, fallback: string) => {
     const next = new URLSearchParams(params);
     if (v === fallback) next.delete(k); else next.set(k, v);

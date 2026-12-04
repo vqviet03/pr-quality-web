@@ -93,7 +93,7 @@ export function AgentCheck({ s, onChange }: { s: any; onChange: () => void }) {
       {(start.error || stop.error || approve.error) && <ErrorState error={(start.error ?? stop.error ?? approve.error)!} />}
 
       <Stack direction="row" spacing={1} useFlexGap flexWrap="wrap" sx={{ mb: 1.5 }}>
-        {c?.status !== 'Running' && <GlassButton data-testid="check-start" disabled={!s.solution.accepted || !draft || start.isPending || !can('runbox')} onClick={() => start.mutate({}, { onSuccess: () => { q.refetch(); onChange(); } })}>
+        {c?.status !== 'Running' && <GlassButton data-testid="check-start" disabled={!s.solution.accepted || !draft || start.isPending || !can('check')} onClick={() => start.mutate({}, { onSuccess: () => { q.refetch(); onChange(); } })}>
           {c ? t('again') : t('start')}</GlassButton>}
         {c?.status === 'Running' && <Button data-testid="check-stop" disabled={stop.isPending} onClick={() => stop.mutate({}, { onSuccess: () => { q.refetch(); onChange(); } })}>{t('stop')}</Button>}
         {!s.solution.accepted && <Typography variant="caption" color="text.secondary" sx={{ alignSelf: 'center' }}>{t('needAccept')}</Typography>}
@@ -137,14 +137,14 @@ export function AgentCheck({ s, onChange }: { s: any; onChange: () => void }) {
             </Box>
           ))}
 
-          <CheckStage check={c} draft={s.drafts.find((d: any) => d.version === c.draftVersion) ?? draft} solutionId={id} canAsk={can('ai_chat')} canTask={can('runbox')} onChange={() => q.refetch()} />
+          <CheckStage check={c} draft={s.drafts.find((d: any) => d.version === c.draftVersion) ?? draft} solutionId={id} canAsk={can('ai_chat')} canTask={can('check')} onChange={() => q.refetch()} />
 
           {c.status === 'Passed' && current && (c.approved
             ? <Alert severity="success" sx={{ borderRadius: 1 }} data-testid="check-approved">{c.approved.byTrust ? t('approvedTrust', { name: c.approved.name }) : t('approved', { name: c.approved.name, time: formatTime(c.approved.at, tz) })}</Alert>
             : can('accept') ? <Box><GlassButton data-testid="check-approve" disabled={approve.isPending} onClick={() => approve.mutate({}, { onSuccess: () => { q.refetch(); onChange(); } })}>{t('approve')}</GlassButton></Box>
               : <Typography variant="caption" color="text.secondary">{t('approveDenied')}</Typography>)}
 
-          {(c.status === 'Passed' || c.status === 'Failed') && current && can('runbox') && (
+          {(c.status === 'Passed' || c.status === 'Failed') && current && can('check') && (
             <Box>
               <Stack direction="row" spacing={1} useFlexGap flexWrap="wrap">
                 <Button data-testid="latent" disabled={latentBusy} onClick={async () => { setLatentBusy(true); await run(() => api.post(`/v1/solutions/${id}/latent`, {})); setLatentBusy(false); }}>{latentBusy ? t('latentBusy') : t('latent')}</Button>
