@@ -2120,7 +2120,8 @@
         "runbox_env": "Môi trường Runbox (thiết lập, chẩn đoán, chỗ cần xem)",
         "security_reviewer": "Rà soát bảo mật",
         "security_refuter": "Phản biện phát hiện bảo mật",
-        "solution_checker": "Kiểm tra giải pháp"
+        "solution_checker": "Kiểm tra giải pháp",
+        "visual_inspector": "Soát giao diện qua ảnh chụp"
       },
       "tier": {
         "economy": "rẻ nhất",
@@ -2748,7 +2749,8 @@
       "lockedTools": "Công cụ",
       "lockedLimits": "Giới hạn: {tokens} token trả lời · {calls} lần dùng công cụ · {seconds} giây",
       "lockedPrompt": "Hướng dẫn lõi: {version}",
-      "lockedContract": "Mẫu kết quả: {name}"
+      "lockedContract": "Mẫu kết quả: {name}",
+      "deleteGroup": "Xoá nhóm \"{name}\"? Các agent trong nhóm sẽ chuyển sang \"Chưa xếp nhóm\"."
     },
     "skills": {
       "title": "Skill",

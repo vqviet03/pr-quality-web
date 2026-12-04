@@ -121,7 +121,7 @@ function ProjectRoleTemplates() {
           <TableHead><TableRow><TableCell>{t('action')}</TableCell>{d.templates.map((tp) => <TableCell key={tp.builtin} align="center" sx={{ whiteSpace: 'nowrap' }}>{t(`builtin.${tp.builtin}` as any)}</TableCell>)}</TableRow></TableHead>
           <TableBody>
             {d.actionGroups.map((g) => [
-              <TableRow key={g.group}><TableCell colSpan={d.templates.length + 1} sx={{ fontWeight: 600, bgcolor: 'action.hover' }}>{tg(g.group as any)}</TableCell></TableRow>,
+              <TableRow key={`g-${g.group}`}><TableCell colSpan={d.templates.length + 1} sx={{ fontWeight: 600, bgcolor: 'action.hover' }}>{tg(g.group as any)}</TableCell></TableRow>,
               ...g.actions.map((a) => (
                 <TableRow key={a}>
                   <TableCell sx={{ whiteSpace: 'nowrap' }}>{ta(a as any)}</TableCell>

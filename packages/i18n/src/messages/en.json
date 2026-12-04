@@ -2120,7 +2120,8 @@
         "runbox_env": "Runbox environments (setup, diagnosis, places to check)",
         "security_reviewer": "Security review",
         "security_refuter": "Security finding challenger",
-        "solution_checker": "Solution checker"
+        "solution_checker": "Solution checker",
+        "visual_inspector": "Visual inspection of screenshots"
       },
       "tier": {
         "economy": "cheapest",
@@ -2748,7 +2749,8 @@
       "lockedTools": "Tools",
       "lockedLimits": "Limits: {tokens} answer tokens · {calls} tool calls · {seconds} s",
       "lockedPrompt": "Core instructions: {version}",
-      "lockedContract": "Answer format: {name}"
+      "lockedContract": "Answer format: {name}",
+      "deleteGroup": "Delete group \"{name}\"? Its agents move to \"No group\"."
     },
     "skills": {
       "title": "Skills",
