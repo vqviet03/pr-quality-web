@@ -1249,8 +1249,8 @@
       "fail": "Does not pass",
       "unknown": "Not enough to decide",
       "passBody": "Every criterion below passes.",
-      "failBody": "Does not pass because of: {items}.",
-      "unknownBody": "No criterion fails, but some could not be verified: {items}.",
+      "failBody": "Does not pass because {items}.",
+      "unknownBody": "No criterion fails, but there is not enough to conclude because {items}.",
       "how": "A PR passes when the review finished, every requirement taken from the PR is verified as met, and there is no critical or high finding. Open a row for its details.",
       "reviewDone": "Review finished",
       "reviewDoneOk": "The review run completed.",
@@ -1275,7 +1275,15 @@
       "openFindings": "Open the Findings tab",
       "openRequirements": "See it in the Requirements tab",
       "systemCode": "Error code: {code}. Use \"Re-review the whole PR\" to run it again. If it fails again, send this code to a manager to look up.",
-      "systemShort": "System error · code {code}"
+      "systemShort": "System error · code {code}",
+      "why": {
+        "severe": "{count} critical or high findings ({critical} critical, {high} high)",
+        "requirementFailed": "requirement {code} does not pass",
+        "requirementUnknown": "requirement {code} could not be verified",
+        "security": "no security review result yet",
+        "running": "the review has not finished",
+        "runFailed": "the review stopped on a system error"
+      }
     }
   },
   "fix": {
