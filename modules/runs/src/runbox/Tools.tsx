@@ -1,4 +1,5 @@
-import { Alert, Box, Button, Card, Chip, FormControl, IconButton, InputLabel, MenuItem, Select, Stack, TextField, Tooltip, Typography } from '@mui/material';
+import { Alert, Box, Button, Card, Chip, FormControl, IconButton, InputLabel, MenuItem, Select, Stack, TextField, ToggleButton, ToggleButtonGroup, Tooltip, Typography } from '@mui/material';
+import Lock from '@mui/icons-material/Lock';
 import ArrowBack from '@mui/icons-material/ArrowBack';
 import ArrowForwardIcon from '@mui/icons-material/ArrowForward';
 import Refresh from '@mui/icons-material/Refresh';
@@ -24,6 +25,12 @@ const loaded = (frame: HTMLIFrameElement) => new Promise<void>((resolve) => {
 let commandId = 0;
 const previewPorts = new WeakMap<HTMLIFrameElement, MessagePort>();
 type PreviewStep = { action: string; selector?: string | null; value?: string | null; note?: string | null };
+
+/** The scoped demo of a Runbox session: the screen the finding was reproduced on and the element its test checked. */
+export interface RunboxDemo {
+  route: string; viewport: number[]; focus?: string | null; title: string; scenario?: string | null; side?: 'before' | 'after' | null;
+  steps?: { action: string; selector?: string | null; value?: string | null; text?: string | null; name?: string | null }[] | null;
+}
 
 function sendPreviewCommand(frame: HTMLIFrameElement | null, action: string) {
   if (frame) previewPorts.get(frame)?.postMessage({ prqPreviewCommand: { action } });
@@ -78,9 +85,10 @@ async function runSteps(frame: HTMLIFrameElement, base: string, steps: PreviewSt
   }
 }
 
-export function WebTool({ sessionId, previewBase, routes, viewports, settings, saveSettings, envVersion, reloadKey, status, steps, privateTrial }: {
+export function WebTool({ sessionId, previewBase, routes, viewports, settings, saveSettings, envVersion, reloadKey, status, steps, privateTrial, demo }: {
   sessionId: string; previewBase: string; routes: string[]; viewports: number[][]; settings: any; saveSettings: (s: any) => void; envVersion: number; reloadKey: number; status: string;
   privateTrial?: boolean;
+  demo?: RunboxDemo | null;
   steps?: { nonce: number; target: { route: string; title: string; steps: { action: string; selector?: string | null; value?: string | null; note?: string | null }[] } } | null;
 }) {
   const box = useRef<HTMLDivElement>(null);
@@ -90,6 +98,10 @@ export function WebTool({ sessionId, previewBase, routes, viewports, settings, s
   const [consoleOpen, setConsoleOpen] = useState(false);
   const [lines, setLines] = useState<{ level: string; text: string; v: number }[]>([]);
   const [shot, setShot] = useState<string | null>(null);
+  // Scope of the demo frame: only the checked component, or the whole (locked) screen.
+  const [view, setView] = useState<'component' | 'route'>(demo?.focus ? 'component' : 'route');
+  const [scope, setScope] = useState<{ view: string; found: boolean } | null>(null);
+  const [blocked, setBlocked] = useState<string | null>(null);
   const t = useTranslations('runbox.web');
   const mobile = useIsMobile();
   // On a phone, start with the narrow viewport so the app is shown at 1:1 instead of a tiny scaled desktop.
@@ -108,6 +120,11 @@ export function WebTool({ sessionId, previewBase, routes, viewports, settings, s
         previewPorts.set(current, e.ports[0]);
         e.ports[0].start();
       }
+      const sc = e.data?.prqScope;
+      if (sc && typeof sc === 'object') {
+        if (typeof sc.blocked === 'string') setBlocked(sc.blocked);
+        if (typeof sc.view === 'string') { setScope({ view: sc.view, found: !!sc.found }); if (!sc.found) setView('route'); }
+      }
       if (e.data?.prqConsole && typeof e.data.text === 'string')
         setLines((l) => [...l.slice(-199), { level: e.data.level, text: e.data.text, v: envVersion }]);
     };
@@ -116,7 +133,10 @@ export function WebTool({ sessionId, previewBase, routes, viewports, settings, s
   // A place-to-check sets the route (and viewport) through the session settings; follow it.
   useEffect(() => { if (settings.route && settings.route !== route) setRoute(settings.route); }, [settings.route]); // eslint-disable-line react-hooks/exhaustive-deps
   const ranFor = useRef<number | null>(null);
+  const changeView = (v: 'component' | 'route') => { setView(v); frame.current?.contentWindow?.postMessage({ prqScopeView: v }, '*'); };
   const onFrameLoad = () => {
+    setScope(null); setBlocked(null);
+    if (demo?.focus && view === 'route') frame.current?.contentWindow?.postMessage({ prqScopeView: 'route' }, '*');
     if (!steps || route !== steps.target.route || status !== 'Ready' || ranFor.current === steps.nonce || !frame.current) return;
     ranFor.current = steps.nonce;
     setLines((l) => [...l.slice(-199), { level: 'info', text: `▶ ${steps.target.title}`, v: envVersion }]);
@@ -138,13 +158,26 @@ export function WebTool({ sessionId, previewBase, routes, viewports, settings, s
         <Tooltip title={t('reload')}><IconButton size="small" aria-label={t('reload')} onClick={() => sendPreviewCommand(frame.current, 'reload')}><Refresh fontSize="small" /></IconButton></Tooltip>
         <FormControl size="small" sx={{ minWidth: 150, flex: 1 }}>
           <InputLabel id="rb-route">{t('route')}</InputLabel>
-          <Select labelId="rb-route" label={t('route')} value={route} onChange={(e) => { setRoute(e.target.value); saveSettings({ ...settings, route: e.target.value }); }}>{[...new Set([...routes, route])].map((r) => <MenuItem key={r} value={r}>{r}</MenuItem>)}</Select>
+          <Select labelId="rb-route" label={t('route')} value={route} disabled={!!demo} data-testid="runbox-route" onChange={(e) => { setRoute(e.target.value); saveSettings({ ...settings, route: e.target.value }); }}>{[...new Set([...routes, route])].map((r) => <MenuItem key={r} value={r}>{r}</MenuItem>)}</Select>
         </FormControl>
         <FormControl size="small" sx={{ minWidth: 130 }}>
           <InputLabel id="rb-vp">{t('viewport')}</InputLabel>
           <Select labelId="rb-vp" label={t('viewport')} value={`${vw}x${vh}`} onChange={(e) => saveSettings({ ...settings, viewport: e.target.value.split('x').map(Number) })}>{viewports.map((v) => <MenuItem key={v.join('x')} value={v.join('x')}>{v[0]} × {v[1]}</MenuItem>)}</Select>
         </FormControl>
       </Stack>
+      {demo && (
+        <Stack direction="row" spacing={1} alignItems="center" useFlexGap flexWrap="wrap" sx={{ mb: 1 }} data-testid="runbox-demo-scope">
+          <Chip size="small" icon={<Lock fontSize="small" />} label={t('demo.locked', { route: demo.route })} />
+          {demo.focus && (
+            <ToggleButtonGroup size="small" exclusive value={view} onChange={(_, v) => v && changeView(v)} aria-label={t('demo.view')}>
+              <ToggleButton value="component" data-testid="demo-view-component">{t('demo.component')}</ToggleButton>
+              <ToggleButton value="route" data-testid="demo-view-route">{t('demo.route')}</ToggleButton>
+            </ToggleButtonGroup>
+          )}
+          {demo.focus && scope && !scope.found && <Typography variant="caption" color="text.secondary">{t('demo.notFound')}</Typography>}
+        </Stack>
+      )}
+      {blocked && <Alert severity="info" onClose={() => setBlocked(null)} sx={{ mb: 1, borderRadius: 1 }}>{t('demo.blocked', { path: blocked })}</Alert>}
       <Stack direction="row" spacing={1} alignItems="center" useFlexGap flexWrap="wrap" sx={{ mb: 1 }}>
         <Typography variant="caption" color="text.secondary">{t('info', { w: vw, h: vh, scale: scale < 1 ? t('scaled', { percent: Math.round(scale * 100) }) : '', version: envVersion })}</Typography>
         {!privateTrial && <Button size="small" startIcon={<PhotoCamera />} onClick={screenshot} disabled={!ready}>{t('screenshot')}</Button>}

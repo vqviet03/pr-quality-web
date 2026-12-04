@@ -1,7 +1,7 @@
 import { Alert, Box, Button, Card, Chip, Collapse, FormControlLabel, Stack, Switch, Tab, Tabs, ToggleButton, ToggleButtonGroup, Typography } from '@mui/material';
 import ChevronRight from '@mui/icons-material/ChevronRight';
 import ChevronLeft from '@mui/icons-material/ChevronLeft';
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { AgentTrace, DiffView, ErrorState, GlassButton, KeyValue, LoadingState, LogView, RunStatusChip, StatusChip, VisualEvidenceDetails, useIsMobile, shortSha, type LogLine } from '@prq/ui';
 import { api, ApiError, useApi, useRunboxEvents, useTz } from '@prq/api';
@@ -10,7 +10,7 @@ import { TrialInputs, type TrialField } from './TrialInputs';
 import { RetryDecisionCard } from './RetryDecisionCard';
 import { chatFrom } from './model';
 import { ActivityPanel, ChatPanel, EnvPanel } from './Panels';
-import { HttpTool, TerminalTool, WebTool } from './Tools';
+import { HttpTool, TerminalTool, WebTool, type RunboxDemo } from './Tools';
 import { CodeErrorAlert, GuideCard, MocksTab, type GuideTarget } from './Guide';
 
 const fmt = (s: number) => `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
@@ -104,6 +104,23 @@ function RunboxSession({ id }: { id: string | undefined }) {
   const guideVersion = useMemo(() => events.filter((e) => e.type === 'guide.ready' || e.type === 'guide.failed').length, [events]);
   const mockVersion = useMemo(() => events.filter((e) => e.type === 'mock.scenario' || e.type === 'guide.applied').length, [events]);
 
+  // The demo frame: once the app is ready (and after each restart, e.g. a Trước/Sau switch) replay the reproducing test's steps.
+  const demo: RunboxDemo | null = q.data?.session.demo?.route ? q.data.session.demo : null;
+  const demoRanAt = useRef(0);
+  useEffect(() => {
+    if (!demo || envStatus !== 'Ready' || !demo.steps?.length || demoRanAt.current === reloadKey + 1) return;
+    demoRanAt.current = reloadKey + 1;
+    setSteps({ nonce: Date.now(), target: { id: 'demo', kind: 'demo', mocks: {}, route: demo.route, title: demo.scenario ?? demo.title,
+      steps: demo.steps.map((x) => ({ action: x.action, selector: x.selector ?? null, value: x.value ?? x.text ?? null, note: x.name ?? null })) } });
+  }, [envStatus, reloadKey, demo?.route]); // eslint-disable-line react-hooks/exhaustive-deps
+  const [switching, setSwitching] = useState(false);
+  const switchSide = async (side: 'before' | 'after') => {
+    setSwitching(true); setError(null);
+    try { await api.post(`/v1/runbox/${id}/demo/side`, { side }); await q.refetch(); }
+    catch (e) { setError(e as ApiError); }
+    finally { setSwitching(false); }
+  };
+
   const saveSettings = useCallback(async (s: any) => { setSettings(s); try { await api.patch(`/v1/runbox/${id}`, s); } catch (e) { setError(e as ApiError); } }, [id]);
   const act = async (fn: () => Promise<unknown>) => { setError(null); try { await fn(); changes.refetch(); } catch (e) { setError(e as ApiError); } };
 
@@ -165,6 +182,26 @@ function RunboxSession({ id }: { id: string | undefined }) {
           <GlassButton size="small" onClick={() => act(() => api.post(`/v1/runbox/${id}/stop`)).then(() => q.refetch())}>{t('stop')}</GlassButton>
         </Stack>
       </Card>
+      {demo && (
+        <Card sx={{ p: { xs: 1.5, sm: 2 }, mb: 2 }} data-testid="runbox-demo">
+          <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1.5} alignItems={{ sm: 'center' }} justifyContent="space-between">
+            <Box sx={{ minWidth: 0 }}>
+              <Typography variant="overline" color="text.secondary">{t('demo.label')}</Typography>
+              <Typography variant="h3" component="h2" sx={{ overflowWrap: 'anywhere' }}>{demo.title}</Typography>
+              {demo.scenario && <Typography variant="body2" color="text.secondary">{t('demo.scenario', { name: demo.scenario })}</Typography>}
+            </Box>
+            {demo.side && (
+              <Stack spacing={0.5} alignItems={{ sm: 'flex-end' }}>
+                <ToggleButtonGroup size="small" exclusive value={demo.side} disabled={switching || envStatus !== 'Ready'} onChange={(_, v) => v && v !== demo.side && switchSide(v)} aria-label={t('demo.compare')}>
+                  <ToggleButton value="before" data-testid="demo-before">{t('demo.before')}</ToggleButton>
+                  <ToggleButton value="after" data-testid="demo-after">{t('demo.after')}</ToggleButton>
+                </ToggleButtonGroup>
+                <Typography variant="caption" color="text.secondary">{switching ? t('demo.switching') : t(demo.side === 'before' ? 'demo.showingBefore' : 'demo.showingAfter')}</Typography>
+              </Stack>
+            )}
+          </Stack>
+        </Card>
+      )}
       {connection === 'reconnecting' && lostSeconds >= 2 && <Alert severity="warning" sx={{ mb: 2, borderRadius: 1 }} data-screen="STA-06">{t('lost', { seconds: lostSeconds })}</Alert>}
       {error && <ErrorState error={error} />}
       {failure && <Alert severity="error" sx={{ mb: 2 }} action={<Button color="inherit" onClick={reopen}>{t('trial.retry')}</Button>}>{failure.payload.message ?? t('trial.failed')}</Alert>}
@@ -185,7 +222,7 @@ function RunboxSession({ id }: { id: string | undefined }) {
                 {tools.includes('terminal') && <ToggleButton value="terminal">Terminal</ToggleButton>}
                 {tools.includes('http') && <ToggleButton value="http">HTTP</ToggleButton>}
               </ToggleButtonGroup>
-              {tool === 'web' && settings && <WebTool sessionId={id!} previewBase={s.previewBase} routes={cfg.routes} viewports={cfg.viewports} settings={settings} saveSettings={saveSettings} envVersion={envVersion} reloadKey={reloadKey} status={envStatus} steps={steps} privateTrial={configured} />}
+              {tool === 'web' && settings && <WebTool sessionId={id!} previewBase={s.previewBase} routes={cfg.routes} viewports={cfg.viewports} settings={settings} saveSettings={saveSettings} envVersion={envVersion} reloadKey={reloadKey} status={envStatus} steps={steps} privateTrial={configured} demo={demo} />}
               {tool === 'terminal' && <TerminalTool sessionId={id!} events={events} disabled={envStatus === 'Starting'} />}
               {tool === 'http' && settings && <HttpTool sessionId={id!} events={events} prefill={prefill} disabled={envStatus !== 'Ready'} settings={settings} saveSettings={saveSettings} />}
             </>

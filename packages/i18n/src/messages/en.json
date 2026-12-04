@@ -1720,6 +1720,14 @@
         "notFound": "Step {n}: {selector} not found ({label})",
         "failed": "Step {n}: {error}",
         "unreachable": "The preview page is not reachable"
+      },
+      "demo": {
+        "locked": "Locked to {route}",
+        "view": "Scope",
+        "component": "Component only",
+        "route": "Whole screen",
+        "notFound": "The component was not found — showing the whole screen.",
+        "blocked": "This demo shows only the finding's screen; navigation to {path} was blocked."
       }
     },
     "terminal": {
@@ -1855,7 +1863,17 @@
       "expired": "Time to choose is over; the run is stopping.",
       "chosen": "Your choice was received."
     },
-    "finding": " · bug {code}"
+    "finding": " · bug {code}",
+    "demo": {
+      "label": "Demo frame",
+      "scenario": "Reproducing scenario: {name}",
+      "compare": "Compare before and after the fix",
+      "before": "Before",
+      "after": "After",
+      "switching": "Switching code…",
+      "showingBefore": "Running the code before the fix",
+      "showingAfter": "Running the fixed code"
+    }
   },
   "admin": {
     "tabs": {
