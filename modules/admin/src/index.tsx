@@ -13,9 +13,11 @@ import { HealthPage } from './Health';
 import { GitServers } from './GitServers';
 import { SecretsPage } from './Secrets';
 import { CostsPage } from './costs/Costs';
+import { AgentsPage } from './agents/Agents';
+import { SkillsPage } from './agents/Skills';
 
 const PAGES = [
-  ['organizations', 'members.view'], ['roles', 'roles.view'], ['git-servers', 'git_servers.view'], ['providers', 'ai.providers.view'], ['secrets', 'system.secrets'],
+  ['organizations', 'members.view'], ['roles', 'roles.view'], ['git-servers', 'git_servers.view'], ['providers', 'ai.providers.view'], ['agents', 'agents.view'], ['skills', 'skills.view'], ['secrets', 'system.secrets'],
   ['usage', 'usage.view'], ['costs', 'costs.view'], ['artifacts', 'system.retention'], ['audit', 'audit.view'], ['health', 'ops.health.view'],
 ] as const;
 
@@ -41,6 +43,8 @@ export default function AdminModule() {
         <Route path="roles" element={<RolesPage />} />
         <Route path="git-servers" element={<GitServers />} />
         <Route path="providers" element={<Providers />} />
+        <Route path="agents" element={<AgentsPage />} />
+        <Route path="skills" element={<SkillsPage />} />
         <Route path="secrets" element={<SecretsPage />} />
         <Route path="usage" element={<UsagePage />} />
         <Route path="costs" element={<CostsPage />} />

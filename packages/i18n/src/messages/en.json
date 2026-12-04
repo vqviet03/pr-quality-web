@@ -1903,7 +1903,9 @@
       "health": "Health",
       "label": "Administration",
       "secrets": "Secrets",
-      "costs": "Costs"
+      "costs": "Costs",
+      "agents": "AI agents",
+      "skills": "Skills"
     },
     "denied": {
       "title": "Access denied",
@@ -1973,7 +1975,9 @@
         "ai_providers": "AI · providers",
         "usage": "Usage & costs",
         "operations": "Operations",
-        "system": "Reserved (owner only)"
+        "system": "Reserved (owner only)",
+        "agents": "AI agents",
+        "skills": "Agent skills"
       },
       "perm": {
         "org_settings_edit": "Edit organization settings",
@@ -2010,7 +2014,20 @@
         "system_retention": "Retention and audit policy",
         "system_manager_accounts": "Manage manager accounts",
         "system_owner": "Make or remove owners",
-        "system_project_roles": "Repository role templates"
+        "system_project_roles": "Repository role templates",
+        "agents_view": "View agents",
+        "agents_profile_edit": "Edit agent name, avatar, description",
+        "agents_persona_edit": "Edit agent persona",
+        "agents_model_edit": "Choose provider and model for agents",
+        "agents_toggle": "Turn agents on/off",
+        "agents_groups_manage": "Manage agent groups",
+        "skills_view": "View skills",
+        "skills_create": "Create skills",
+        "skills_edit": "Edit skills (new version)",
+        "skills_delete": "Delete skills",
+        "skills_attach": "Attach/detach skills to agents",
+        "skills_restore": "Restore older skill versions",
+        "skills_mandatory": "Make a skill mandatory in every project"
       },
       "project": {
         "title": "Repository role templates",
@@ -2129,7 +2146,8 @@
         "quality": {
           "desc": "Gemini 3.1 Pro for review and fixes"
         }
-      }
+      },
+      "perAgent": "Each agent's model is chosen on the AI agents page. The default model here is used by agents without their own choice and when falling back to this provider."
     },
     "usage": {
       "title": "Usage and budget",
@@ -2666,6 +2684,90 @@
       "retriesLabel": "Retries per step",
       "retries": "{count} times",
       "retriesHint": "After each failure the AI reads it before retrying. Network or overload failures ask the person what to do next; if nobody chooses within {minutes} minutes the run stops."
+    },
+    "agents": {
+      "title": "AI agents",
+      "subtitle": "Name, avatar, persona, model, group and skills of each agent. Data, tools and answer format stay locked in code.",
+      "groupsTitle": "Agent groups",
+      "allGroups": "All",
+      "noGroup": "No group",
+      "newGroup": "New group name",
+      "addGroup": "Add group",
+      "presetTitle": "Quick model choice for every agent",
+      "presetHelp": "Apply a suggested set of models to all agents on the chosen provider. Agents whose data this provider may not receive are left as they are.",
+      "preset": {
+        "economy": "Economy",
+        "balanced": "Balanced",
+        "quality": "Quality"
+      },
+      "perMonth": "≈ {cost}/month",
+      "provider": "Provider",
+      "providerOrder": "Organization's provider order",
+      "notAllowed": "may not receive this agent's data",
+      "noProvider": "No suitable provider",
+      "usage": "30 days: {calls} calls · {cost}",
+      "profile": "Profile",
+      "name": "Name",
+      "description": "Description",
+      "avatar": "Avatar",
+      "upload": "Upload image",
+      "avatarTooBig": "PNG, JPEG, WebP or GIF under 200 KB only.",
+      "persona": "Persona",
+      "personaHelp": "How the agent talks: tone, wording, how much it explains. A persona cannot change what the agent may do or its answer format.",
+      "personaPlaceholder": "E.g. Friendly and brief, explains a technical term the first time it is used.",
+      "model": "Model",
+      "modelHelp": "The provider and model this agent uses first. If that provider fails, the agent falls back to another one (with that provider's default model).",
+      "estimate": "Estimate ≈ {cost}/month (sample usage)",
+      "group": "Group",
+      "on": "On",
+      "off": "Off",
+      "offWarning": "Turning an agent off makes the work that needs it (review, fixes, chat…) fail until it is on again.",
+      "save": "Save agent",
+      "skills": "Skills",
+      "skillsHelp": "Skills are instructions the agent follows (criteria, behaviour, knowledge). The list order is the order in the prompt.",
+      "saveSkills": "Save skill list",
+      "locked": "Locked in code (read-only)",
+      "lockedHelp": "These parts decide safety and how the app reads the answer, so they cannot be edited here.",
+      "lockedData": "Data sent",
+      "lockedTools": "Tools",
+      "lockedLimits": "Limits: {tokens} answer tokens · {calls} tool calls · {seconds} s",
+      "lockedPrompt": "Core instructions: {version}",
+      "lockedContract": "Answer format: {name}"
+    },
+    "skills": {
+      "title": "Skills",
+      "subtitle": "Instructions for agents: criteria, behaviour, persona and knowledge. Every edit is a version you can restore.",
+      "note": "Skills follow the agent's core instructions. Where a skill conflicts with the data, tool or answer-format rules, the rules in code win.",
+      "listTitle": "Organization skills",
+      "create": "Create skill",
+      "name": "Skill name",
+      "kind": "Kind",
+      "kinds": {
+        "criteria": "Criteria",
+        "behavior": "Behaviour",
+        "persona": "Persona",
+        "knowledge": "Knowledge"
+      },
+      "description": "Short description",
+      "content": "Content",
+      "contentHelp": "Write it like instructions for a person: clear, one point at a time. At most 20,000 characters.",
+      "agents": "Attach to agents",
+      "noteHelp": "Note for the new version (why it changed).",
+      "save": "Save",
+      "cancel": "Cancel",
+      "empty": "No skills yet.",
+      "builtin": "App default",
+      "mandatory": "Mandatory",
+      "unattached": "Not attached to any agent",
+      "updated": "Updated {time} · {author}",
+      "app": "App",
+      "edit": "Edit",
+      "history": "History ({count})",
+      "delete": "Delete",
+      "mandatoryToggle": "Mandatory in every project",
+      "historyTitle": "Versions of \"{name}\"",
+      "current": "Current",
+      "restore": "Use this version again"
     }
   },
   "diagram": {

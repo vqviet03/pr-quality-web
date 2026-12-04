@@ -1903,7 +1903,9 @@
       "health": "Tình trạng",
       "label": "Quản trị",
       "secrets": "Khóa bí mật",
-      "costs": "Chi phí"
+      "costs": "Chi phí",
+      "agents": "Agent AI",
+      "skills": "Skill"
     },
     "denied": {
       "title": "Không có quyền truy cập",
@@ -1973,7 +1975,9 @@
         "ai_providers": "AI · nhà cung cấp",
         "usage": "Sử dụng & chi phí",
         "operations": "Vận hành",
-        "system": "Quyền gốc (chỉ chủ sở hữu)"
+        "system": "Quyền gốc (chỉ chủ sở hữu)",
+        "agents": "Agent AI",
+        "skills": "Skill của agent"
       },
       "perm": {
         "org_settings_edit": "Sửa cài đặt tổ chức (vai trò mặc định)",
@@ -2010,7 +2014,20 @@
         "system_retention": "Chính sách lưu trữ và audit",
         "system_manager_accounts": "Quản lý tài khoản quản lý",
         "system_owner": "Trao hoặc gỡ chủ sở hữu",
-        "system_project_roles": "Mẫu vai trò dự án"
+        "system_project_roles": "Mẫu vai trò dự án",
+        "agents_view": "Xem agent",
+        "agents_profile_edit": "Sửa tên, ảnh, mô tả agent",
+        "agents_persona_edit": "Sửa tính cách agent",
+        "agents_model_edit": "Chọn nhà cung cấp và model cho agent",
+        "agents_toggle": "Bật/tắt agent",
+        "agents_groups_manage": "Quản lý nhóm agent",
+        "skills_view": "Xem skill",
+        "skills_create": "Tạo skill",
+        "skills_edit": "Sửa skill (tạo phiên bản mới)",
+        "skills_delete": "Xoá skill",
+        "skills_attach": "Gắn/gỡ skill cho agent",
+        "skills_restore": "Khôi phục phiên bản cũ của skill",
+        "skills_mandatory": "Đặt skill bắt buộc cho mọi dự án"
       },
       "project": {
         "title": "Mẫu vai trò dự án",
@@ -2129,7 +2146,8 @@
         "quality": {
           "desc": "Gemini 3.1 Pro cho review và sửa lỗi"
         }
-      }
+      },
+      "perAgent": "Model cho từng agent được chọn ở trang Agent AI. Model mặc định ở đây dùng cho agent chưa chọn model riêng hoặc khi phải chuyển sang nhà cung cấp dự phòng."
     },
     "usage": {
       "title": "Sử dụng và ngân sách",
@@ -2666,6 +2684,90 @@
       "retriesLabel": "Số lần chạy lại mỗi bước",
       "retries": "{count} lần",
       "retriesHint": "Mỗi lần lỗi, AI phân tích rồi mới chạy lại. Lỗi do mạng hoặc máy quá tải sẽ hỏi người dùng chọn hướng tiếp theo; không ai chọn trong {minutes} phút thì lượt chạy tự dừng."
+    },
+    "agents": {
+      "title": "Agent AI",
+      "subtitle": "Tên, ảnh, tính cách, model, nhóm và skill của từng agent. Phần dữ liệu, công cụ và mẫu kết quả được khoá trong code.",
+      "groupsTitle": "Nhóm agent",
+      "allGroups": "Tất cả",
+      "noGroup": "Chưa xếp nhóm",
+      "newGroup": "Tên nhóm mới",
+      "addGroup": "Thêm nhóm",
+      "presetTitle": "Chọn nhanh model cho mọi agent",
+      "presetHelp": "Áp một bộ model gợi ý cho tất cả agent trên nhà cung cấp đã chọn. Agent mà nhà cung cấp này không được phép nhận dữ liệu sẽ được giữ nguyên.",
+      "preset": {
+        "economy": "Tiết kiệm",
+        "balanced": "Cân bằng",
+        "quality": "Chất lượng cao"
+      },
+      "perMonth": "≈ {cost}/tháng",
+      "provider": "Nhà cung cấp",
+      "providerOrder": "Theo thứ tự ưu tiên của tổ chức",
+      "notAllowed": "không được nhận dữ liệu agent này cần",
+      "noProvider": "Chưa có nhà cung cấp phù hợp",
+      "usage": "30 ngày: {calls} lần · {cost}",
+      "profile": "Hồ sơ",
+      "name": "Tên",
+      "description": "Mô tả",
+      "avatar": "Ảnh đại diện",
+      "upload": "Tải ảnh lên",
+      "avatarTooBig": "Chỉ nhận ảnh PNG, JPEG, WebP hoặc GIF dưới 200 KB.",
+      "persona": "Tính cách",
+      "personaHelp": "Cách agent nói chuyện: giọng điệu, cách xưng hô, mức độ giải thích. Tính cách không đổi được việc agent được làm hay mẫu kết quả.",
+      "personaPlaceholder": "Ví dụ: Thân thiện, ngắn gọn, xưng \"mình\", giải thích thuật ngữ khi dùng lần đầu.",
+      "model": "Model",
+      "modelHelp": "Nhà cung cấp và model agent dùng trước tiên. Nếu nhà cung cấp lỗi, agent chuyển sang nhà cung cấp khác (dùng model mặc định của nhà cung cấp đó).",
+      "estimate": "Ước tính ≈ {cost}/tháng (theo mức dùng mẫu)",
+      "group": "Nhóm",
+      "on": "Đang bật",
+      "off": "Đang tắt",
+      "offWarning": "Tắt agent sẽ làm các việc cần agent này (review, sửa lỗi, chat…) báo lỗi cho tới khi bật lại.",
+      "save": "Lưu agent",
+      "skills": "Skill",
+      "skillsHelp": "Skill là hướng dẫn agent làm theo (tiêu chí, hành vi, kiến thức). Thứ tự trong danh sách là thứ tự đưa vào prompt.",
+      "saveSkills": "Lưu danh sách skill",
+      "locked": "Khoá trong code (chỉ xem)",
+      "lockedHelp": "Những phần này quyết định an toàn và cách ứng dụng đọc kết quả, nên không sửa được trên giao diện.",
+      "lockedData": "Dữ liệu được gửi",
+      "lockedTools": "Công cụ",
+      "lockedLimits": "Giới hạn: {tokens} token trả lời · {calls} lần dùng công cụ · {seconds} giây",
+      "lockedPrompt": "Hướng dẫn lõi: {version}",
+      "lockedContract": "Mẫu kết quả: {name}"
+    },
+    "skills": {
+      "title": "Skill",
+      "subtitle": "Hướng dẫn cho agent: tiêu chí chấm, hành vi, tính cách và kiến thức. Mỗi lần sửa là một phiên bản, có thể khôi phục.",
+      "note": "Skill được thêm sau hướng dẫn lõi của agent. Nếu skill mâu thuẫn với quy tắc dữ liệu, công cụ hay mẫu kết quả thì quy tắc trong code thắng.",
+      "listTitle": "Skill của tổ chức",
+      "create": "Tạo skill",
+      "name": "Tên skill",
+      "kind": "Loại",
+      "kinds": {
+        "criteria": "Tiêu chí",
+        "behavior": "Hành vi",
+        "persona": "Tính cách",
+        "knowledge": "Kiến thức"
+      },
+      "description": "Mô tả ngắn",
+      "content": "Nội dung",
+      "contentHelp": "Viết như hướng dẫn cho người làm: rõ ràng, từng ý một. Tối đa 20.000 ký tự.",
+      "agents": "Gắn cho agent",
+      "noteHelp": "Ghi chú cho phiên bản mới (vì sao sửa).",
+      "save": "Lưu",
+      "cancel": "Huỷ",
+      "empty": "Chưa có skill nào.",
+      "builtin": "Mặc định của ứng dụng",
+      "mandatory": "Bắt buộc",
+      "unattached": "Chưa gắn cho agent nào",
+      "updated": "Cập nhật {time} · {author}",
+      "app": "Ứng dụng",
+      "edit": "Sửa",
+      "history": "Lịch sử ({count})",
+      "delete": "Xoá",
+      "mandatoryToggle": "Bắt buộc ở mọi dự án",
+      "historyTitle": "Các phiên bản của \"{name}\"",
+      "current": "Đang dùng",
+      "restore": "Dùng lại phiên bản này"
     }
   },
   "diagram": {
