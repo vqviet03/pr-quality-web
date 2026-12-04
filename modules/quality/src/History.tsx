@@ -16,7 +16,7 @@ export function HistoryPage() {
     <>
       <Section title={t('runs')}>
         {q.data.runs.map((r: any) => (
-          <RowItem key={r.id} primary={`${formatTime(r.createdAt, tz)} · ${r.trigger} · ${r.actor}`} secondary={`${t('runMeta', { sha: shortSha(r.headSha), version: r.descVersion })}${r.statusDetail ? ` · ${r.statusDetail}` : ''}${r.reusedFromRunId ? t('reused') : ''}`}
+          <RowItem key={r.id} primary={`${formatTime(r.createdAt, tz)} · ${r.trigger} · ${r.actor}`} secondary={`${t('runMeta', { sha: shortSha(r.headSha), version: r.descVersion })}${r.statusDetail ? ` · ${r.statusDetail}` : r.errorCode ? t('systemError', { code: r.errorCode }) : ''}${r.reusedFromRunId ? t('reused') : ''}`}
             trailing={<RunStatusChip value={reviewStatus(r.status, r.stale)} />} />
         ))}
         {q.data.runs.length === 0 && <Typography color="text.secondary">{t('noRuns')}</Typography>}

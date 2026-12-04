@@ -76,7 +76,8 @@
       "NoChange": "Không cần sửa",
       "NeedsClarification": "Cần làm rõ",
       "WaitingDecision": "Chờ bạn chọn",
-      "ReviewFailed": "Review chưa chạy xong"
+      "ReviewFailed": "Lỗi hệ thống",
+      "SystemError": "Lỗi hệ thống"
     },
     "pr": {
       "open": "Đang mở",
@@ -207,7 +208,8 @@
         "plan_solution": "Tôi đang xác định ảnh hưởng của bản sửa và viết kịch bản.",
         "inspect_screenshot": "Tôi đang kiểm tra ảnh với trạng thái mong đợi.",
         "judge_solution": "Tôi đang đối chiếu kết quả trước và sau khi sửa."
-      }
+      },
+      "systemError": "Lỗi hệ thống · mã {code}"
     },
     "security": {
       "title": "Bảo mật",
@@ -1125,7 +1127,8 @@
       },
       "current": "Hiện hành",
       "old": "Cũ",
-      "triggers": "Kích hoạt và lý do bỏ qua"
+      "triggers": "Kích hoạt và lý do bỏ qua",
+      "systemError": " · Lỗi hệ thống · mã {code}"
     },
     "changes": {
       "title": "Thay đổi của PR",
@@ -1249,8 +1252,8 @@
       "reviewDone": "Review chạy xong",
       "reviewDoneOk": "Lượt review đã hoàn tất.",
       "reviewRunning": "Review đang chạy, kết luận sẽ cập nhật khi xong.",
-      "reviewFailedTitle": "Review chưa chạy xong. Đây là lỗi của lượt review, không phải kết luận về code của PR.",
-      "reviewFailedBody": "Lý do: {detail}",
+      "reviewFailedTitle": "Lỗi hệ thống. Lỗi nằm ở phía hệ thống, không phải do code hay repo của bạn.",
+      "reviewFailedBody": "Chi tiết (chỉ quản lý thấy): {detail}",
       "reviewFailedSaved": "Những gì đã kịp lưu trước khi dừng vẫn hiện bên dưới. Bấm \"Review lại toàn bộ PR\" để chạy lại.",
       "requirement": "{code} · {text}",
       "noReason": "AI chưa ghi lý do cho tiêu chí này.",
@@ -1267,7 +1270,9 @@
         "unknown": "Chưa rõ"
       },
       "openFindings": "Mở tab Phát hiện",
-      "openRequirements": "Xem trong tab Yêu cầu"
+      "openRequirements": "Xem trong tab Yêu cầu",
+      "systemCode": "Mã lỗi: {code}. Bấm \"Review lại toàn bộ PR\" để chạy lại. Nếu vẫn lỗi, gửi mã này cho quản lý để tra.",
+      "systemShort": "Lỗi hệ thống · mã {code}"
     }
   },
   "fix": {
@@ -2819,6 +2824,18 @@
       "historyTitle": "Các phiên bản của \"{name}\"",
       "current": "Đang dùng",
       "restore": "Dùng lại phiên bản này"
+    },
+    "errors": {
+      "title": "Tra mã lỗi",
+      "hint": "Người dùng chỉ thấy \"Lỗi hệ thống\" kèm mã lỗi. Nhập mã đó để xem chi tiết: lượt review, job, lượt chạy app và mọi lượt gọi AI cùng lỗi của từng lượt.",
+      "code": "Mã lỗi",
+      "lookup": "Tra",
+      "none": "Không tìm thấy gì với mã này.",
+      "review": "Lượt review PR #{number}",
+      "job": "Job {kind} · lần {attempt}/{max}",
+      "run": "Lượt chạy app · {kind}",
+      "agents": "{count} lượt gọi AI",
+      "fallback": "chuyển từ {from}"
     }
   },
   "diagram": {

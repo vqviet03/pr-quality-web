@@ -14,6 +14,7 @@ export function ScanOverview() {
   const navigate = useNavigate();
   const tz = useTz();
   const t = useTranslations('projects.scan');
+  const tv = useTranslations('quality.verdict');
   const ts = useTranslations('quality.scan');
   const top = useApi<any>(d.scanId ? `/v1/pulls/${d.scanId}/findings` : null);
   const [form, setForm] = useState<{ schedule: string; hour: number; weekday: number; timeZone: string } | null>(null);
@@ -47,7 +48,7 @@ export function ScanOverview() {
               </Box>
             )}
             {last.summary && <AiContent text={last.summary} />}
-            {last.statusDetail && <Alert severity={last.status === 'Completed' ? 'warning' : 'info'} sx={{ borderRadius: 1 }}>{last.statusDetail}</Alert>}
+            {(last.statusDetail || last.errorCode) && <Alert severity={last.status === 'Completed' || last.errorCode ? 'warning' : 'info'} sx={{ borderRadius: 1 }}>{last.statusDetail ?? tv('systemShort', { code: last.errorCode })}</Alert>}
             {last.verificationDetail && <Alert severity="info" icon={false} sx={{ borderRadius: 1 }} data-testid="scan-verification">{ts('verification')}: {last.verificationDetail}</Alert>}
           </Stack>
         )}
@@ -140,7 +141,7 @@ export function ScanOverview() {
 
       <Section title={t('runs')}>
         {d.runs.length === 0 ? <Typography color="text.secondary">{t('noRuns')}</Typography> : d.runs.map((r: any) => (
-          <RowItem key={r.id} primary={t('runRow', { actor: r.actor, sha: shortSha(r.headSha), time: formatTime(r.createdAt, tz) })} secondary={r.summary ? <AiContent variant="body2" text={r.summary} /> : r.statusDetail}
+          <RowItem key={r.id} primary={t('runRow', { actor: r.actor, sha: shortSha(r.headSha), time: formatTime(r.createdAt, tz) })} secondary={r.summary ? <AiContent variant="body2" text={r.summary} /> : r.statusDetail ?? (r.errorCode ? tv('systemShort', { code: r.errorCode }) : null)}
             trailing={<RunStatusChip value={reviewStatus(r.status)} />} />
         ))}
       </Section>

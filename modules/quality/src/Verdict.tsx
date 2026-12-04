@@ -39,7 +39,7 @@ export function Verdict() {
   rows.push({
     key: 'run', label: t('reviewDone'),
     mark: failedRun ? 'failed' : running ? 'unknown' : 'passed',
-    body: failedRun ? t('reviewFailedBody', { detail: latest.statusDetail ?? '—' }) : running ? t('reviewRunning') : t('reviewDoneOk'),
+    body: failedRun ? (latest.statusDetail ? t('reviewFailedBody', { detail: latest.statusDetail }) : t('systemShort', { code: latest.errorCode })) : running ? t('reviewRunning') : t('reviewDoneOk'),
   });
   const reqs: any[] = (q.data?.items ?? []).filter((i: any) => i.kind === 'requirement');
   for (const r of reqs) {
@@ -67,7 +67,8 @@ export function Verdict() {
       {failedRun && (
         <Alert severity="warning" sx={{ mb: 1.5, borderRadius: 1 }} data-testid="review-failed">
           <Typography fontWeight={600}>{t('reviewFailedTitle')}</Typography>
-          <Typography variant="body2" sx={{ mt: 0.5, wordBreak: 'break-word' }}>{t('reviewFailedBody', { detail: latest.statusDetail ?? '—' })}</Typography>
+          <Typography variant="body2" sx={{ mt: 0.5 }} data-testid="error-code">{t('systemCode', { code: latest.errorCode })}</Typography>
+          {latest.statusDetail && <Typography variant="body2" sx={{ mt: 0.5, wordBreak: 'break-word' }}>{t('reviewFailedBody', { detail: latest.statusDetail })}</Typography>}
           <Typography variant="body2" sx={{ mt: 0.5 }}>{t('reviewFailedSaved')}</Typography>
         </Alert>
       )}
