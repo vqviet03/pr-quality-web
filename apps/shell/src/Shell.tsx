@@ -20,7 +20,7 @@ import Translate from '@mui/icons-material/Translate';
 import ArrowBack from '@mui/icons-material/ArrowBack';
 
 /** Admin pages and the permission each needs (same list as the admin module): the menu shows Admin when any is held. */
-const ADMIN_PERMISSIONS = ['members.view', 'roles.view', 'git_servers.view', 'ai.providers.view', 'system.secrets', 'usage.view', 'costs.view', 'system.retention', 'audit.view', 'ops.health.view'];
+const ADMIN_PERMISSIONS = ['members.view', 'roles.view', 'git_servers.view', 'ai.providers.view', 'agents.view', 'skills.view', 'system.secrets', 'usage.view', 'costs.view', 'system.retention', 'audit.view', 'ops.health.view'];
 type MeLike = { gitLinked: boolean; permissions: string[] } | undefined;
 /** Repository screens need a linked Git account (the API decides per repository); a management account without one has none. */
 const repoScreens = (me: MeLike) => !!me?.gitLinked;

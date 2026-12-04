@@ -4,17 +4,23 @@ import type { ReactNode } from 'react';
 import { useTranslations } from '@prq/i18n';
 import { agentIdentities, type AgentRoleId } from './agent-identities';
 import { Busy } from './busy';
+import { AgentAvatar, useAgents } from './agent-avatar';
 
 export function AgentIdentity({ role, size = 32, children }: { role: AgentRoleId | 'runner'; size?: number; children?: ReactNode }) {
   const t = useTranslations('ui.trace');
   const identity = role === 'runner' ? null : agentIdentities[role];
+  // The name and avatar the organization gave the agent; the app's own until they load.
+  const profile = useAgents().data?.find((a) => a.role === role);
+  const name = profile?.name ?? identity?.name ?? t('role.runner');
   return (
     <Stack component="span" direction="row" spacing={1} alignItems="center" useFlexGap flexWrap="wrap" data-role={role}>
-      <Avatar component="span" src={identity?.image} alt="" aria-hidden="true" sx={{ width: size, height: size, bgcolor: 'action.hover', color: 'text.secondary', '& img': { objectFit: 'contain' } }}>
-        {!identity && <Terminal fontSize="small" />}
-      </Avatar>
+      {profile ? <span aria-hidden="true"><AgentAvatar avatar={profile.avatar} name="" size={size} /></span> : (
+        <Avatar component="span" src={identity?.image} alt="" aria-hidden="true" sx={{ width: size, height: size, bgcolor: 'action.hover', color: 'text.secondary', '& img': { objectFit: 'contain' } }}>
+          {!identity && <Terminal fontSize="small" />}
+        </Avatar>
+      )}
       <Typography component="span" variant="body2" sx={{ fontWeight: 700 }}>
-        {identity?.name ?? t('role.runner')}
+        {name}
       </Typography>
       {children}
     </Stack>
