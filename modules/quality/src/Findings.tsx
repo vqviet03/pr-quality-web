@@ -5,6 +5,7 @@ import { EmptyState, ErrorState, LoadingState, RowItem, Section, SeverityChip, S
 import { ApiError, qs, useAction, useApi, useTz } from '@prq/api';
 import { useTranslations } from '@prq/i18n';
 import { usePr } from './PrLayout';
+import { useReviewBusy } from './busy';
 import { FindingStatusChip, IgnoreDialog, STATUSES } from './FindingStatus';
 
 const FILTERS = ['unresolved', 'all', ...STATUSES] as const;
@@ -15,6 +16,7 @@ const FILTERS = ['unresolved', 'all', ...STATUSES] as const;
  */
 export function FindingsPage() {
   const { data: d, base } = usePr();
+  const busy = useReviewBusy();
   const tz = useTz();
   const t = useTranslations('quality.findings');
   const ts = useTranslations('quality.findingStatus');
@@ -43,7 +45,7 @@ export function FindingsPage() {
   const items: any[] = q.data.items;
   const toggle = (code: string) => setSelected((s) => (s.includes(code) ? s.filter((x) => x !== code) : [...s, code]));
   return (
-    <Section title={t('title')} actions={
+    <Section title={t('title')} busy={busy} actions={
       <Stack direction="row" spacing={1} useFlexGap flexWrap="wrap">
         <FormControl size="small" sx={{ minWidth: 220 }}><InputLabel id="fst">{ts('filter')}</InputLabel>
           <Select labelId="fst" label={ts('filter')} value={status} onChange={(e) => setParam('status', e.target.value, 'unresolved')}>

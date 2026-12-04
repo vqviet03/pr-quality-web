@@ -242,6 +242,15 @@
       "notCovered": "Chưa được kiểm tra (không coi là an toàn)",
       "boundaries": "Ranh giới tin cậy đã xác định",
       "rejected": "Đã loại sau kiểm tra chéo ({n})"
+    },
+    "busy": {
+      "reviewing": "Đang review PR…",
+      "verifying": "Đang chạy kiểm chứng…",
+      "reading": "Đang đọc PR…",
+      "proposing": "Đang viết giải pháp…",
+      "checking": "Đang kiểm tra…",
+      "running": "Đang chạy…",
+      "environment": "Đang dựng môi trường…"
     }
   },
   "shell": {

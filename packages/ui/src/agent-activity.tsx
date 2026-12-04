@@ -1,8 +1,9 @@
-import { Avatar, Box, LinearProgress, Stack, Typography } from '@mui/material';
+import { Avatar, Stack, Typography } from '@mui/material';
 import Terminal from '@mui/icons-material/Terminal';
 import type { ReactNode } from 'react';
 import { useTranslations } from '@prq/i18n';
 import { agentIdentities, type AgentRoleId } from './agent-identities';
+import { Busy } from './busy';
 
 export function AgentIdentity({ role, size = 32, children }: { role: AgentRoleId | 'runner'; size?: number; children?: ReactNode }) {
   const t = useTranslations('ui.trace');
@@ -31,12 +32,9 @@ export function AgentActivity({ role, message, busy, progress, children }: {
   return (
     <Stack spacing={0.65} sx={{ minWidth: 0 }}>
       <AgentIdentity role={role}>{children}</AgentIdentity>
-      {(message || busy) && <Typography variant="body2" color="text.secondary" sx={{ overflowWrap: 'anywhere' }}>{message || t('activity.' + role)}</Typography>}
-      {busy && <Box>
-        <LinearProgress aria-label={label} variant={measured ? 'determinate' : 'indeterminate'}
-          aria-valuetext={measured ? label : undefined} value={measured ? (completed / progress.total) * 100 : undefined} sx={{ height: 4, borderRadius: 2 }} />
-        {measured && <Typography variant="caption" color="text.secondary">{label}</Typography>}
-      </Box>}
+      {busy
+        ? <Busy label={[message || t('activity.' + role), measured && label].filter(Boolean).join(' · ')} />
+        : message && <Typography variant="body2" color="text.secondary" sx={{ overflowWrap: 'anywhere' }}>{message}</Typography>}
     </Stack>
   );
 }

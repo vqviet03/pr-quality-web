@@ -5,6 +5,7 @@ import { AiContent, AgentTrace, SecurityCoverage, CriterionChip, ExternalLink, G
 import { useAction, useTz } from '@prq/api';
 import { useTranslations } from '@prq/i18n';
 import { usePr } from './PrLayout';
+import { useReviewBusy } from './busy';
 
 /** REV-03 · /quality/:id (+ ACL-01 read-only / ACL-02 operate). */
 export function PrOverview() {
@@ -15,6 +16,7 @@ export function PrOverview() {
   const trigger = useAction<any, any>('post', `/v1/pulls/${d.pr.id}/review`, ['/v1/pulls']);
   const canTrigger = d.access.actions.includes('trigger');
   const run = d.shownRun;
+  const busy = useReviewBusy();
   const latest = d.latestRun;
   const phase = latest?.status;
   const pending = phase === 'Reading' ? 'pr_reader' : phase === 'Verifying' ? 'runner' :
@@ -52,7 +54,7 @@ export function PrOverview() {
           <Typography variant="body2" color="text.secondary">{t('location', { file: d.topFinding.filePath ?? '—', line: d.topFinding.line ?? '—', sha: shortSha(d.topFinding.commitSha) })}</Typography>
         </Section>
       )}
-      <Section title={t('shownRun')}>
+      <Section title={t('shownRun')} busy={busy}>
         {run ? (
           <KeyValue items={[
             [t('status'), <RunStatusChip key="s" value={run.stale ? 'Stale' : run.status} />],

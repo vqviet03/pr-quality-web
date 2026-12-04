@@ -60,8 +60,8 @@ export function RunDetail() {
         <KeyValue items={[[t('trigger'), run.triggeredBy], [t('created'), formatTime(run.createdAt, tz)], [t('startEnd'), `${formatTime(run.startedAt, tz)} → ${formatTime(run.endedAt, tz)}`], [t('runner'), run.runnerId ?? '—'], [t('job'), job ? `${t('jobValue', { status: ts.has(job.status as any) ? ts(job.status as any) : job.status, attempt: job.attempt, max: job.maxAttempts })}${job.waitReason ? ` · ${job.waitReason}` : ''}` : '—']]} />
       </Section>
       <AgentTrace subject={`run:${id}`} pendingRole={running(run.status) ? 'runner' : undefined} />
-      <Section title={t('results')}>
-        {run.results.length === 0 && <Typography color="text.secondary">{running(run.status) ? t('running') : t('noResults')}</Typography>}
+      <Section title={t('results')} busy={running(run.status)}>
+        {run.results.length === 0 && !running(run.status) && <Typography color="text.secondary">{t('noResults')}</Typography>}
         {run.results.map((r: any) => (
           <Box key={r.scenarioId} sx={(t) => ({ border: `1px solid ${t.palette.prq.line}`, borderRadius: 1, p: 1.5, mb: 1 })}>
             <Stack direction="row" spacing={1} alignItems="center" useFlexGap flexWrap="wrap"><Typography variant="subtitle1">{r.name}</Typography><StatusChip tone="neutral" label={r.kind} /><RunStatusChip value={r.status} /><Typography variant="caption" color="text.secondary">{r.durationMs} ms</Typography></Stack>

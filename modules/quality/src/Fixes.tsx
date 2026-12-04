@@ -1,7 +1,7 @@
 import { Alert, Box, Button, Checkbox, Chip, FormControlLabel, Radio, RadioGroup, Step, StepLabel, Stepper, Table, TableBody, TableCell, TableHead, TableRow, TextField, Typography, Stack } from '@mui/material';
 import { useEffect, useState } from 'react';
 import { Link as RouterLink, Navigate, useNavigate, useParams, useSearchParams } from 'react-router-dom';
-import { AgentIdentity, AgentTrace, DiffView, ErrorState, ExternalLink, GlassButton, KeyValue, LoadingState, PageHeader, RowItem, RunStatusChip, Section, StatusChip, formatTime, shortSha } from '@prq/ui';
+import { AgentIdentity, AgentTrace, Busy, DiffView, ErrorState, ExternalLink, GlassButton, KeyValue, LoadingState, PageHeader, RowItem, RunStatusChip, Section, StatusChip, formatTime, shortSha } from '@prq/ui';
 import { api, ApiError, useAction, useApi, useMe, useTz } from '@prq/api';
 import { useTranslations } from '@prq/i18n';
 import { usePr } from './PrLayout';
@@ -144,7 +144,9 @@ export function FixProgress() {
         {can('edit_code') && draft && !editing && <Button size="small" onClick={() => setEditing(true)}>{t('editCode')}</Button>}
         {can('runbox') && <GlassButton size="small" onClick={openRunbox} disabled={!draft || openingRunbox}>{t('openRunbox')}</GlassButton>}
         <Button size="small" component={RouterLink} to={`${base}/fixes/${fix}/diff`}>{t('viewDiff')}</Button></Stack>}>
-        {!draft && <Typography color="text.secondary" data-testid="no-code">{t(`noCode.${['Proposing', 'Reworking', 'ProposalFailed', 'NoChange', 'NeedsClarification'].includes(s.solution.status) ? s.solution.status : 'other'}` as any)}</Typography>}
+        {!draft && (['Proposing', 'Reworking'].includes(s.solution.status)
+          ? <Box data-testid="no-code"><Busy label={t(`noCode.${s.solution.status}` as any)} /></Box>
+          : <Typography color="text.secondary" data-testid="no-code">{t(`noCode.${['Proposing', 'Reworking', 'ProposalFailed', 'NoChange', 'NeedsClarification'].includes(s.solution.status) ? s.solution.status : 'other'}` as any)}</Typography>)}
         {editing ? <CodeEditor s={s} onDone={() => { setEditing(false); q.refetch(); }} />
           : draft?.files.map((f: any) => <DiffView key={f.path} path={f.path} language={f.language} lines={f.diff} beforeLabel={td('before', { sha: shortSha(draft.baseSha) })} afterLabel={td('after', { label: `${s.solution.label}·v${draft.version}` })} />)}
         {s.drafts.map((d: any) => (

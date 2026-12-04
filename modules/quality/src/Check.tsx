@@ -1,6 +1,6 @@
 import { Alert, alpha, Box, Button, FormControlLabel, Stack, Switch, TextField, Typography } from '@mui/material';
 import { useState } from 'react';
-import { type VisualEvidence, AgentIdentity, AgentTrace, AiContent, ErrorState, GlassButton, Section, StatusChip, VisualEvidenceDetails, formatTime } from '@prq/ui';
+import { type VisualEvidence, AgentIdentity, AgentTrace, AiContent, ErrorState, GlassButton, Section, StatusChip, VisualEvidenceDetails, formatTime, Busy } from '@prq/ui';
 import { api, useAction, useApi, useTz, type ApiError } from '@prq/api';
 import { useTranslations } from '@prq/i18n';
 import { CheckStage, HttpScene, TerminalScene } from './Stage';
@@ -120,6 +120,7 @@ export function AgentCheck({ s, onChange }: { s: any; onChange: () => void }) {
                 {i.reproduce && <StatusChip tone="warn" label={t('repro.title')} />}
                 <Typography sx={{ fontWeight: 600, wordBreak: 'break-word' }}>{i.target}</Typography>
                 <StatusChip tone={tone(i.status)} label={i.status === 'pending' && c.status === 'Unverified' ? t('status.Unverified') : t(`verdict.${i.status}` as any)} />
+                {i.status === 'pending' && c.status === 'Running' && <Busy variant="caption" testId={`impact-busy-${i.id}`} />}
               </Stack>
               <Box sx={{ mt: 0.5, color: 'text.secondary' }}><AiContent text={i.why} /></Box>
               {i.note && <Box sx={{ mt: 0.5 }}><AiContent text={i.note} /></Box>}
