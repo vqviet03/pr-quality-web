@@ -92,14 +92,17 @@ export function ScanOverview() {
             </Box>
             {opts.depth === 'full' && est && (
               <Alert severity="info" icon={false} sx={{ borderRadius: 1 }} data-testid="scan-estimate">
-                {ts('estimate', { files: est.files, changed: est.changedFiles, tokens: est.approxTokens.toLocaleString() })}
+                {est.approxTokens == null
+                  ? ts('estimatePlain', { files: est.files, changed: est.changedFiles })
+                  : ts('estimate', { files: est.files, changed: est.changedFiles, tokens: est.approxTokens.toLocaleString() })}
               </Alert>
             )}
-            <TextField size="small" type="number" label={ts('maxCost')} value={opts.maxCost} onChange={(e) => setOpts({ ...opts, maxCost: e.target.value })} helperText={ts('maxCostHint')} sx={{ maxWidth: 260 }} inputProps={{ min: 0.05, step: 0.05, 'data-testid': 'scan-max-cost' }} />
+            {/* Only managers who see costs get the limit from the server; others scan with the saved one. */}
+            {d.defaultMaxCostUsd != null && <TextField size="small" type="number" label={ts('maxCost')} value={opts.maxCost} onChange={(e) => setOpts({ ...opts, maxCost: e.target.value })} helperText={ts('maxCostHint')} sx={{ maxWidth: 260 }} inputProps={{ min: 0.05, step: 0.05, 'data-testid': 'scan-max-cost' }} />}
             <FormControlLabel control={<Checkbox checked={opts.save} onChange={(e) => setOpts({ ...opts, save: e.target.checked })} />} label={t('saveDefault')} />
             <Box><GlassButton data-testid="scan-start" disabled={opts.targets.length === 0} onClick={() => act(async () => {
               await api.post(`/v1/repos/${repoId}/scan`, {
-                options: { branch: opts.branch.trim() || null, paths: opts.paths.split(',').map((x) => x.trim()).filter(Boolean), focus: opts.focus, depth: opts.depth, targets: opts.targets, maxCostUsd: Number(opts.maxCost) || null },
+                options: { branch: opts.branch.trim() || null, paths: opts.paths.split(',').map((x) => x.trim()).filter(Boolean), focus: opts.focus, depth: opts.depth, targets: opts.targets, maxCostUsd: d.defaultMaxCostUsd != null ? Number(opts.maxCost) || null : null },
                 saveAsDefault: opts.save,
               });
               setChoosing(false);
