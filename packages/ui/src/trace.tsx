@@ -14,7 +14,7 @@ import { RunStatusChip } from './chips';
 import { Section, formatTime } from './layout';
 
 interface Step { seq: number; kind: string; name: string; detail: string; durationMs: number; at: string }
-interface Run { id: string; role: AgentRoleId | 'runner'; providerName: string; model: string; status: string; error?: string; errorCode?: string | null; durationMs: number; createdAt: string; costUsd: number; steps: Step[]; progress?: { completed: number; total: number } }
+interface Run { id: string; role: AgentRoleId | 'runner'; providerName: string; model: string; status: string; error?: string; errorCode?: string | null; durationMs: number; createdAt: string; costUsd?: number | null; steps: Step[]; progress?: { completed: number; total: number } }
 const active = (status: string) => ['Queued', 'Preparing', 'Running'].includes(status);
 const statusChip = (status: string) => status === 'Succeeded' ? 'Passed' : status === 'Interrupted' ? 'Error' : status;
 

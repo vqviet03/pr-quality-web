@@ -17,7 +17,7 @@ type Agent = {
   role: string; name: string; avatar: string; description?: string | null; persona?: string | null; providerId?: string | null; model?: string | null;
   enabled: boolean; groupId?: string | null; effective?: { providerId: string; providerName: string; model: string } | null;
   locked: { promptVersion: string; dataClasses: string[]; tools: string[]; maxTokens: number; maxToolCalls: number; timeoutSeconds: number; outputContract: { name: string; schema: unknown }[] };
-  skills: SkillRef[]; usage?: { calls: number; costUsd: number } | null;
+  skills: SkillRef[]; usage?: { calls: number; costUsd: number | null } | null;
 };
 type Group = { id: string; name: string; description?: string | null; sort: number };
 type Can = { profile: boolean; persona: boolean; model: boolean; toggle: boolean; groups: boolean; skillsView: boolean; skillsAttach: boolean };
@@ -145,7 +145,7 @@ function AgentCard({ agent, d, allSkills, busy, run }: { agent: Agent; d: Agents
             <Typography variant="caption" color="text.secondary" display="block" noWrap>{tr(agent.role as any)} · {effective ? `${effective.providerName} · ${effective.model}` : t('noProvider')}</Typography>
           </Box>
           {!agent.enabled && <StatusChip tone="neutral" label={t('off')} />}
-          {agent.usage && <Typography variant="caption" color="text.secondary" sx={{ display: { xs: 'none', sm: 'block' } }}>{t('usage', { calls: agent.usage.calls, cost: usd(agent.usage.costUsd) })}</Typography>}
+          {agent.usage && <Typography variant="caption" color="text.secondary" sx={{ display: { xs: 'none', sm: 'block' } }}>{agent.usage.costUsd == null ? t('usageCalls', { calls: agent.usage.calls }) : t('usage', { calls: agent.usage.calls, cost: usd(agent.usage.costUsd) })}</Typography>}
         </Stack>
       </AccordionSummary>
       <AccordionDetails>
