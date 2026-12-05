@@ -177,7 +177,11 @@
         "read_file": "Đọc file",
         "find_symbol": "Tìm khai báo",
         "find_references": "Tìm chỗ dùng",
-        "search_code": "Tìm trong code"
+        "search_code": "Tìm trong code",
+        "run_command": "Chạy lệnh trong môi trường thử",
+        "app_request": "Gọi thử ứng dụng",
+        "app_output": "Xem log ứng dụng",
+        "restart_app": "Khởi động lại ứng dụng để thử"
       },
       "role": {
         "pr_reader": "Đọc PR",

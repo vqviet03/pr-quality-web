@@ -177,7 +177,11 @@
         "read_file": "Read file",
         "find_symbol": "Find declaration",
         "find_references": "Find uses",
-        "search_code": "Search code"
+        "search_code": "Search code",
+        "run_command": "Run a command in the test environment",
+        "app_request": "Call the app",
+        "app_output": "Read the app's output",
+        "restart_app": "Restart the app to try a fix"
       },
       "role": {
         "pr_reader": "Read PR",
