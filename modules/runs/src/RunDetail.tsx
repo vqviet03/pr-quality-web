@@ -1,6 +1,6 @@
 import { Alert, Box, Button, Dialog, DialogActions, DialogContent, DialogTitle, Stack, Typography } from '@mui/material';
 import { Link as RouterLink, useNavigate, useParams } from 'react-router-dom';
-import { AgentTrace, ErrorState, GlassButton, KeyValue, LoadingState, LogView, PageHeader, RunStatusChip, Section, StatusChip, VisualEvidenceDetails, formatTime, shortSha } from '@prq/ui';
+import { AgentTrace, ErrorState, GlassButton, KeyValue, LoadingState, LogView, PageHeader, RunStatusChip, Section, StatusChip, VisualEvidenceDetails, VmTerminal, formatTime, shortSha, terminalFromRunLogs } from '@prq/ui';
 import { api, useAction, useApi, useTz } from '@prq/api';
 import { useTranslations } from '@prq/i18n';
 import { useState } from 'react';
@@ -60,6 +60,7 @@ export function RunDetail() {
         <KeyValue items={[[t('trigger'), run.triggeredBy], [t('created'), formatTime(run.createdAt, tz)], [t('startEnd'), `${formatTime(run.startedAt, tz)} → ${formatTime(run.endedAt, tz)}`], [t('runner'), run.runnerId ?? '—'], [t('job'), job ? `${t('jobValue', { status: ts.has(job.status as any) ? ts(job.status as any) : job.status, attempt: job.attempt, max: job.maxAttempts })}${job.waitReason ? ` · ${job.waitReason}` : ''}` : '—']]} />
       </Section>
       <AgentTrace subject={`run:${id}`} pendingRole={running(run.status) ? 'runner' : undefined} />
+      <RunTerminal id={id!} live={running(run.status)} />
       <Section title={t('results')} busy={running(run.status)}>
         {run.results.length === 0 && !running(run.status) && <Typography color="text.secondary">{t('noResults')}</Typography>}
         {run.results.map((r: any) => (
@@ -94,6 +95,16 @@ export function RunDetail() {
       </Section>
     </>
   );
+}
+
+/** What ran in the run's VM, as a terminal: refreshed every 2 s while the run is going. Shown once anything ran. */
+function RunTerminal({ id, live }: { id: string; live: boolean }) {
+  const t = useTranslations('ui.terminal');
+  const tz = useTz();
+  const q = useApi<any>(`/v1/runs/${id}/logs`, { refetchInterval: live ? 2000 : false });
+  const lines = terminalFromRunLogs(q.data?.lines ?? []);
+  if (!lines.length) return null;
+  return <Section title={t('tab')}><VmTerminal lines={lines} live={live} timeZone={tz} height={480} /></Section>;
 }
 
 /** RUN-04 · /runs/:id/logs — Browser, stdout, stderr and HTTP separated; jump to errors, warnings, leftover debug logs. */

@@ -262,6 +262,34 @@
       "checking": "Checking…",
       "running": "Running…",
       "environment": "Setting up the environment…"
+    },
+    "terminal": {
+      "title": "VM terminal · environment agent",
+      "live": "live",
+      "filter": {
+        "all": "All",
+        "agent": "Agent commands",
+        "errors": "Errors only"
+      },
+      "search": "Search the terminal",
+      "empty": "Nothing has run in the VM yet.",
+      "noMatch": "No line matches.",
+      "copy": "Copy command",
+      "registry": "package registry allowed",
+      "more": "Show {count} earlier lines",
+      "less": "Collapse",
+      "running": "running",
+      "timedOut": "timed out · {ms} ms",
+      "restart": "Restart with:",
+      "ready": "The app is ready",
+      "notReady": "Not ready at step {step}",
+      "done": "Conclusion ({kind})",
+      "kind": {
+        "environment": "environment",
+        "code": "repository code",
+        "unknown": "unclear"
+      },
+      "tab": "VM terminal"
     }
   },
   "shell": {
@@ -1704,7 +1732,8 @@
       "mocks": "Tests & mocks",
       "logs": "Logs",
       "label": "Runbox",
-      "data": "Mock data"
+      "data": "Mock data",
+      "vm": "VM terminal"
     },
     "remaining": "Stops in {time} without activity",
     "connection": {
