@@ -289,7 +289,13 @@
         "code": "repository code",
         "unknown": "unclear"
       },
-      "tab": "VM terminal"
+      "tab": "VM terminal",
+      "browse": "Open page",
+      "pageReady": "The page shows its content",
+      "pageNotReady": "The page shows no content",
+      "pageErrors": "{count} page errors",
+      "mocks": "Changed mocks ({total} mocks)",
+      "because": "because"
     }
   },
   "shell": {

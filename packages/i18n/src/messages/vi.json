@@ -289,7 +289,13 @@
         "code": "code của repo",
         "unknown": "chưa rõ"
       },
-      "tab": "Terminal VM"
+      "tab": "Terminal VM",
+      "browse": "Mở trang",
+      "pageReady": "Trang đã hiện nội dung",
+      "pageNotReady": "Trang chưa hiện nội dung",
+      "pageErrors": "{count} lỗi trang",
+      "mocks": "Đổi mock ({total} mock)",
+      "because": "vì"
     }
   },
   "shell": {

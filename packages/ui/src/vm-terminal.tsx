@@ -85,7 +85,7 @@ export function VmTerminal({ lines, live, height = 520, timeZone }: { lines: Ter
     return out;
   }, [lines]);
 
-  const isError = (b: Block) => b.head.stream === 'stderr' || (b.exit && b.exit.data?.exitCode !== 0) || b.head.kind === 'agent.restart_result' && !b.head.data?.ok ||
+  const isError = (b: Block) => b.head.stream === 'stderr' || (b.exit && b.exit.data?.exitCode !== 0) || b.head.kind === 'agent.restart_result' && !b.head.data?.ok || b.head.kind === 'agent.browse_result' && !b.head.data?.ready ||
     b.head.kind === 'agent.request' && b.head.data?.status >= 400 || b.head.kind === 'system' && /failed|error|unresolved/.test(b.head.data?.type ?? '') || b.output.some(o => o.stream === 'stderr');
   const isAgent = (b: Block) => b.head.kind.startsWith('agent.');
   const text = (b: Block) => [b.head.text, b.head.data && JSON.stringify(b.head.data), ...b.output.map(o => o.text)].join('\n').toLowerCase();
@@ -116,6 +116,14 @@ export function VmTerminal({ lines, live, height = 520, timeZone }: { lines: Ter
       case 'agent.restart_result': return row(l, d.ok
         ? <Box component="span" sx={{ color: C.ok }}>✓ {t('ready')}</Box>
         : <Box component="span" sx={{ color: C.error }}>✗ {t('notReady', { step: d.step ?? '' })}: <Masked text={d.message ?? ''} /></Box>);
+      case 'agent.browse': return row(l, <Box component="span" sx={{ color: C.system }}>◉ {t('browse')} <Masked text={d.route ?? ''} /> <Box component="span" sx={{ color: C.dim }}>{Array.isArray(d.viewport) ? d.viewport.join('×') : ''}</Box></Box>);
+      case 'agent.browse_result': return row(l, <Box component="span" sx={{ color: d.ready ? C.ok : C.error }}>
+        {d.ready ? `✓ ${t('pageReady')}` : `✗ ${t('pageNotReady')}`}{d.reason ? <> · <Masked text={d.reason} /></> : null}{d.errors > 0 ? ` · ${t('pageErrors', { count: d.errors })}` : ''}
+        {Array.isArray(d.problems) && d.problems.map((p: string, i: number) => <Box key={i} component="span" sx={{ display: 'block', color: C.warn, pl: 2 }}>⚠ <Masked text={p} /></Box>)}
+        {d.text ? <Box component="span" sx={{ display: 'block', color: C.dim, pl: 2 }}>“<Masked text={d.text} />”</Box> : null}
+      </Box>);
+      case 'agent.mocks': return row(l, <Box component="span" sx={{ color: C.restart }}>⇄ {t('mocks', { total: d.total ?? 0 })}{Array.isArray(d.paths) && d.paths.length > 0 ? <>: <Masked text={d.paths.join(', ')} /></> : null}
+        {d.reason ? <Box component="span" sx={{ display: 'block', color: C.dim, pl: 2 }}>{t('because')} <Masked text={d.reason} /></Box> : null}</Box>);
       case 'agent.command': {
         const key = String(l.id);
         const many = b.output.length > COLLAPSE_AFTER;
