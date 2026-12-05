@@ -13,3 +13,4 @@ export * from './agent-identities';
 export * from './visual-evidence';
 export * from './agent-avatar';
 export * from './skills';
+export * from './vm-terminal';

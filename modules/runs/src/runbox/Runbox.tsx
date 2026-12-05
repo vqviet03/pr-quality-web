@@ -3,7 +3,7 @@ import ChevronRight from '@mui/icons-material/ChevronRight';
 import ChevronLeft from '@mui/icons-material/ChevronLeft';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
-import { AgentTrace, DiffView, ErrorState, GlassButton, KeyValue, LoadingState, LogView, RunStatusChip, StatusChip, VisualEvidenceDetails, useIsMobile, shortSha, type LogLine } from '@prq/ui';
+import { AgentTrace, DiffView, ErrorState, GlassButton, KeyValue, LoadingState, LogView, RunStatusChip, StatusChip, VisualEvidenceDetails, VmTerminal, terminalFromRunboxEvents, useIsMobile, shortSha, type LogLine } from '@prq/ui';
 import { api, ApiError, useApi, useRunboxEvents, useTz } from '@prq/api';
 import { useTranslations } from '@prq/i18n';
 import { TrialInputs, type TrialField } from './TrialInputs';
@@ -208,7 +208,7 @@ function RunboxSession({ id }: { id: string | undefined }) {
       {envStatus === 'WaitingDecision' && decision && <RetryDecisionCard key={asked?.seq ?? decision.since} id={id!} decision={decision} />}
       {envStatus === 'WaitingInput' && inputs.length > 0 && <TrialInputs key={requested?.seq} id={id!} fields={inputs} />}
       <Tabs value={tab} onChange={(_, v) => setParams({ tab: v, ...(v === 'test' ? { tool } : {}) })} variant="scrollable" allowScrollButtonsMobile sx={{ mb: 2 }} aria-label={t('tab.label')}>
-        {(['config', 'test', 'data', 'mocks', 'logs'] as const).filter(k => !configured || k !== 'data' && k !== 'mocks').map((k) => <Tab key={k} value={k} label={t(`tab.${k}`)} data-testid={`runbox-tab-${k}`} />)}
+        {(['config', 'test', 'data', 'mocks', 'vm', 'logs'] as const).filter(k => !configured || k !== 'data' && k !== 'mocks').map((k) => <Tab key={k} value={k} label={t(`tab.${k}`)} data-testid={`runbox-tab-${k}`} />)}
       </Tabs>
       <Box sx={{ display: 'flex', gap: 2, alignItems: 'flex-start' }}>
         <Box sx={{ flex: 1, minWidth: 0 }}>
@@ -230,6 +230,7 @@ function RunboxSession({ id }: { id: string | undefined }) {
           {tab === 'mocks' && <TestMock id={id!} changes={changes.data ?? []} scenarios={q.data.scenarios} events={events} openChange={openChange} act={act}
             onUseRequest={(r) => { setPrefill({ ...r }); setParams({ tab: 'test', tool: 'http' }); }} />}
           {tab === 'data' && <MocksTab sessionId={id!} ready={envStatus === 'Ready'} refreshKey={mockVersion} />}
+          {tab === 'vm' && <VmTerminal lines={terminalFromRunboxEvents(events)} live={['Starting', 'Restarting'].includes(envStatus)} height={560} />}
           {tab === 'logs' && <Logs events={events} />}
           <AgentTrace subject={`runbox:${id}`} defaultOpen={tab === 'logs'}
             pendingRole={['Starting', 'Restarting'].includes(envStatus) ? 'runbox_env' : chatFrom(events).typing ? 'fix_proposer' : undefined} />

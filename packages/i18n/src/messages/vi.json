@@ -262,6 +262,34 @@
       "checking": "Đang kiểm tra…",
       "running": "Đang chạy…",
       "environment": "Đang dựng môi trường…"
+    },
+    "terminal": {
+      "title": "Terminal VM · agent môi trường",
+      "live": "đang chạy",
+      "filter": {
+        "all": "Tất cả",
+        "agent": "Lệnh agent",
+        "errors": "Chỉ lỗi"
+      },
+      "search": "Tìm trong terminal",
+      "empty": "Chưa có gì chạy trong VM.",
+      "noMatch": "Không có dòng nào khớp.",
+      "copy": "Sao chép lệnh",
+      "registry": "được tải thư viện",
+      "more": "Hiện thêm {count} dòng phía trên",
+      "less": "Thu gọn",
+      "running": "đang chạy",
+      "timedOut": "hết thời gian · {ms} ms",
+      "restart": "Khởi động lại với:",
+      "ready": "App đã sẵn sàng",
+      "notReady": "Chưa sẵn sàng ở bước {step}",
+      "done": "Kết luận ({kind})",
+      "kind": {
+        "environment": "môi trường",
+        "code": "code của repo",
+        "unknown": "chưa rõ"
+      },
+      "tab": "Terminal VM"
     }
   },
   "shell": {
@@ -1704,7 +1732,8 @@
       "mocks": "Test & Mock",
       "logs": "Nhật ký",
       "label": "Runbox",
-      "data": "Mock dữ liệu"
+      "data": "Mock dữ liệu",
+      "vm": "Terminal VM"
     },
     "remaining": "Tự dừng sau {time} nếu không thao tác",
     "connection": {
