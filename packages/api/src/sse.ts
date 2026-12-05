@@ -66,11 +66,11 @@ export function useRunboxEvents(sessionId: string | undefined, enabled = true) {
       } catch { /* Try again while disconnected. */ }
       finally {
         syncing = false;
-        if (!disposed && !ended && !connected) poll = setTimeout(sync, 3000);
+        if (!disposed && !ended && !connected && !document.hidden) poll = setTimeout(sync, 3000);
       }
     };
     const open = () => {
-      if (ended || disposed || es) return;
+      if (ended || disposed || es || document.hidden) return;
       const stream = new EventSource(api.url(`/v1/runbox/${sessionId}/events?after=${last.current}`), { withCredentials: true });
       es = stream;
       stream.onopen = () => { connected = true; setConnection('open'); setLostAt(null); };
@@ -87,7 +87,21 @@ export function useRunboxEvents(sessionId: string | undefined, enabled = true) {
         retry = setTimeout(open, 5000);
       };
     };
-    const refresh = () => { if (document.visibilityState === 'visible') void sync(); };
+    // A hidden tab keeps no stream open (the server would keep reading the database for it); coming back catches up
+    // from the last seen event and reopens the stream.
+    const refresh = () => {
+      if (document.hidden) {
+        es?.close();
+        es = null;
+        connected = false;
+        if (retry) clearTimeout(retry);
+        if (poll) clearTimeout(poll);
+        poll = undefined;
+        return;
+      }
+      void sync();
+      open();
+    };
     document.addEventListener('visibilitychange', refresh);
     syncCurrent.current = sync;
     setConnection(enabled ? 'connecting' : 'closed');
