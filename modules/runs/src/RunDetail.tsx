@@ -3,7 +3,7 @@ import { Link as RouterLink, useNavigate, useParams } from 'react-router-dom';
 import { AgentTrace, ErrorState, GlassButton, KeyValue, LoadingState, LogView, PageHeader, RunStatusChip, Section, StatusChip, VisualEvidenceDetails, VmTerminal, formatTime, shortSha, terminalFromRunLogs } from '@prq/ui';
 import { api, useAction, useApi, useTz } from '@prq/api';
 import { useTranslations } from '@prq/i18n';
-import { useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { TrialInputs } from './runbox/TrialInputs';
 import { RetryDecisionCard } from './runbox/RetryDecisionCard';
 
@@ -101,8 +101,31 @@ export function RunDetail() {
 function RunTerminal({ id, live }: { id: string; live: boolean }) {
   const t = useTranslations('ui.terminal');
   const tz = useTz();
-  const q = useApi<any>(`/v1/runs/${id}/logs`, { refetchInterval: live ? 2000 : false });
-  const lines = terminalFromRunLogs(q.data?.lines ?? []);
+  // The first read takes what is there; later reads ask only for lines after the last one, so a long run is not sent again.
+  const [rows, setRows] = useState<any[]>([]);
+  const last = useRef(0);
+  useEffect(() => { setRows([]); last.current = 0; }, [id]);
+  useEffect(() => {
+    let stop = false;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const read = async () => {
+      if (!document.hidden) {
+        try {
+          let batch: any[];
+          do {
+            const data = await api.get<any>(`/v1/runs/${id}/logs?after=${last.current}`);
+            if (stop) return;
+            batch = data.lines ?? [];
+            if (batch.length) { last.current = batch[batch.length - 1].id; setRows((prev) => [...prev, ...batch]); }
+          } while (batch.length === 2000);
+        } catch { /* Try again on the next tick. */ }
+      }
+      if (!stop && live) timer = setTimeout(read, 2000);
+    };
+    void read();
+    return () => { stop = true; if (timer) clearTimeout(timer); };
+  }, [id, live]);
+  const lines = useMemo(() => terminalFromRunLogs(rows), [rows]);
   if (!lines.length) return null;
   return <Section title={t('tab')}><VmTerminal lines={lines} live={live} timeZone={tz} height={480} /></Section>;
 }
