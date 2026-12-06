@@ -1,173 +1,207 @@
-import { Box, Chip, IconButton, InputBase, Stack, Tooltip, Typography } from '@mui/material';
+import { Box, Chip, IconButton, InputBase, MenuItem, Select, Stack, Tooltip, Typography } from '@mui/material';
 import ContentCopy from '@mui/icons-material/ContentCopy';
-import { Fragment, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import Search from '@mui/icons-material/Search';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import type { RunboxEvent } from '@prq/api';
 import { useTranslations } from '@prq/i18n';
+import { AgentAvatar, useAgents } from './agent-avatar';
+import { agentIdentities, type AgentRoleId } from './agent-identities';
 
-/** One line of the VM terminal: an agent step (kind agent.*), an output line or a system message. */
+type Category = 'chat' | 'commands' | 'output';
+type Level = 'info' | 'warn' | 'error' | 'debug';
+
 export interface TerminalLine {
   id: string | number;
   at?: string;
+  version?: string;
   kind: string;
   source?: string;
   stream?: string;
+  level?: string;
   text?: string;
   data?: any;
+  role?: AgentRoleId;
 }
 
-/** Fixed terminal colours: the terminal stays dark in both themes, like a real one. */
-const C = {
-  bg: '#0d1117', border: '#30363d', text: '#e6edf3', dim: '#8b949e', time: '#6e7681',
-  command: '#3fb950', ok: '#3fb950', error: '#ff7b72', warn: '#f0883e', restart: '#58a6ff', agent: '#d2a8ff', system: '#79c0ff',
-  secretBg: '#5a4500', secret: '#f2cc60',
-};
+const environmentMessages = ['env.setup', 'env.profile', 'env.diagnosing', 'env.repaired', 'env.code_error'];
 
-const AGENT_OUTPUT = 'agent';
-const clock = (at: string, timeZone?: string) => new Intl.DateTimeFormat('en-GB', { timeZone: timeZone || undefined, hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false }).format(new Date(at));
-const COLLAPSE_AFTER = 30;
+type RunLog = { id: number; createdAt: string; source: string; scenario?: string; level: string; text: string };
 
-/** Lines from a verification run's logs (GET /v1/runs/:id/logs). */
-export function terminalFromRunLogs(lines: any[]): TerminalLine[] {
-  return lines.map((l): TerminalLine => {
+export function terminalFromRunLogs(lines: RunLog[], version?: string): TerminalLine[] {
+  return lines.map(l => {
+    const base = { id: l.id, at: l.createdAt, level: l.level, version };
     if (l.source === 'agent') {
-      let data: any = {};
-      try { data = JSON.parse(l.text); } catch { data = { message: l.text }; }
-      return { id: l.id, at: l.createdAt, kind: l.scenario, data };
+      let data;
+      try { data = JSON.parse(l.text); } catch { /* Older rows may be plain text. */ }
+      return data && typeof data === 'object' && l.scenario?.startsWith('agent.')
+        ? { ...base, kind: l.scenario, role: 'runbox_env', data }
+        : { ...base, kind: 'chat', role: 'runbox_env', text: l.text };
     }
-    if (l.source === 'system') return { id: l.id, at: l.createdAt, kind: 'system', text: l.text, data: { type: l.scenario, level: l.level } };
-    return { id: l.id, at: l.createdAt, kind: 'output', source: l.scenario || l.source, stream: l.source, text: l.text };
+    if (l.source === 'system' && l.scenario && environmentMessages.includes(l.scenario))
+      return { ...base, kind: 'chat', role: 'runbox_env', text: l.text };
+    return { ...base, kind: l.source === 'system' ? 'system' : 'output', source: l.source, stream: l.source, text: l.text, data: { scenario: l.scenario } };
   });
 }
 
-/** Lines from a Runbox session's events (environment channel). */
-export function terminalFromRunboxEvents(events: any[]): TerminalLine[] {
+export function terminalFromRunboxEvents(events: RunboxEvent[]): TerminalLine[] {
   return events.flatMap((e): TerminalLine[] => {
-    if (e.channel !== 'env') return [];
-    if (e.type === 'env.output') return [{ id: e.seq, at: e.createdAt, kind: 'output', source: e.payload.source, stream: e.payload.stream, text: e.payload.text }];
-    if (e.type.startsWith('agent.')) return [{ id: e.seq, at: e.createdAt, kind: e.type, data: e.payload }];
-    if (e.type.startsWith('env.')) return [{ id: e.seq, at: e.createdAt, kind: 'system', text: e.payload.message ?? e.type, data: { type: e.type } }];
+    const p = e.payload ?? {};
+    const base = { id: e.seq, at: e.createdAt, version: `v${e.version}` };
+    if (e.type === 'env.output' || e.type === 'terminal.output')
+      return [{ ...base, kind: 'output', source: p.source ?? 'terminal', stream: p.stream, text: p.text }];
+    if (e.type === 'terminal.command' || e.type === 'terminal.exit' || e.type === 'http.exchange')
+      return [{ ...base, kind: e.type, source: e.type === 'http.exchange' ? 'http' : 'terminal', data: p }];
+    if (e.type === 'log') return [{ ...base, kind: 'output', source: p.source, level: p.level, text: p.text, data: { scenario: p.scenario } }];
+    if (e.channel === 'env' && e.type.startsWith('agent.')) return [{ ...base, kind: e.type, role: 'runbox_env', data: p }];
+    if (e.channel === 'env' && e.type.startsWith('env.')) {
+      const role = environmentMessages.includes(e.type) ? 'runbox_env' : undefined;
+      const level = ['env.failed', 'env.code_error', 'env.unresolved'].includes(e.type) ? 'error' : e.type === 'env.repaired' ? 'warn' : 'info';
+      return [{ ...base, kind: role ? 'chat' : 'system', role, level, text: p.message ?? e.type }];
+    }
+    if (e.channel === 'activity') return [{ ...base, kind: 'activity', source: 'activity', level: p.status === 'failed' ? 'error' : 'info', data: p }];
     return [];
   });
 }
 
-/** Shows "[ẩn]" (a masked secret) highlighted, so it is clear something was hidden there. */
-function Masked({ text }: { text: string }) {
-  const parts = text.split('[ẩn]');
-  return <>{parts.map((p, i) => <Fragment key={i}>{p}{i < parts.length - 1 && <Box component="span" sx={{ bgcolor: C.secretBg, color: C.secret, px: 0.4, borderRadius: 0.5 }}>[ẩn]</Box>}</Fragment>)}</>;
+const colors = {
+  bg: '#101722', surface: '#171f2d', border: '#303c4e', text: '#e4edf8', muted: '#a1afc3',
+  info: '#9dc9fd', warn: '#f7c675', error: '#ffa198', debug: '#cfafff', success: '#91dbaa',
+};
+
+const categoryOf = (line: TerminalLine): Category => {
+  if (['chat', 'agent.start', 'agent.note', 'agent.done'].includes(line.kind)) return 'chat';
+  if (line.kind !== 'output' && line.kind !== 'system') return 'commands';
+  return 'output';
+};
+
+function levelOf(line: TerminalLine): Level {
+  const d = line.data ?? {};
+  if ((typeof d.exitCode === 'number' && d.exitCode !== 0) || d.timedOut ||
+    (line.kind === 'agent.browse_result' && d.ready === false) ||
+    (line.kind === 'agent.restart_result' && d.ok === false) ||
+    (d.status ?? d.response?.status) >= 400) return 'error';
+  if (line.level === 'error' || line.level === 'debug' || line.level === 'warn') return line.level;
+  return line.stream === 'stderr' ? 'warn' : 'info';
 }
 
-type Filter = 'all' | 'agent' | 'errors';
-type Block = { head: TerminalLine; output: TerminalLine[]; exit?: TerminalLine };
+// Highlights the original substrings without parsing or rewriting the log.
+function LogText({ text, command = false }: { text: string; command?: boolean }) {
+  const tokens = command
+    ? /(\[ẩn\]|"(?:\\.|[^"\\])*"|'[^']*'|--?[\w-]+\b|(?:^|\s)[A-Za-z_][\w]*(?==)|\$\{[^}]+\}|\$[\w]+|&&|\|\||[|;<>])/g
+    : /(\[ẩn\]|"(?:\\.|[^"\\])*"(?=\s*:)|\b[\w.-]+(?==)|\b(?:ERROR|WARN(?:ING)?|DEBUG|INFO|TRACE|FATAL)\b)/gi;
+  return <>{text.split(tokens).map((part, index) => {
+    if (index % 2 === 0) return part;
+    const color = part === '[ẩn]' ? colors.warn
+      : /^(error|fatal)$/i.test(part) ? colors.error : /^warn(ing)?$/i.test(part) ? colors.warn
+        : part.startsWith('-') ? colors.debug : command && /^['"]/.test(part) ? colors.success : colors.info;
+    return <Box key={index} component="span" sx={{ color, fontWeight: 600, bgcolor: part === '[ẩn]' ? '#453822' : undefined }}>{part}</Box>;
+  })}</>;
+}
 
-/**
- * What the environment agent does in the run's VM, as a terminal: each command it runs with its output as it comes and how it
- * ended, each call it makes to the app, each restart it tries, with the app's own install, build and start output dimmed
- * around it. Read only; test secrets arrive already masked.
- */
-export function VmTerminal({ lines, live, height = 520, timeZone }: { lines: TerminalLine[]; live?: boolean; height?: number; timeZone?: string }) {
+const clock = (at?: string, timeZone?: string) => at ? new Date(at).toLocaleTimeString('en-GB', { timeZone, hour12: false }) : '';
+const normalize = (text: string) => text.toLowerCase().normalize('NFD').replace(/\p{M}/gu, '').replace(/đ/g, 'd');
+
+export function VmTerminal({ lines, live, height = 540, timeZone }: { lines: TerminalLine[]; live?: boolean; height?: number; timeZone?: string }) {
   const t = useTranslations('ui.terminal');
-  const [filter, setFilter] = useState<Filter>('all');
+  const agents = useAgents().data;
+  const [category, setCategory] = useState<Category | 'all'>('all');
+  const [level, setLevel] = useState<Level | 'all'>('all');
+  const [source, setSource] = useState('');
   const [query, setQuery] = useState('');
-  const [open, setOpen] = useState<Record<string, boolean>>({});
-  const box = useRef<HTMLDivElement>(null);
-  const stick = useRef(true);
+  const scroll = useRef<HTMLDivElement>(null);
+  const following = useRef(true);
+  const entries = useMemo(() => lines.map(line => {
+    const profile = agents?.find(a => a.role === line.role);
+    const name = profile?.name ?? (line.role ? agentIdentities[line.role].name : undefined);
+    return { line, name, avatar: profile?.avatar ?? line.role, category: categoryOf(line), level: levelOf(line),
+      search: normalize([line.text, line.source, line.stream, line.kind, line.version, name, JSON.stringify(line.data ?? '')].join(' ')) };
+  }), [agents, lines]);
+  const needle = normalize(query.trim());
+  const sources = [...new Set(entries.flatMap(({ line }) => [line.source, line.stream].filter((value): value is string => Boolean(value))))].sort();
+  const shown = entries.filter(e => (category === 'all' || category === e.category) && (level === 'all' || level === e.level) &&
+    (!source || e.line.source === source || e.line.stream === source) && e.search.includes(needle));
 
-  // Commands own the output lines that follow them until they exit; everything else is a block of its own.
-  const blocks = useMemo(() => {
-    const out: Block[] = [];
-    const running = new Map<number, Block>();
-    let current: Block | undefined;
-    for (const l of lines) {
-      if (l.kind === 'agent.command') { current = { head: l, output: [] }; running.set(l.data?.id, current); out.push(current); continue; }
-      if (l.kind === 'agent.exit') { const b = running.get(l.data?.id); if (b) { b.exit = l; running.delete(l.data?.id); if (b === current) current = undefined; continue; } }
-      if (l.kind === 'output' && l.source === AGENT_OUTPUT && current) { current.output.push(l); continue; }
-      out.push({ head: l, output: [] });
-    }
-    return out;
-  }, [lines]);
+  useEffect(() => {
+    if (live && following.current && scroll.current) scroll.current.scrollTop = scroll.current.scrollHeight;
+  }, [lines, live]);
+  useEffect(() => {
+    if (scroll.current) scroll.current.scrollTop = 0;
+  }, [category, level, needle, source]);
 
-  const isError = (b: Block) => b.head.stream === 'stderr' || (b.exit && b.exit.data?.exitCode !== 0) || b.head.kind === 'agent.restart_result' && !b.head.data?.ok || b.head.kind === 'agent.browse_result' && !b.head.data?.ready ||
-    b.head.kind === 'agent.request' && b.head.data?.status >= 400 || b.head.kind === 'system' && /failed|error|unresolved/.test(b.head.data?.type ?? '') || b.output.some(o => o.stream === 'stderr');
-  const isAgent = (b: Block) => b.head.kind.startsWith('agent.');
-  const text = (b: Block) => [b.head.text, b.head.data && JSON.stringify(b.head.data), ...b.output.map(o => o.text)].join('\n').toLowerCase();
-  const shown = blocks.filter(b => (filter === 'all' || (filter === 'agent' ? isAgent(b) : isError(b))) && (!query || text(b).includes(query.toLowerCase())));
-
-  useEffect(() => { if (stick.current && box.current) box.current.scrollTop = box.current.scrollHeight; }, [shown.length, lines.length]);
-
-  const time = (l: TerminalLine) => <Box component="span" sx={{ color: C.time, mr: 1.25, userSelect: 'none', flexShrink: 0 }}>{l.at ? clock(l.at, timeZone) : ''}</Box>;
-  const row = (l: TerminalLine, body: ReactNode, extra?: ReactNode) => (
-    <Box key={l.id} sx={{ display: 'flex', alignItems: 'flex-start', '&:hover .copy': { opacity: 1 } }} data-kind={l.kind}>{time(l)}<Box sx={{ flex: 1, minWidth: 0, whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>{body}</Box>{extra}</Box>
-  );
-  const outLine = (o: TerminalLine) => (
-    <Box key={o.id} sx={{ pl: 7.5, whiteSpace: 'pre-wrap', overflowWrap: 'anywhere', color: o.stream === 'stderr' ? C.error : C.text }} data-kind="agent-output"><Masked text={o.text ?? ''} /></Box>
-  );
-  const patchText = (p: any) => p && typeof p === 'object' ? Object.entries(p).map(([k, v]) => `${k} = ${typeof v === 'string' ? `"${v}"` : JSON.stringify(v)}`).join(', ') : '';
-
-  function render(b: Block) {
-    const l = b.head, d = l.data ?? {};
-    switch (l.kind) {
-      case 'agent.start': return row(l, <Box component="span" sx={{ color: C.agent, fontWeight: 700 }}>● <Masked text={`${d.message ?? ''}${d.error ? ` · ${d.error}` : ''}`} /></Box>);
-      case 'agent.done': return row(l, <Box component="span" sx={{ color: C.agent, fontWeight: 700 }}>● {t('done', { kind: t.has(`kind.${d.kind}` as any) ? t(`kind.${d.kind}` as any) : d.kind ?? '' })}: <Masked text={d.summary ?? ''} />{d.explanation && <Box component="span" sx={{ color: C.dim, fontWeight: 400, display: 'block' }}><Masked text={d.explanation} /></Box>}</Box>);
-      case 'agent.note': return row(l, <Box component="span" sx={{ color: C.dim, fontStyle: 'italic' }}><Masked text={d.message ?? ''} /></Box>);
-      case 'agent.request': {
-        const bad = d.status >= 400;
-        return row(l, <Box component="span" sx={{ color: bad ? C.warn : C.ok }}>⇢ {d.method} <Masked text={d.path ?? ''} />  →  {d.status} <Box component="span" sx={{ color: C.dim }}>({d.ms} ms)</Box></Box>);
-      }
-      case 'agent.restart': return row(l, <Box component="span" sx={{ color: C.restart }}>↻ {t('restart')} <Masked text={patchText(d.patch)} /></Box>);
-      case 'agent.restart_result': return row(l, d.ok
-        ? <Box component="span" sx={{ color: C.ok }}>✓ {t('ready')}</Box>
-        : <Box component="span" sx={{ color: C.error }}>✗ {t('notReady', { step: d.step ?? '' })}: <Masked text={d.message ?? ''} /></Box>);
-      case 'agent.browse': return row(l, <Box component="span" sx={{ color: C.system }}>◉ {t('browse')} <Masked text={d.route ?? ''} /> <Box component="span" sx={{ color: C.dim }}>{Array.isArray(d.viewport) ? d.viewport.join('×') : ''}</Box></Box>);
-      case 'agent.browse_result': return row(l, <Box component="span" sx={{ color: d.ready ? C.ok : C.error }}>
-        {d.ready ? `✓ ${t('pageReady')}` : `✗ ${t('pageNotReady')}`}{d.reason ? <> · <Masked text={d.reason} /></> : null}{d.errors > 0 ? ` · ${t('pageErrors', { count: d.errors })}` : ''}
-        {Array.isArray(d.problems) && d.problems.map((p: string, i: number) => <Box key={i} component="span" sx={{ display: 'block', color: C.warn, pl: 2 }}>⚠ <Masked text={p} /></Box>)}
-        {d.text ? <Box component="span" sx={{ display: 'block', color: C.dim, pl: 2 }}>“<Masked text={d.text} />”</Box> : null}
-      </Box>);
-      case 'agent.mocks': return row(l, <Box component="span" sx={{ color: C.restart }}>⇄ {t('mocks', { total: d.total ?? 0 })}{Array.isArray(d.paths) && d.paths.length > 0 ? <>: <Masked text={d.paths.join(', ')} /></> : null}
-        {d.reason ? <Box component="span" sx={{ display: 'block', color: C.dim, pl: 2 }}>{t('because')} <Masked text={d.reason} /></Box> : null}</Box>);
-      case 'agent.command': {
-        const key = String(l.id);
-        const many = b.output.length > COLLAPSE_AFTER;
-        const expanded = open[key] ?? !many;
-        const visible = expanded ? b.output : b.output.slice(-8);
-        const e = b.exit?.data;
-        return (
-          <Box key={key} data-kind="agent.command">
-            {row(l, <Box component="span" sx={{ color: C.command, fontWeight: 700 }}>$ <Masked text={d.command ?? ''} />{d.registry && <Box component="span" sx={{ color: C.dim, fontWeight: 400 }}>  ({t('registry')})</Box>}</Box>,
-              <Tooltip title={t('copy')}><IconButton className="copy" size="small" aria-label={t('copy')} sx={{ opacity: 0, color: C.dim, p: 0.25 }} onClick={() => navigator.clipboard?.writeText(d.command ?? '')}><ContentCopy sx={{ fontSize: 14 }} /></IconButton></Tooltip>)}
-            {many && !expanded && <Box component="button" type="button" onClick={() => setOpen({ ...open, [key]: true })} sx={{ ml: 7.5, color: C.restart, bgcolor: 'transparent', border: 0, p: 0, cursor: 'pointer', font: 'inherit' }}>{t('more', { count: b.output.length - visible.length })}</Box>}
-            {visible.map(outLine)}
-            {many && expanded && <Box component="button" type="button" onClick={() => setOpen({ ...open, [key]: false })} sx={{ ml: 7.5, color: C.restart, bgcolor: 'transparent', border: 0, p: 0, cursor: 'pointer', font: 'inherit' }}>{t('less')}</Box>}
-            <Box sx={{ pl: 7.5, color: !e ? '#e3b341' : e.exitCode === 0 ? C.ok : C.error }}>
-              {!e ? `… ${t('running')}` : e.timedOut ? `⏱ ${t('timedOut', { ms: e.ms })}` : e.exitCode === 0 ? `✓ exit 0 · ${e.ms} ms` : `✗ exit ${e.exitCode} · ${e.ms} ms`}
-            </Box>
-          </Box>
-        );
-      }
-      case 'system': return row(l, <Box component="span" sx={{ color: /failed|error|unresolved/.test(d.type ?? '') ? C.error : C.system }}>› <Masked text={l.text ?? ''} /></Box>);
-      case 'output': {
-        if (l.source === AGENT_OUTPUT) return row(l, <Box component="span" sx={{ color: l.stream === 'stderr' ? C.error : C.text }}><Masked text={l.text ?? ''} /></Box>);
-        return row(l, <Box component="span" sx={{ color: l.stream === 'stderr' ? '#c69026' : C.dim }}>[{l.source}] <Masked text={l.text ?? ''} /></Box>);
-      }
-      default: return row(l, <Box component="span" sx={{ color: C.dim }}>{l.kind} {l.text ?? ''}</Box>);
+  function content(line: TerminalLine) {
+    const d = line.data ?? {};
+    switch (line.kind) {
+      case 'chat': case 'output': case 'system': return line.text ?? '';
+      case 'agent.start': case 'agent.note': return [d.message, d.error].filter(Boolean).join('\n');
+      case 'agent.done': return [d.summary, d.explanation].filter(Boolean).join('\n');
+      case 'agent.command': case 'terminal.command': return d.command ?? '';
+      case 'agent.exit': case 'terminal.exit': return d.timedOut ? t('timedOut', { ms: d.ms ?? d.durationMs }) : t('exit', { code: d.exitCode, ms: d.ms ?? d.durationMs });
+      case 'agent.request': return `${d.method} ${d.path} → ${d.status} (${d.ms} ms)`;
+      case 'http.exchange': return `${d.request?.method ?? ''} ${d.request?.path ?? ''} → ${d.response?.status ?? ''} (${d.response?.timeMs ?? 0} ms)`;
+      case 'agent.restart': return `${t('restart')} ${Object.entries(d.patch ?? {}).map(([k, v]) => `${k}=${JSON.stringify(v)}`).join(' ')}`;
+      case 'agent.restart_result': return d.ok ? t('ready') : `${t('notReady', { step: d.step ?? '' })} · ${d.message ?? ''}`;
+      case 'agent.browse': return `${t('browse')} ${d.route ?? ''} ${d.viewport?.join('×') ?? ''}`.trimEnd();
+      case 'agent.browse_result': return [t(d.ready ? 'pageReady' : 'pageNotReady'), d.reason, d.errors > 0 ? t('pageErrors', { count: d.errors }) : '', ...(d.problems ?? []), d.text].filter(Boolean).join('\n');
+      case 'agent.mocks': return [t('mocks', { total: d.total ?? 0 }), d.paths?.join(', '), d.reason].filter(Boolean).join('\n');
+      default: return [line.text ?? line.kind, d.tool ?? d.name ?? d.title ?? d.path, d.status, d.message].filter(Boolean).join(' · ');
     }
   }
 
-  const filters: Filter[] = ['all', 'agent', 'errors'];
   return (
-    <Box data-testid="vm-terminal" sx={{ bgcolor: C.bg, border: `1px solid ${C.border}`, borderRadius: 1.5, overflow: 'hidden' }}>
-      <Stack direction="row" spacing={1} alignItems="center" useFlexGap flexWrap="wrap" sx={{ px: 1.25, py: 0.75, borderBottom: `1px solid ${C.border}` }}>
-        <Stack direction="row" spacing={0.6} sx={{ mr: 1 }} aria-hidden="true">{['#ff5f56', '#ffbd2e', '#27c93f'].map(c => <Box key={c} sx={{ width: 10, height: 10, borderRadius: '50%', bgcolor: c }} />)}</Stack>
-        <Typography variant="caption" sx={{ color: C.dim, fontFamily: 'monospace', flex: 1, minWidth: 120 }}>{t('title')}{live && <Box component="span" sx={{ color: C.ok, ml: 1 }}>● {t('live')}</Box>}</Typography>
-        {filters.map(f => <Chip key={f} size="small" label={t(`filter.${f}`)} onClick={() => setFilter(f)} data-testid={`terminal-filter-${f}`}
-          sx={{ height: 22, fontSize: 12, color: filter === f ? C.bg : C.dim, bgcolor: filter === f ? C.text : 'transparent', border: `1px solid ${C.border}`, '&:hover': { bgcolor: filter === f ? C.text : '#21262d' } }} />)}
+    <Box data-testid="vm-terminal" sx={{ bgcolor: colors.bg, border: `1px solid ${colors.border}`, borderRadius: 1, minWidth: 0, color: colors.text }}>
+      <Stack direction="row" alignItems="center" gap={0.75} useFlexGap flexWrap="wrap" sx={{ p: 1, borderBottom: `1px solid ${colors.border}` }}>
+        {(['all', 'chat', 'commands', 'output'] as const).map(f => <Chip key={f} size="small" label={t(`filter.${f}`)} onClick={() => setCategory(f)}
+          aria-pressed={category === f} data-testid={`terminal-filter-${f}`}
+          sx={{ height: 25, color: category === f ? colors.bg : colors.muted, bgcolor: category === f ? colors.info : colors.surface,
+            '&:hover, &:focus-visible': { bgcolor: category === f ? colors.info : colors.border } }} />)}
+        <Select size="small" value={level} onChange={e => setLevel(e.target.value as Level | 'all')} inputProps={{ 'aria-label': t('level') }}
+          sx={{ color: colors.text, fontSize: 12, height: 27, '& fieldset': { borderColor: colors.border }, '& svg': { color: colors.muted } }}>
+          {(['all', 'error', 'warn', 'info', 'debug'] as const).map(v => <MenuItem key={v} value={v}>{t(`severity.${v}`)}</MenuItem>)}
+        </Select>
+        {sources.length > 1 && <Select size="small" value={source} displayEmpty onChange={e => setSource(e.target.value)} inputProps={{ 'aria-label': t('source') }}
+          sx={{ color: colors.text, fontSize: 12, height: 27, '& fieldset': { borderColor: colors.border }, '& svg': { color: colors.muted } }}>
+          <MenuItem value="">{t('allSources')}</MenuItem>
+          {sources.map(value => <MenuItem key={value} value={value}>{value}</MenuItem>)}
+        </Select>}
         <InputBase value={query} onChange={e => setQuery(e.target.value)} placeholder={t('search')} inputProps={{ 'aria-label': t('search') }}
-          sx={{ color: C.text, fontSize: 12, fontFamily: 'monospace', border: `1px solid ${C.border}`, borderRadius: 1, px: 1, height: 24, width: { xs: '100%', sm: 180 } }} />
+          startAdornment={<Search sx={{ color: colors.muted, mr: 0.5, fontSize: 17 }} />}
+          sx={{ color: colors.text, fontSize: 12, border: `1px solid ${colors.border}`, borderRadius: 1, px: 0.75, height: 27, flexGrow: 1, minWidth: 130 }} />
+        {live && <Typography variant="caption" sx={{ color: colors.success }}>● {t('live')}</Typography>}
       </Stack>
-      <Box ref={box} onScroll={e => { const el = e.currentTarget; stick.current = el.scrollHeight - el.scrollTop - el.clientHeight < 40; }}
-        sx={{ height, overflow: 'auto', p: 1.25, fontFamily: '"JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace', fontSize: 12.5, lineHeight: 1.55, color: C.text }}>
-        {shown.length === 0
-          ? <Typography sx={{ color: C.dim, fontFamily: 'inherit', fontSize: 'inherit' }}>{lines.length === 0 ? t('empty') : t('noMatch')}</Typography>
-          : shown.map(b => <Fragment key={b.head.id}>{render(b)}</Fragment>)}
+      <Box ref={scroll} role="log" aria-label={t('title')} onScroll={e => {
+        const el = e.currentTarget;
+        following.current = el.scrollHeight - el.scrollTop - el.clientHeight < 40;
+      }} sx={{ maxHeight: height, minHeight: 90, overflowY: 'auto', fontFamily: '"Roboto Mono", ui-monospace, monospace', fontSize: 12, lineHeight: 1.55 }}>
+        {shown.length === 0 && <Box sx={{ p: 1.25, color: colors.muted }}>{lines.length ? t('noMatch') : t('empty')}</Box>}
+        {shown.map(({ line, name, avatar, level: severity, category: type }) => {
+          const text = content(line);
+          const shell = line.kind === 'agent.command' || line.kind === 'terminal.command';
+          return <Box key={line.id} data-kind={line.kind} data-category={type} data-level={severity}
+            sx={{ display: 'flex', flexWrap: 'wrap', alignItems: 'baseline', columnGap: 1, px: 1, py: 0.45, '& + &': { borderTop: `1px solid ${colors.surface}` } }}>
+            <Box component="span" sx={{ color: colors.muted, minWidth: '8ch' }}>{clock(line.at, timeZone)}</Box>
+            <Stack direction="row" gap={0.75} alignItems="center" useFlexGap flexWrap="wrap" sx={{ minWidth: 0, maxWidth: '100%', fontSize: 11 }}>
+              {type !== 'chat' && <Box component="span" sx={{ color: colors[severity], textTransform: 'uppercase', fontWeight: 700 }}>{line.stream ?? severity}{line.stream && line.stream !== severity && severity !== 'info' ? ` · ${severity}` : ''}</Box>}
+              {line.source && line.source !== line.stream && <Box component="span" sx={{ color: colors.muted, overflowWrap: 'anywhere' }}>{line.source}</Box>}
+              {line.version && <Box component="span" sx={{ color: colors.muted, overflowWrap: 'anywhere' }}>{line.version}</Box>}
+            </Stack>
+            {type === 'chat' ? (
+              <Box sx={{ display: 'flex', alignItems: 'flex-start', gap: 0.75, minWidth: 0, flex: '1 1 200px', my: 0.15 }}>
+                {name && <AgentAvatar avatar={avatar} name={name} size={18} />}
+                <Box sx={{ minWidth: 0, bgcolor: colors.surface, borderRadius: 1.5, px: 0.9, py: 0.3, fontFamily: 'Roboto, sans-serif', whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>
+                  {(name || line.data?.author) && <Box component="span" sx={{ color: severity === 'error' ? colors.error : colors.debug, fontWeight: 700, mr: 0.75 }}>{name ?? line.data.author}</Box>}
+                  <LogText text={text} />
+                </Box>
+              </Box>
+            ) : (
+              <Box sx={{ display: 'flex', alignItems: 'flex-start', flex: '1 1 200px', gap: 0.75, minWidth: 0 }}>
+                <Box component="span" sx={{ flex: 1, minWidth: 0, whiteSpace: 'pre-wrap', overflowWrap: 'anywhere', color: shell ? colors.success : severity === 'info' ? colors.text : colors[severity] }}>
+                  {shell && '$ '}{line.data?.scenario && <Box component="span" sx={{ color: colors.info }}>[{line.data.scenario}] </Box>}<LogText text={text} command={shell} />
+                </Box>
+                {shell && <Tooltip title={t('copy')}><IconButton size="small" aria-label={t('copy')} sx={{ color: colors.muted, p: 0.25 }} onClick={() => void navigator.clipboard?.writeText(text).catch(() => {})}><ContentCopy sx={{ fontSize: 13 }} /></IconButton></Tooltip>}
+              </Box>
+            )}
+          </Box>;
+        })}
       </Box>
     </Box>
   );

@@ -1,7 +1,7 @@
 import { Alert, Box, Button, Dialog, DialogActions, DialogContent, DialogTitle, Stack, Typography } from '@mui/material';
 import { Link as RouterLink, useNavigate, useParams } from 'react-router-dom';
-import { AgentTrace, ErrorState, GlassButton, KeyValue, LoadingState, LogView, PageHeader, RunStatusChip, Section, StatusChip, VisualEvidenceDetails, VmTerminal, formatTime, shortSha, terminalFromRunLogs } from '@prq/ui';
-import { api, useAction, useApi, useTz } from '@prq/api';
+import { AgentTrace, ErrorState, GlassButton, KeyValue, LoadingState, PageHeader, RunStatusChip, Section, StatusChip, VisualEvidenceDetails, VmTerminal, formatTime, shortSha, terminalFromRunLogs } from '@prq/ui';
+import { api, ApiError, useAction, useApi, useTz } from '@prq/api';
 import { useTranslations } from '@prq/i18n';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { TrialInputs } from './runbox/TrialInputs';
@@ -60,7 +60,6 @@ export function RunDetail() {
         <KeyValue items={[[t('trigger'), run.triggeredBy], [t('created'), formatTime(run.createdAt, tz)], [t('startEnd'), `${formatTime(run.startedAt, tz)} → ${formatTime(run.endedAt, tz)}`], [t('runner'), run.runnerId ?? '—'], [t('job'), job ? `${t('jobValue', { status: ts.has(job.status as any) ? ts(job.status as any) : job.status, attempt: job.attempt, max: job.maxAttempts })}${job.waitReason ? ` · ${job.waitReason}` : ''}` : '—']]} />
       </Section>
       <AgentTrace subject={`run:${id}`} pendingRole={running(run.status) ? 'runner' : undefined} />
-      <RunTerminal id={id!} live={running(run.status)} />
       <Section title={t('results')} busy={running(run.status)}>
         {run.results.length === 0 && !running(run.status) && <Typography color="text.secondary">{t('noResults')}</Typography>}
         {run.results.map((r: any) => (
@@ -97,51 +96,63 @@ export function RunDetail() {
   );
 }
 
-/** What ran in the run's VM, as a terminal: refreshed every 2 s while the run is going. Shown once anything ran. */
-function RunTerminal({ id, live }: { id: string; live: boolean }) {
-  const t = useTranslations('ui.terminal');
-  const tz = useTz();
-  // The first read takes what is there; later reads ask only for lines after the last one, so a long run is not sent again.
-  const [rows, setRows] = useState<any[]>([]);
-  const last = useRef(0);
-  useEffect(() => { setRows([]); last.current = 0; }, [id]);
-  useEffect(() => {
-    let stop = false;
-    let timer: ReturnType<typeof setTimeout> | undefined;
-    const read = async () => {
-      if (!document.hidden) {
-        try {
-          let batch: any[];
-          do {
-            const data = await api.get<any>(`/v1/runs/${id}/logs?after=${last.current}`);
-            if (stop) return;
-            batch = data.lines ?? [];
-            if (batch.length) { last.current = batch[batch.length - 1].id; setRows((prev) => [...prev, ...batch]); }
-          } while (batch.length === 2000);
-        } catch { /* Try again on the next tick. */ }
-      }
-      if (!stop && live) timer = setTimeout(read, 2000);
-    };
-    void read();
-    return () => { stop = true; if (timer) clearTimeout(timer); };
-  }, [id, live]);
-  const lines = useMemo(() => terminalFromRunLogs(rows), [rows]);
-  if (!lines.length) return null;
-  return <Section title={t('tab')}><VmTerminal lines={lines} live={live} timeZone={tz} height={480} /></Section>;
-}
-
-/** RUN-04 · /runs/:id/logs — Browser, stdout, stderr and HTTP separated; jump to errors, warnings, leftover debug logs. */
+/** RUN-04 · /runs/:id/logs — One chronological stream, fetching later pages by cursor. */
 export function RunLogs() {
   const { id } = useParams();
   const t = useTranslations('runs.detail');
-  const q = useApi<any>(`/v1/runs/${id}/logs`);
+  const q = useApi<any>(`/v1/runs/${id}`, { refetchInterval: query => running((query.state.data as any)?.run?.status) ? 2000 : false });
   if (q.isLoading) return <LoadingState />;
   if (q.error) return <ErrorState error={q.error} />;
+  const { run } = q.data;
   return (
     <>
-      <PageHeader code="RUN-04" title={t('logs')} subtitle={t('version', { version: q.data.versionLabel })} actions={<GlassButton component={RouterLink as any} to={`/runs/${id}`}>{t('back')}</GlassButton>} />
-      <AgentTrace subject={`run:${id}`} defaultOpen />
-      <Section><LogView lines={q.data.lines.map((l: any) => ({ ...l, version: q.data.versionLabel }))} height={560} /></Section>
+      <PageHeader code="RUN-04" title={t('logs')} subtitle={t('version', { version: run.versionLabel })} actions={<GlassButton component={RouterLink as any} to={`/runs/${id}`}>{t('back')}</GlassButton>} />
+      <RunTerminal key={id} id={id!} live={running(run.status)} version={run.versionLabel} />
+      <AgentTrace subject={`run:${id}`} />
     </>
   );
+}
+
+function RunTerminal({ id, live, version }: { id: string; live: boolean; version: string }) {
+  type Row = Parameters<typeof terminalFromRunLogs>[0][number];
+  const tz = useTz();
+  const [rows, setRows] = useState<Row[]>([]);
+  const cursor = useRef(0);
+  const [error, setError] = useState<ApiError | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [retry, setRetry] = useState(0);
+  useEffect(() => {
+    let stopped = false;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const read = async () => {
+      try {
+        let batch: Row[];
+        do {
+          const data = await api.get<{ lines: Row[] }>(`/v1/runs/${id}/logs?after=${cursor.current}`);
+          if (stopped) return;
+          batch = data.lines;
+          if (!batch.length) break;
+          const fresh = batch;
+          cursor.current = fresh[fresh.length - 1].id;
+          setRows(prev => [...prev, ...fresh]);
+        } while (batch.length === 2000);
+        setError(null);
+      } catch (err) {
+        if (!stopped) setError(err as ApiError);
+      } finally {
+        if (!stopped) {
+          setLoading(false);
+          if (live) timer = setTimeout(read, 2000);
+        }
+      }
+    };
+    void read();
+    return () => { stopped = true; clearTimeout(timer); };
+  }, [id, live, retry]);
+  const lines = useMemo(() => terminalFromRunLogs(rows, version), [rows, version]);
+  if (loading && !lines.length) return <LoadingState />;
+  return <>
+    {error && <ErrorState error={error} onRetry={() => setRetry(value => value + 1)} />}
+    <VmTerminal lines={lines} live={live} timeZone={tz} />
+  </>;
 }

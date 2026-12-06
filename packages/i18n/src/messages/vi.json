@@ -264,38 +264,38 @@
       "environment": "Đang dựng môi trường…"
     },
     "terminal": {
-      "title": "Terminal VM · agent môi trường",
+      "title": "Nhật ký thực thi",
       "live": "đang chạy",
       "filter": {
         "all": "Tất cả",
-        "agent": "Lệnh agent",
-        "errors": "Chỉ lỗi"
+        "chat": "Tin nhắn",
+        "commands": "Lệnh và công cụ",
+        "output": "Log server"
       },
-      "search": "Tìm trong terminal",
-      "empty": "Chưa có gì chạy trong VM.",
+      "search": "Tìm trong nhật ký",
+      "empty": "Chưa có nhật ký.",
       "noMatch": "Không có dòng nào khớp.",
       "copy": "Sao chép lệnh",
-      "registry": "được tải thư viện",
-      "more": "Hiện thêm {count} dòng phía trên",
-      "less": "Thu gọn",
-      "running": "đang chạy",
       "timedOut": "hết thời gian · {ms} ms",
       "restart": "Khởi động lại với:",
       "ready": "App đã sẵn sàng",
       "notReady": "Chưa sẵn sàng ở bước {step}",
-      "done": "Kết luận ({kind})",
-      "kind": {
-        "environment": "môi trường",
-        "code": "code của repo",
-        "unknown": "chưa rõ"
-      },
-      "tab": "Terminal VM",
       "browse": "Mở trang",
       "pageReady": "Trang đã hiện nội dung",
       "pageNotReady": "Trang chưa hiện nội dung",
       "pageErrors": "{count} lỗi trang",
       "mocks": "Đổi mock ({total} mock)",
-      "because": "vì"
+      "level": "Mức log",
+      "source": "Nguồn log",
+      "allSources": "Mọi nguồn",
+      "severity": {
+        "all": "Mọi mức",
+        "error": "Lỗi",
+        "warn": "Cảnh báo",
+        "info": "Thông tin",
+        "debug": "Gỡ lỗi"
+      },
+      "exit": "thoát {code} · {ms} ms"
     }
   },
   "shell": {

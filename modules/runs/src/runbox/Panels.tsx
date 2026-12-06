@@ -19,7 +19,7 @@ export function ActivityPanel({ events, onOpenChange }: { events: RunboxEvent[];
           return (
             <Box key={e.seq} sx={{ mb: 0.75 }} data-type={e.type}>
               {e.type.startsWith('guide.') && <AgentIdentity role="runbox_env" size={24} />}
-              {e.type.startsWith('agent.') && <AgentIdentity role="fix_proposer" size={24} />}
+              {e.type.startsWith('agent.') && <AgentIdentity role="fix_proposer" size={18} />}
               <Typography variant="body2"><b>{tlabel(e.createdAt)}</b> · v{e.version} · {t.has(`type.${typeKey(e.type)}` as any) ? t(`type.${typeKey(e.type)}` as any) : e.type}{p.path ? ` · ${p.path}` : ''}{p.files ? ` · ${p.files.join(', ')}` : ''}{p.name ? ` · ${p.name}` : ''}{p.title ? ` · ${p.title}` : ''}</Typography>
               <Stack direction="row" spacing={0.5} alignItems="center">
                 {p.status && <RunStatusChip value={p.status} />}{p.mode && <StatusChip tone="info" label={p.mode === 'hot' ? t('hot') : t('restart')} />}
@@ -67,9 +67,9 @@ export function ChatPanel({ events, onSend, disabled, onOpenChange, sessionLabel
         {messages.map((m) => (
           <Box key={m.id} sx={(t) => ({ border: `1px solid ${t.palette.prq.line}`, borderRadius: 1, p: 1, mb: 1, bgcolor: m.role === 'user' ? 'background.default' : 'background.paper' })}>
             {m.role === 'user' ? <Typography variant="caption" color="text.secondary">{t('you')}</Typography>
-              : <AgentIdentity role="fix_proposer" size={24}>{m.changeId && <Typography variant="caption" color="text.secondary">{t('pending')}</Typography>}</AgentIdentity>}
+              : <AgentIdentity role="fix_proposer" size={18}>{m.changeId && <Typography variant="caption" color="text.secondary">{t('pending')}</Typography>}</AgentIdentity>}
             {m.error && <Typography variant="caption" color="error" sx={{ display: 'block' }}>{t('replyFailed')}</Typography>}
-            {m.role === 'user' || m.error ? <Typography variant="body2" sx={{ whiteSpace: 'pre-wrap' }}>{m.text}</Typography> : <AiContent variant="body2" text={m.text} />}
+            {m.role === 'user' || m.error ? <Typography variant="body2" sx={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>{m.text}</Typography> : <AiContent variant="body2" text={m.text} />}
             {m.changeId && <Stack direction="row" spacing={1} sx={{ mt: 0.75 }}><Button size="small" onClick={() => onOpenChange(m.changeId!)}>{t('viewDiff', { code: m.changeCode ?? '' })}</Button></Stack>}
           </Box>
         ))}
