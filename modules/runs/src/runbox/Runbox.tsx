@@ -3,7 +3,7 @@ import ChevronRight from '@mui/icons-material/ChevronRight';
 import ChevronLeft from '@mui/icons-material/ChevronLeft';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
-import { AgentTrace, DiffView, ErrorState, GlassButton, KeyValue, LoadingState, LogView, RunStatusChip, StatusChip, VisualEvidenceDetails, VmTerminal, terminalFromRunboxEvents, useIsMobile, shortSha, type LogLine } from '@prq/ui';
+import { AgentTrace, DiffView, ErrorState, GlassButton, KeyValue, LoadingState, RunStatusChip, StatusChip, VisualEvidenceDetails, VmTerminal, terminalFromRunboxEvents, useIsMobile, shortSha, type TerminalLine } from '@prq/ui';
 import { api, ApiError, useApi, useRunboxEvents, useTz } from '@prq/api';
 import { useTranslations } from '@prq/i18n';
 import { TrialInputs, type TrialField } from './TrialInputs';
@@ -23,7 +23,8 @@ export function Runbox() {
 
 function RunboxSession({ id }: { id: string | undefined }) {
   const [params, setParams] = useSearchParams();
-  const tab = params.get('tab') ?? 'test';
+  const requestedTab = params.get('tab');
+  const tab = requestedTab === 'vm' ? 'logs' : requestedTab ?? 'test';
   const mobile = useIsMobile();
   const navigate = useNavigate();
   const t = useTranslations('runbox');
@@ -157,7 +158,8 @@ function RunboxSession({ id }: { id: string | undefined }) {
         <Typography variant="h2" component="h1">{t('ended.title', { code: s.code })}</Typography>
         <Typography sx={{ my: 1 }}>{t('ended.body', { reason: t(`ended.reason.${reasonKey}` as any) })}</Typography>
         {error && <ErrorState error={error} />}
-        <Stack direction="row" spacing={1}><GlassButton onClick={reopen}>{t('ended.reopen')}</GlassButton><Button onClick={() => navigate(s.prId ? `/quality/${s.prId}` : `/projects/${s.repoId}`)}>{t(s.prId ? 'ended.backToPr' : 'trial.backToProject')}</Button></Stack>
+        <Stack direction="row" spacing={1}><GlassButton onClick={reopen}>{t('ended.reopen')}</GlassButton><Button onClick={() => navigate(s.prId ? `/quality/${s.prId}` : `/projects/${s.repoId}`)}>{t(s.prId ? 'ended.backToPr' : 'trial.backToProject')}</Button><Button onClick={() => setParams({ tab: 'logs' })}>{t('tab.logs')}</Button></Stack>
+        {tab === 'logs' && <Box sx={{ mt: 1.5 }}><Logs events={events} live={false} /></Box>}
       </Card>
     );
   }
@@ -208,7 +210,7 @@ function RunboxSession({ id }: { id: string | undefined }) {
       {envStatus === 'WaitingDecision' && decision && <RetryDecisionCard key={asked?.seq ?? decision.since} id={id!} decision={decision} />}
       {envStatus === 'WaitingInput' && inputs.length > 0 && <TrialInputs key={requested?.seq} id={id!} fields={inputs} />}
       <Tabs value={tab} onChange={(_, v) => setParams({ tab: v, ...(v === 'test' ? { tool } : {}) })} variant="scrollable" allowScrollButtonsMobile sx={{ mb: 2 }} aria-label={t('tab.label')}>
-        {(['config', 'test', 'data', 'mocks', 'vm', 'logs'] as const).filter(k => !configured || k !== 'data' && k !== 'mocks').map((k) => <Tab key={k} value={k} label={t(`tab.${k}`)} data-testid={`runbox-tab-${k}`} />)}
+        {(['config', 'test', 'data', 'mocks', 'logs'] as const).filter(k => !configured || k !== 'data' && k !== 'mocks').map((k) => <Tab key={k} value={k} label={t(`tab.${k}`)} data-testid={`runbox-tab-${k}`} />)}
       </Tabs>
       <Box sx={{ display: 'flex', gap: 2, alignItems: 'flex-start' }}>
         <Box sx={{ flex: 1, minWidth: 0 }}>
@@ -230,12 +232,11 @@ function RunboxSession({ id }: { id: string | undefined }) {
           {tab === 'mocks' && <TestMock id={id!} changes={changes.data ?? []} scenarios={q.data.scenarios} events={events} openChange={openChange} act={act}
             onUseRequest={(r) => { setPrefill({ ...r }); setParams({ tab: 'test', tool: 'http' }); }} />}
           {tab === 'data' && <MocksTab sessionId={id!} ready={envStatus === 'Ready'} refreshKey={mockVersion} />}
-          {tab === 'vm' && <VmTerminal lines={terminalFromRunboxEvents(events)} live={['Starting', 'Restarting'].includes(envStatus)} height={560} />}
-          {tab === 'logs' && <Logs events={events} />}
-          <AgentTrace subject={`runbox:${id}`} defaultOpen={tab === 'logs'}
+          {tab === 'logs' && <Logs events={events} live={connection === 'open'} />}
+          <AgentTrace subject={`runbox:${id}`}
             pendingRole={['Starting', 'Restarting'].includes(envStatus) ? 'runbox_env' : chatFrom(events).typing ? 'fix_proposer' : undefined} />
           {tab === 'config' && settings && <Config cfg={cfg} s={s} settings={settings} saveSettings={saveSettings} />}
-          {mobile && (
+          {mobile && tab !== 'logs' && (
             <Box sx={{ mt: 2 }}>
               <ToggleButtonGroup size="small" exclusive value={mobilePanel} onChange={(_, v) => setMobilePanel(v)} fullWidth aria-label={t('panels')}>
                 {(['chat', 'activity', 'env'] as const).filter(k => !configured || k !== 'chat').map((k) => <ToggleButton key={k} value={k}>{t(`panel.${k}`)}</ToggleButton>)}
@@ -248,7 +249,7 @@ function RunboxSession({ id }: { id: string | undefined }) {
             </Box>
           )}
         </Box>
-        {!mobile && (
+        {!mobile && tab !== 'logs' && (
           <Box sx={{ width: sideOpen ? 340 : 40, flexShrink: 0, transition: 'width .2s' }}>
             <Button size="small" onClick={() => setSideOpen((o) => !o)} aria-label={sideOpen ? t('collapse') : t('expand')} sx={{ minWidth: 0, mb: 1 }}>{sideOpen ? <ChevronRight /> : <ChevronLeft />}</Button>
             {sideOpen && <>{activityPanel}{envPanel}{chatPanel}</>}
@@ -297,20 +298,19 @@ function TestMock({ id, changes, scenarios, events, openChange, act, onUseReques
   );
 }
 
-function Logs({ events }: { events: any[] }) {
-  const t = useTranslations('runbox.logs');
+function Logs({ events, live }: { events: ReturnType<typeof useRunboxEvents>['events']; live: boolean }) {
   const tz = useTz();
-  const lines: LogLine[] = events.flatMap((e): LogLine[] => (line(e)).map((l) => ({ ...l, createdAt: e.createdAt })));
-  function line(e: any): LogLine[] {
-    if (e.type === 'env.output') return [{ id: e.seq, source: e.payload.stream, level: e.payload.stream === 'stderr' ? 'warn' : 'info', text: `[${e.payload.source}] ${e.payload.text}`, version: `v${e.version}` }];
-    if (e.type === 'log') return [{ id: e.seq, source: e.payload.source, level: e.payload.level, text: e.payload.text, scenario: e.payload.scenario, version: `v${e.version}` }];
-    if (e.type === 'terminal.output') return [{ id: e.seq, source: e.payload.stream, level: e.payload.stream === 'stderr' ? 'warn' : 'info', text: `[terminal] ${e.payload.text}`, version: `v${e.version}` }];
-    if (e.type === 'http.exchange') return [{ id: e.seq, source: 'http', level: e.payload.response.status >= 400 ? 'warn' : 'info', text: `${e.payload.request.method} ${e.payload.request.path} → ${e.payload.response.status} (${e.payload.response.timeMs} ms)`, version: `v${e.version}` }];
-    if (e.channel === 'env' && e.type.startsWith('env.')) return [{ id: e.seq, source: 'system', agentRole: ['env.setup', 'env.profile', 'env.diagnosing', 'env.repaired', 'env.code_error'].includes(e.type) ? 'runbox_env' : undefined, level: ['env.failed', 'env.code_error', 'env.unresolved'].includes(e.type) ? 'error' : e.type === 'env.repaired' ? 'warn' : 'info', text: e.payload.message ?? e.type, version: `v${e.version}` }];
-    if (e.channel === 'activity') return [{ id: e.seq, source: 'activity', agentRole: e.type.startsWith('agent.') ? 'fix_proposer' : e.type.startsWith('guide.') ? 'runbox_env' : undefined, level: e.payload.status === 'failed' ? 'error' : 'info', text: `${e.type} ${e.payload.tool ?? e.payload.name ?? e.payload.title ?? e.payload.path ?? ''} ${e.payload.status ?? ''}`, version: `v${e.version}` }];
-    return [];
-  }
-  return <Card sx={{ p: 1.75 }}><Typography variant="h3" component="h2" sx={{ mb: 1 }}>{t('title')}</Typography><LogView lines={lines} height={520} empty={t('empty')} timeZone={tz} /></Card>;
+  const t = useTranslations('runbox.chat');
+  const author = t('you');
+  const lines = useMemo(() => {
+    const chat = chatFrom(events).messages.map((message): TerminalLine => ({
+      id: message.seq, at: message.at, kind: 'chat', text: message.text, level: message.error ? 'error' : 'info',
+      role: message.role === 'agent' ? 'fix_proposer' : undefined,
+      data: { author: message.author ?? author },
+    }));
+    return [...terminalFromRunboxEvents(events), ...chat].sort((a, b) => Number(a.id) - Number(b.id));
+  }, [events, author]);
+  return <VmTerminal lines={lines} live={live} timeZone={tz} />;
 }
 
 function Config({ cfg, s, settings, saveSettings }: { cfg: any; s: any; settings: any; saveSettings: (x: any) => void }) {

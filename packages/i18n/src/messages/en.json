@@ -264,38 +264,38 @@
       "environment": "Setting up the environment…"
     },
     "terminal": {
-      "title": "VM terminal · environment agent",
+      "title": "Execution log",
       "live": "live",
       "filter": {
         "all": "All",
-        "agent": "Agent commands",
-        "errors": "Errors only"
+        "chat": "Messages",
+        "commands": "Commands and tools",
+        "output": "Server logs"
       },
-      "search": "Search the terminal",
-      "empty": "Nothing has run in the VM yet.",
+      "search": "Search logs",
+      "empty": "No log entries yet.",
       "noMatch": "No line matches.",
       "copy": "Copy command",
-      "registry": "package registry allowed",
-      "more": "Show {count} earlier lines",
-      "less": "Collapse",
-      "running": "running",
       "timedOut": "timed out · {ms} ms",
       "restart": "Restart with:",
       "ready": "The app is ready",
       "notReady": "Not ready at step {step}",
-      "done": "Conclusion ({kind})",
-      "kind": {
-        "environment": "environment",
-        "code": "repository code",
-        "unknown": "unclear"
-      },
-      "tab": "VM terminal",
       "browse": "Open page",
       "pageReady": "The page shows its content",
       "pageNotReady": "The page shows no content",
       "pageErrors": "{count} page errors",
       "mocks": "Changed mocks ({total} mocks)",
-      "because": "because"
+      "level": "Log level",
+      "source": "Log source",
+      "allSources": "All sources",
+      "severity": {
+        "all": "All levels",
+        "error": "Error",
+        "warn": "Warning",
+        "info": "Info",
+        "debug": "Debug"
+      },
+      "exit": "exit {code} · {ms} ms"
     }
   },
   "shell": {

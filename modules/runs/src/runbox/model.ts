@@ -1,6 +1,6 @@
 import type { RunboxEvent } from '@prq/api';
 
-export interface ChatMsg { id: string; role: 'user' | 'agent'; text: string; done: boolean; error?: boolean; author?: string; changeId?: string; changeCode?: string; at: string }
+export interface ChatMsg { id: string; seq: number; role: 'user' | 'agent'; text: string; done: boolean; error?: boolean; author?: string; changeId?: string; changeCode?: string; at: string }
 
 /** Rebuilds the chat stream (user messages + streamed agent replies) from ordered events. */
 export function chatFrom(events: RunboxEvent[]): { messages: ChatMsg[]; typing: boolean } {
@@ -8,19 +8,19 @@ export function chatFrom(events: RunboxEvent[]): { messages: ChatMsg[]; typing: 
   for (const e of events) {
     if (e.channel !== 'chat') continue;
     const p = e.payload;
-    if (e.type === 'chat.user') msgs.push({ id: p.id, role: 'user', text: p.text, done: true, author: p.author, at: e.createdAt });
+    if (e.type === 'chat.user') msgs.push({ id: p.id, seq: e.seq, role: 'user', text: p.text, done: true, author: p.author, at: e.createdAt });
     else if (e.type === 'chat.agent_typing') typing = true;
     else if (e.type === 'chat.agent_delta') {
       let r = replies.get(p.replyTo);
-      if (!r) { r = { id: `r-${p.replyTo}`, role: 'agent', text: '', done: false, at: e.createdAt }; replies.set(p.replyTo, r); msgs.push(r); }
+      if (!r) { r = { id: `r-${p.replyTo}`, seq: e.seq, role: 'agent', text: '', done: false, at: e.createdAt }; replies.set(p.replyTo, r); msgs.push(r); }
       r.text += p.text;
     } else if (e.type === 'chat.agent_done') {
       let r = replies.get(p.replyTo);
-      if (!r) { r = { id: `r-${p.replyTo}`, role: 'agent', text: '', done: false, at: e.createdAt }; replies.set(p.replyTo, r); msgs.push(r); }
+      if (!r) { r = { id: `r-${p.replyTo}`, seq: e.seq, role: 'agent', text: '', done: false, at: e.createdAt }; replies.set(p.replyTo, r); msgs.push(r); }
       r.text = p.text; r.done = true; r.changeId = p.changeId; r.changeCode = p.changeCode; typing = false;
     } else if (e.type === 'chat.agent_error') {
       let r = replies.get(p.replyTo);
-      if (!r) { r = { id: `r-${p.replyTo}`, role: 'agent', text: '', done: false, at: e.createdAt }; replies.set(p.replyTo, r); msgs.push(r); }
+      if (!r) { r = { id: `r-${p.replyTo}`, seq: e.seq, role: 'agent', text: '', done: false, at: e.createdAt }; replies.set(p.replyTo, r); msgs.push(r); }
       r.done = true; r.error = true; r.text = r.text ? `${r.text}\n\n${p.message}` : p.message; typing = false;
     }
   }

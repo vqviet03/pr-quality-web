@@ -8,7 +8,7 @@ import Terminal from '@mui/icons-material/Terminal';
 import OpenInNew from '@mui/icons-material/OpenInNew';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { api, ApiError, type RunboxEvent } from '@prq/api';
-import { ErrorState, StatusChip, useIsMobile } from '@prq/ui';
+import { ErrorState, StatusChip, VmTerminal, terminalFromRunboxEvents, useIsMobile } from '@prq/ui';
 import { useTranslations } from '@prq/i18n';
 
 /** Web: the real app at the chosen route inside an iframe, scaled to fit the container so it never clips on mobile. */
@@ -207,10 +207,8 @@ export function TerminalTool({ sessionId, events, disabled }: { sessionId: strin
   const [history, setHistory] = useState<string[]>([]);
   const [idx, setIdx] = useState(-1);
   const [error, setError] = useState<ApiError | null>(null);
-  const out = useRef<HTMLDivElement>(null);
   const t = useTranslations('runbox.terminal');
-  const lines = useMemo(() => events.filter((e) => e.type.startsWith('terminal.')), [events]);
-  useEffect(() => { out.current?.scrollTo({ top: out.current.scrollHeight }); }, [lines.length]);
+  const lines = useMemo(() => terminalFromRunboxEvents(events.filter(e => e.type.startsWith('terminal.'))), [events]);
   const run = async () => {
     const c = cmd.trim(); if (!c) return;
     setHistory((h) => [c, ...h].slice(0, 50)); setIdx(-1); setCmd(''); setError(null);
@@ -219,13 +217,8 @@ export function TerminalTool({ sessionId, events, disabled }: { sessionId: strin
   return (
     <Card sx={{ p: 1.5 }} component="section" aria-label={t('label')}>
       <Typography variant="caption" color="text.secondary">{t('policy')}</Typography>
-      <Box ref={out} role="log" aria-live="polite" data-testid="terminal-output" sx={{ mt: 1, height: { xs: 300, sm: 420 }, overflow: 'auto', bgcolor: '#0b1626', color: '#e6eef8', borderRadius: 1, p: 1.25, fontFamily: '"Roboto Mono", monospace', fontSize: 13, whiteSpace: 'pre-wrap', wordBreak: 'break-word' }}>
-        {lines.length === 0 && <span style={{ color: '#8fa3b8' }}>{t('hint')}</span>}
-        {lines.map((e) => e.type === 'terminal.command'
-          ? <div key={e.seq}><span style={{ color: '#7ee787' }}>runbox</span><span style={{ color: '#8fa3b8' }}>:~/workspace (v{e.version})$ </span>{e.payload.command}</div>
-          : e.type === 'terminal.exit'
-            ? <div key={e.seq} style={{ color: e.payload.exitCode === 0 ? '#8fa3b8' : '#ffa198' }}>{t('exit', { code: e.payload.exitCode, timeout: e.payload.timedOut ? t('timeout') : '', ms: e.payload.durationMs })}</div>
-            : <div key={e.seq} style={{ color: e.payload.stream === 'stderr' ? '#ffd58a' : undefined }}>{e.payload.text}</div>)}
+      <Box data-testid="terminal-output" sx={{ mt: 1 }}>
+        <VmTerminal lines={lines} live height={420} />
       </Box>
       {error && <ErrorState error={error} />}
       <Stack direction="row" spacing={1} sx={{ mt: 1 }}>

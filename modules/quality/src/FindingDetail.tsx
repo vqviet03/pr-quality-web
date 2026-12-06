@@ -1,7 +1,7 @@
 import { Alert, Box, Button, Chip, Link, Stack, TextField, Typography } from '@mui/material';
 import { useEffect, useRef, useState } from 'react';
 import { Link as RouterLink, useNavigate, useParams, useSearchParams } from 'react-router-dom';
-import { AgentIdentity, AiContent, AgentTrace, SecurityPanel, CriterionChip, DiffView, EmptyState, ErrorState, ExternalLink, GlassButton, KeyValue, LoadingState, LogView, NavTabs, RunStatusChip, Section, SeverityChip, StatusChip, VerificationChip, VisualEvidenceDetails, formatTime, shortSha } from '@prq/ui';
+import { AgentIdentity, AiContent, AgentTrace, SecurityPanel, CriterionChip, DiffView, EmptyState, ErrorState, ExternalLink, GlassButton, KeyValue, LoadingState, VmTerminal, terminalFromRunLogs, NavTabs, RunStatusChip, Section, SeverityChip, StatusChip, VerificationChip, VisualEvidenceDetails, formatTime, shortSha } from '@prq/ui';
 import { api, ApiError, useAction, useApi, useTz, useLiveText } from '@prq/api';
 import { useTranslations } from '@prq/i18n';
 import { usePr } from './PrLayout';
@@ -106,6 +106,7 @@ export function ArtifactGrid({ artifacts, base }: { artifacts: any[]; base: stri
 
 function EvidenceTab({ d }: { d: any }) {
   const { base } = usePr();
+  const tz = useTz();
   const t = useTranslations('quality.finding');
   const tr = useTranslations('quality.requirements');
   const hasAny = d.evidence.length > 0 || d.artifacts.length > 0 || d.logs.length > 0;
@@ -125,7 +126,7 @@ function EvidenceTab({ d }: { d: any }) {
         </Section>
       )}
       {d.artifacts.length > 0 && <Section title={t('artifacts')}><ArtifactGrid artifacts={d.artifacts} base={base} /></Section>}
-      {d.logs.length > 0 && <Section title={t('logs')}><LogView lines={d.logs} /></Section>}
+      {d.logs.length > 0 && <Section title={t('logs')}><VmTerminal lines={terminalFromRunLogs(d.logs)} height={360} timeZone={tz} /></Section>}
     </>
   );
 }
