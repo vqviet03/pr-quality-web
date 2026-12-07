@@ -13,6 +13,10 @@ export interface VisualEvidence {
   observations?: { location: string; description: string; severity: 'low' | 'medium' | 'high'; certainty: 'confirmed' | 'suspected' }[];
   /** Captures the agent took (it retries with adjusted steps while the image misses the point). */
   attempts?: number;
+  /** Regions the AI could not read clearly; they were not judged. */
+  unreadable?: string[] | null;
+  /** Problems measured on the rendered page without AI. */
+  signals?: { kind: string; message: string; element?: string | null; text?: string | null }[] | null;
 }
 
 export function VisualEvidenceDetails({ visual, legacy = false }: { visual?: VisualEvidence | null; legacy?: boolean }) {
@@ -37,6 +41,12 @@ export function VisualEvidenceDetails({ visual, legacy = false }: { visual?: Vis
       </Stack>
       <Typography variant="body2">{observation.description}</Typography>
     </Box>)}
+    {visual.unreadable?.length ? <Box data-testid="visual-unreadable"><Typography variant="subtitle2">{t('unreadable')}</Typography>
+      <Box component="ul" sx={{ pl: 2.25, mt: 0.25, mb: 0 }}>{visual.unreadable.map(u => <Typography component="li" key={u} variant="body2">{u}</Typography>)}</Box></Box> : null}
+    {visual.signals?.length ? <Box data-testid="visual-signals"><Typography variant="subtitle2">{t('signals')}</Typography>
+      <Box component="ol" sx={{ pl: 2.5, mt: 0.25, mb: 0 }}>{visual.signals.map((s, i) => <Typography component="li" key={i} variant="body2">
+        <StatusChip size="small" tone={['page_overflow_x', 'broken_image', 'offscreen', 'clipped_text'].includes(s.kind) ? 'error' : 'warn'} label={t(`signal.${s.kind}` as any)} /> {s.message}{s.text ? ` · “${s.text}”` : ''}
+      </Typography>)}</Box></Box> : null}
     {!visual.observations?.length && visual.issues.length > 0 && <Box component="ul" sx={{ pl: 2.25, mt: 0.25, mb: 0 }}>
       {visual.issues.map(issue => <Typography component="li" key={issue} variant="body2" color="text.secondary">{issue}</Typography>)}
     </Box>}
@@ -97,4 +107,12 @@ export function EvidenceResult({ name, status, checksStatus, visual, steps = [],
         <Typography key={index} variant="body2" color="text.secondary">{step.name}</Typography>)}
     </Box>}
   </Box>;
+}
+
+/** An evidence file shown inline: images (screenshots, the annotated page) and the scenario video. */
+export function ArtifactMedia({ kind, src, name, onClick }: { kind: string; src: string; name: string; onClick?: () => void }) {
+  if (kind === 'video') return <Box component="video" src={src} controls preload="metadata" sx={{ width: '100%', borderRadius: 1, display: 'block' }} aria-label={name} />;
+  if (kind === 'screenshot' || kind === 'annotated' || kind === 'frame')
+    return <Box component="img" src={src} alt={name} loading="lazy" onClick={onClick} sx={{ width: '100%', borderRadius: 1, cursor: onClick ? 'zoom-in' : undefined, display: 'block' }} />;
+  return null;
 }

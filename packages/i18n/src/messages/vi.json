@@ -17,7 +17,18 @@
     "unverified": "Chưa xác minh được ảnh",
     "legacy": "Ảnh cũ chưa có kết quả kiểm tra",
     "purpose": "Mục đích kiểm tra · {purpose}",
-    "attempts": "Agent đã chụp {count} lần"
+    "attempts": "Agent đã chụp {count} lần",
+    "unreadable": "Chưa đánh giá được (ảnh chưa đủ rõ)",
+    "signals": "Lỗi đo tự động trên trang (đánh số trên ảnh “đánh dấu lỗi”)",
+    "signal": {
+      "page_overflow_x": "Tràn ngang",
+      "offscreen": "Vượt mép",
+      "clipped_text": "Chữ bị cắt",
+      "broken_image": "Ảnh hỏng",
+      "overlap": "Đè nhau",
+      "unlabeled_control": "Thiếu nhãn",
+      "low_contrast": "Khó đọc"
+    }
   },
   "status": {
     "severity": {

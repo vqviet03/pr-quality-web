@@ -1,6 +1,6 @@
 import { Alert, Box, Button, Dialog, DialogActions, DialogContent, DialogTitle, Typography } from '@mui/material';
 import { Link as RouterLink, useNavigate, useParams } from 'react-router-dom';
-import { AgentTrace, ErrorState, EvidenceResult, GlassButton, KeyValue, LoadingState, PageHeader, RunStatusChip, Section, StatusChip, VisualEvidenceDetails, VmTerminal, formatTime, shortSha, terminalFromRunLogs } from '@prq/ui';
+import { AgentTrace, ErrorState, EvidenceResult, GlassButton, KeyValue, LoadingState, PageHeader, RunStatusChip, Section, StatusChip, VisualEvidenceDetails, VmTerminal, formatTime, shortSha, terminalFromRunLogs, ArtifactMedia } from '@prq/ui';
 import { api, ApiError, useAction, useApi, useTz } from '@prq/api';
 import { useTranslations } from '@prq/i18n';
 import { useEffect, useMemo, useRef, useState } from 'react';
@@ -86,7 +86,7 @@ export function RunDetail() {
           <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: 'repeat(auto-fill, minmax(260px, 1fr))' }, gap: 1.5 }}>
             {diagnosticArtifacts.map((a: any) => (
               <Box key={a.id} sx={{ minWidth: 0 }}>
-                {a.kind === 'screenshot' && a.url && <Box component="img" src={api.url(a.url)} alt={a.name} loading="lazy" sx={(t) => ({ width: '100%', border: `1px solid ${t.palette.prq.line}`, borderRadius: 1 })} />}
+                {a.url && <ArtifactMedia kind={a.kind} src={api.url(a.url)} name={a.name} />}
                 {a.kind === 'screenshot' && <VisualEvidenceDetails visual={a.visual} legacy />}
                 <Typography variant="body2" sx={{ overflowWrap: 'anywhere' }}>{a.name}</Typography>
                 {a.url && <Button size="small" href={api.url(a.url)} target="_blank">{a.kind === 'trace' ? t('trace') : t('open')}</Button>}

@@ -1,6 +1,6 @@
 import { Box, Button, Stack, Typography } from '@mui/material';
 import { useNavigate, useParams } from 'react-router-dom';
-import { AiContent, CriterionChip, ErrorState, EvidenceResult, ExternalLink, LoadingState, RowItem, RunStatusChip, Section, StatusChip, VisualEvidenceDetails, formatTime, shortSha } from '@prq/ui';
+import { AiContent, CriterionChip, ErrorState, EvidenceResult, ExternalLink, LoadingState, RowItem, RunStatusChip, Section, StatusChip, VisualEvidenceDetails, formatTime, shortSha, ArtifactMedia } from '@prq/ui';
 import { api, useApi, useTz } from '@prq/api';
 import { useTranslations } from '@prq/i18n';
 import { usePr } from './PrLayout';
@@ -69,8 +69,8 @@ export function ArtifactViewer() {
     <Section title={a.name} actions={<Button onClick={() => navigate(-1)}>{tc('back')}</Button>}>
       <Typography variant="body2" color="text.secondary" sx={{ mb: 1 }}>{t('meta', { version: a.versionLabel, sha: shortSha(a.commitSha), time: formatTime(a.createdAt, tz), expires: formatTime(a.expiresAt, tz) })}</Typography>
       {a.kind === 'screenshot' && <VisualEvidenceDetails visual={a.visual} legacy />}
-      {a.expired ? <StatusChip tone="neutral" label={t('expired')} /> : a.kind === 'screenshot'
-        ? <Box component="img" src={api.url(a.url)} alt={a.name} sx={(t) => ({ maxWidth: '100%', border: `1px solid ${t.palette.prq.line}`, borderRadius: 1, display: 'block' })} />
+      {a.expired ? <StatusChip tone="neutral" label={t('expired')} /> : ['screenshot', 'annotated', 'video'].includes(a.kind)
+        ? <ArtifactMedia kind={a.kind} src={api.url(a.url)} name={a.name} />
         : <ExternalLink href={api.url(a.url)}>{t('download', { name: a.name })}</ExternalLink>}
     </Section>
   );
