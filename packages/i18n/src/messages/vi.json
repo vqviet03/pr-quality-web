@@ -1063,7 +1063,8 @@
         "evidence": "Bằng chứng",
         "solutions": "Giải pháp",
         "agent": "Explainer",
-        "publish": "Ghi Git"
+        "publish": "Ghi Git",
+        "testcases": "Test case"
       },
       "staleAt": "Lỗi thời · PR đã ở {sha}",
       "overview": "Tổng quan",
@@ -1340,6 +1341,44 @@
         "running": "review chưa chạy xong",
         "runFailed": "review dừng do lỗi hệ thống"
       }
+    },
+    "testCases": {
+      "none": "Chưa có test case",
+      "noneBody": "Lỗi này chưa có test tái hiện do AI chạy trên app.",
+      "rerun": "Chạy lại",
+      "rerunQueued": "Đã xếp lịch chạy lại test case trên commit hiện tại của PR. Kết quả sẽ hiện thêm ở đây.",
+      "why": "Vì sao cần test này",
+      "noReason": "(test cũ, chưa ghi lý do)",
+      "where": "Màn hình / dữ liệu",
+      "mockData": "dữ liệu giả lập: {list}",
+      "expected": "Mong đợi",
+      "actual": "Thực tế",
+      "version": "Phiên bản",
+      "confidence": "Độ chắc chắn",
+      "reproduced": "Lỗi lặp lại {failed}/{total} lần chạy",
+      "baseline": {
+        "passes": "Do PR gây ra",
+        "fails_same": "Có từ trước PR",
+        "fails_other": "Commit gốc lỗi khác",
+        "unavailable": "Chưa so được với commit gốc"
+      },
+      "steps": "Các bước",
+      "repairs": "AI tự sửa test ({count} lần)",
+      "attempt": "Lần {n}",
+      "cause": {
+        "test": "Lỗi ở test",
+        "environment": "Lỗi môi trường",
+        "product": "Lỗi sản phẩm",
+        "unclear": "Chưa rõ"
+      },
+      "rejected": "Bản sửa bị từ chối",
+      "error": "Lỗi",
+      "change": "Đã sửa",
+      "expectationChange": "Đổi kết quả mong đợi vì",
+      "before": "Trước",
+      "after": "Sau",
+      "expired": "Đã hết hạn lưu",
+      "viewRun": "Xem lượt chạy"
     }
   },
   "fix": {
