@@ -1,14 +1,15 @@
 import { expect, test } from '@playwright/test';
 import { login, noHorizontalScroll, reviewedPr } from './helpers';
 
-test('login page offers server picker + GitHub only; manager page shows password form directly', async ({ page }) => {
+test('login page shows one GitHub button and a small manager link; manager page shows only the password form', async ({ page }) => {
   await page.goto('/login');
-  await expect(page.getByTestId('server-select')).toBeVisible();
   await expect(page.getByTestId('github-login')).toBeVisible();
+  await expect(page.getByTestId('server-select')).toHaveCount(0);
   await expect(page.getByTestId('manager-password')).toHaveCount(0);
-  await page.goto('/login/manager');
-  await expect(page.getByTestId('github-login')).toBeVisible();
+  await page.getByTestId('manager-link').click();
+  await expect(page).toHaveURL(/\/login\/manager/);
   await expect(page.getByTestId('manager-password')).toBeVisible();
+  await expect(page.getByTestId('github-login')).toHaveCount(0);
   await noHorizontalScroll(page);
 });
 

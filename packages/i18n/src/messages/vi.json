@@ -349,15 +349,23 @@
     "back": "Quay lại trang trước"
   },
   "login": {
-    "notSignedIn": "PR Quality · Chưa đăng nhập",
-    "title": "Đăng nhập PR Quality",
+    "title": "Đăng nhập",
     "managerTitle": "Đăng nhập quản lý",
-    "subtitle": "Dùng tài khoản GitHub trên máy chủ mà tổ chức của bạn sử dụng.",
-    "server": "Máy chủ GitHub",
-    "serverHint": "Máy chủ nội bộ do quản trị cấu hình, ví dụ git.example.org · tính năng chưa hỗ trợ được ghi rõ",
-    "capabilities": "Tính năng khả dụng trên máy chủ",
-    "capYes": "{label}: có",
-    "capNo": "{label}: chưa hỗ trợ",
+    "subtitle": "Dùng tài khoản GitHub của bạn để tiếp tục.",
+    "loginDisabled": "Đăng nhập bằng GitHub chưa được cấu hình. Liên hệ quản trị.",
+    "continueGitHub": "Đăng nhập bằng GitHub",
+    "username": "Email hoặc tên tài khoản quản lý",
+    "password": "Mật khẩu",
+    "passwordSubmit": "Đăng nhập bằng mật khẩu",
+    "managerLink": "Đăng nhập quản lý",
+    "failed": "Đăng nhập không thành công.",
+    "errors": {
+      "state_invalid": "Phiên đăng nhập đã hết hạn, hãy thử lại.",
+      "access_denied": "Bạn đã từ chối cấp quyền trên máy chủ Git.",
+      "identity_in_use": "Tài khoản GitHub này đã liên kết với người dùng khác."
+    },
+    "managerSubtitle": "Dành cho tài khoản quản lý đã được cấp.",
+    "backToGitHub": "Đăng nhập bằng GitHub",
     "cap": {
       "login": "Đăng nhập",
       "api": "API",
@@ -367,21 +375,8 @@
       "checks": "Checks",
       "draftPullRequests": "Draft PR"
     },
-    "loginDisabled": "Máy chủ này chưa bật đăng nhập (thiếu cấu hình OAuth). Liên hệ quản trị hoặc chọn máy chủ khác.",
-    "continueGitHub": "Tiếp tục với GitHub",
-    "orManager": "Hoặc dùng tài khoản quản lý",
-    "username": "Email hoặc tên tài khoản quản lý",
-    "password": "Mật khẩu",
-    "passwordSubmit": "Đăng nhập bằng mật khẩu",
-    "passwordNote": "Mật khẩu chỉ dành cho tài khoản quản lý đã được cấp. Để xem repository, cần liên kết GitHub sau khi đăng nhập.",
-    "managerQuestion": "Tài khoản quản lý?",
-    "managerLink": "Đăng nhập quản lý",
-    "failed": "Đăng nhập không thành công.",
-    "errors": {
-      "state_invalid": "Phiên đăng nhập đã hết hạn, hãy thử lại.",
-      "access_denied": "Bạn đã từ chối cấp quyền trên máy chủ Git.",
-      "identity_in_use": "Tài khoản GitHub này đã liên kết với người dùng khác."
-    }
+    "capYes": "{label}: có",
+    "capNo": "{label}: chưa hỗ trợ"
   },
   "hub": {
     "notFound": {

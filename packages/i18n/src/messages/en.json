@@ -349,15 +349,23 @@
     "back": "Back to the previous page"
   },
   "login": {
-    "notSignedIn": "PR Quality · Not signed in",
-    "title": "Sign in to PR Quality",
+    "title": "Sign in",
     "managerTitle": "Manager sign-in",
-    "subtitle": "Use your GitHub account on the server your organization uses.",
-    "server": "GitHub server",
-    "serverHint": "Internal servers are configured by admins, e.g. git.example.org · unsupported features are shown",
-    "capabilities": "Features available on this server",
-    "capYes": "{label}: yes",
-    "capNo": "{label}: not supported",
+    "subtitle": "Use your GitHub account to continue.",
+    "loginDisabled": "GitHub sign-in is not configured yet. Contact an administrator.",
+    "continueGitHub": "Sign in with GitHub",
+    "username": "Manager email or username",
+    "password": "Password",
+    "passwordSubmit": "Sign in with password",
+    "managerLink": "Manager sign-in",
+    "failed": "Sign-in failed.",
+    "errors": {
+      "state_invalid": "The sign-in attempt expired, please try again.",
+      "access_denied": "You declined authorization on the Git server.",
+      "identity_in_use": "This GitHub account is linked to another user."
+    },
+    "managerSubtitle": "For manager accounts that have been issued.",
+    "backToGitHub": "Sign in with GitHub",
     "cap": {
       "login": "Sign-in",
       "api": "API",
@@ -367,21 +375,8 @@
       "checks": "Checks",
       "draftPullRequests": "Draft PR"
     },
-    "loginDisabled": "Sign-in is not enabled on this server (OAuth not configured). Contact an admin or choose another server.",
-    "continueGitHub": "Continue with GitHub",
-    "orManager": "Or use a manager account",
-    "username": "Manager email or username",
-    "password": "Password",
-    "passwordSubmit": "Sign in with password",
-    "passwordNote": "Passwords are only for issued manager accounts. Link GitHub after signing in to view repositories.",
-    "managerQuestion": "Manager account?",
-    "managerLink": "Manager sign-in",
-    "failed": "Sign-in failed.",
-    "errors": {
-      "state_invalid": "The sign-in attempt expired, please try again.",
-      "access_denied": "You declined authorization on the Git server.",
-      "identity_in_use": "This GitHub account is linked to another user."
-    }
+    "capYes": "{label}: yes",
+    "capNo": "{label}: not supported"
   },
   "hub": {
     "notFound": {
