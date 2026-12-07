@@ -1,7 +1,17 @@
 {
   "visualEvidence": {
     "ready": "Ảnh đã kiểm tra",
-    "issues": "Phát hiện lỗi giao diện",
+    "issues": "Ghi nhận giao diện",
+    "confirmed": "Đã xác nhận",
+    "suspected": "Nghi vấn",
+    "passed": "Đạt",
+    "failed": "Không đạt",
+    "inconclusive": "Chưa kết luận",
+    "noReason": "Kết quả này chưa có lý do được ghi nhận.",
+    "openImage": "Mở ảnh kích thước đầy đủ",
+    "noImage": "Kết quả này chưa có ảnh bằng chứng khả dụng.",
+    "passedSteps": "Các bước đã đạt",
+    "diagnosticFiles": "Tệp chẩn đoán",
     "unusable": "Chưa chụp được",
     "unverified": "Chưa xác minh được ảnh",
     "legacy": "Ảnh cũ chưa có kết quả kiểm tra",

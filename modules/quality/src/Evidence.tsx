@@ -1,6 +1,6 @@
-import { Box, Button, Chip, Stack, Typography } from '@mui/material';
+import { Box, Button, Stack, Typography } from '@mui/material';
 import { useNavigate, useParams } from 'react-router-dom';
-import { AiContent, CriterionChip, ErrorState, ExternalLink, LoadingState, RowItem, RunStatusChip, Section, StatusChip, VisualEvidenceDetails, formatTime, shortSha } from '@prq/ui';
+import { AiContent, CriterionChip, ErrorState, EvidenceResult, ExternalLink, LoadingState, RowItem, RunStatusChip, Section, StatusChip, VisualEvidenceDetails, formatTime, shortSha } from '@prq/ui';
 import { api, useApi, useTz } from '@prq/api';
 import { useTranslations } from '@prq/i18n';
 import { usePr } from './PrLayout';
@@ -14,6 +14,7 @@ export function EvidencePage() {
   const tz = useTz();
   const navigate = useNavigate();
   const t = useTranslations('quality.evidence');
+  const tv = useTranslations('visualEvidence');
   const q = useApi<any>(`/v1/pulls/${pr.pr.id}/evidence`);
   if (q.isLoading) return <LoadingState />;
   if (q.error) return <ErrorState error={q.error} />;
@@ -21,11 +22,9 @@ export function EvidencePage() {
   return (
     <>
       <Section title={t('screens')} busy={busy}>
-        {(d.screens ?? []).length === 0 ? <Typography variant="body2" color="text.secondary">{t('noScreens')}</Typography> : d.screens.map((sc: any) => (
-          <Box key={sc.name} sx={{ mb: 1.5 }}>
-            <Typography variant="subtitle2" sx={{ mb: 0.5 }}>{sc.name}</Typography>
-            {sc.images.length === 0 ? (sc.visual ? <VisualEvidenceDetails visual={sc.visual} /> : <StatusChip tone="neutral" label={sc.status} />) : <ArtifactGrid artifacts={sc.images} base={base} />}
-          </Box>
+        {(d.screens ?? []).length === 0 ? <Typography variant="body2" color="text.secondary">{t('noScreens')}</Typography> : d.screens.map((sc: any, index: number) => (
+          <EvidenceResult key={index} name={sc.name} status={sc.status} visual={sc.visual} steps={sc.steps}
+            images={sc.images.map((image: any) => ({ ...image, url: image.url ? api.url(image.url) : undefined }))} />
         ))}
       </Section>
       <Section title={t('byCriterion')}>
@@ -40,8 +39,15 @@ export function EvidencePage() {
       {d.runs.map((r: any) => (
         <Section key={r.run.id} title={t('runTitle', { version: r.run.versionLabel })} actions={<Stack direction="row" spacing={0.5}>{r.stale && <StatusChip tone="neutral" label={t('oldVersion')} />}<RunStatusChip value={r.run.status} /><Button size="small" onClick={() => navigate(`/runs/${r.run.id}`)}>{t('details')}</Button></Stack>}>
           <Typography variant="body2" color="text.secondary" sx={{ mb: 1 }}>{formatTime(r.run.createdAt, tz)} · {r.run.triggeredBy}</Typography>
-          <Stack direction="row" spacing={0.5} useFlexGap flexWrap="wrap" sx={{ mb: 1 }}>{r.run.results.map((x: any) => <Chip key={x.scenarioId} size="small" label={`${x.name}: ${x.status}`} color={x.status === 'passed' ? 'success' : x.status === 'failed' ? 'error' : 'default'} variant="outlined" />)}</Stack>
-          {r.artifacts.length === 0 ? <Typography variant="body2" color="text.secondary">{t('noArtifacts')}</Typography> : <ArtifactGrid artifacts={r.artifacts} base={base} />}
+          {r.run.results.map((result: any) => (
+            <EvidenceResult key={result.scenarioId} {...result} images={r.artifacts
+              .filter((artifact: any) => artifact.kind === 'screenshot' && result.evidenceIds?.includes(artifact.id))
+              .map((image: any) => ({ ...image, url: image.url ? api.url(image.url) : undefined }))} />
+          ))}
+          {r.artifacts.some((a: any) => a.kind !== 'screenshot') && <Box component="details">
+            <Typography component="summary" sx={{ cursor: 'pointer' }}>{tv('diagnosticFiles')}</Typography>
+            <ArtifactGrid artifacts={r.artifacts.filter((a: any) => a.kind !== 'screenshot')} base={base} />
+          </Box>}
         </Section>
       ))}
     </>
