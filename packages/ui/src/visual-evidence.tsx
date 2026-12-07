@@ -55,9 +55,10 @@ interface EvidenceStep {
   error?: string;
 }
 
-export function EvidenceResult({ name, status, visual, steps = [], images = [], children }: {
+export function EvidenceResult({ name, status, checksStatus, visual, steps = [], images = [], children }: {
   name: string;
   status: string;
+  checksStatus?: string | null;
   visual?: VisualEvidence | null;
   steps?: EvidenceStep[] | null;
   images?: EvidenceImage[];
@@ -72,6 +73,8 @@ export function EvidenceResult({ name, status, visual, steps = [], images = [], 
       <Typography variant="subtitle1">{name}</Typography>
       <StatusChip tone={status === 'passed' ? 'success' : status === 'failed' ? 'error' : 'warn'}
         label={t(status === 'passed' ? 'passed' : status === 'failed' ? 'failed' : 'inconclusive')} />
+      {checksStatus === 'passed' && status === 'error' &&
+        <StatusChip tone="success" label={t('checksPassed')} />}
       {children}
     </Stack>
     {problems.map((step, index) => <Typography key={index} variant="body2" sx={{ mt: 0.5 }}>

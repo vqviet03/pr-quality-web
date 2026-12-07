@@ -23,7 +23,7 @@ export function EvidencePage() {
     <>
       <Section title={t('screens')} busy={busy}>
         {(d.screens ?? []).length === 0 ? <Typography variant="body2" color="text.secondary">{t('noScreens')}</Typography> : d.screens.map((sc: any, index: number) => (
-          <EvidenceResult key={index} name={sc.name} status={sc.status} visual={sc.visual} steps={sc.steps}
+          <EvidenceResult key={index} name={sc.name} status={sc.status} checksStatus={sc.checksStatus} visual={sc.visual} steps={sc.steps}
             images={sc.images.map((image: any) => ({ ...image, url: image.url ? api.url(image.url) : undefined }))} />
         ))}
       </Section>

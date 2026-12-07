@@ -1,5 +1,6 @@
 {
   "visualEvidence": {
+    "checksPassed": "Test steps passed",
     "ready": "Image checked",
     "issues": "Visual observations",
     "confirmed": "Confirmed",

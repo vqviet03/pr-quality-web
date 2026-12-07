@@ -1,5 +1,6 @@
 {
   "visualEvidence": {
+    "checksPassed": "Các bước kiểm thử đã đạt",
     "ready": "Ảnh đã kiểm tra",
     "issues": "Ghi nhận giao diện",
     "confirmed": "Đã xác nhận",
