@@ -1,89 +1,72 @@
-import { Alert, Box, Button, Card, Chip, FormControl, InputLabel, MenuItem, Select, Stack, TextField, Typography } from '@mui/material';
+import { Alert, Box, Button, Card, Link, Stack, TextField, Typography } from '@mui/material';
 import GitHub from '@mui/icons-material/GitHub';
-import { useEffect, useState, type FormEvent } from 'react';
+import { useState, type FormEvent } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
-import { GlassButton, PageHeader, StatusChip, glass } from '@prq/ui';
+import { GlassButton } from '@prq/ui';
 import { api, useApi } from '@prq/api';
-import { useThemePref } from './context';
 import { useLocaleSwitch, useTranslations, locales } from '@prq/i18n';
 
 interface Server { id: string; name: string; kind: string; webUrl: string; isDefault: boolean; capabilities: Record<string, boolean>; oauthConfigured: boolean }
 
-const CAPS = ['login', 'api', 'webhook', 'review', 'inlineComments', 'draftPullRequests'];
-
-/** ACC-01 /login (server picker + GitHub) and ACC-03 /login/manager (also shows the password form directly). */
+/**
+ * ACC-01 /login: one button, sign in with GitHub on the organization's default server.
+ * ACC-03 /login/manager: the password form for manager accounts (reached by its own link, or the small footer link).
+ */
 export function LoginPage({ manager }: { manager: boolean }) {
   const [params] = useSearchParams();
   const t = useTranslations('login');
-  const tShell = useTranslations('shell');
   const tErr = useTranslations('errors');
   const { locale, setLocale } = useLocaleSwitch();
   const errorKey = params.get('error');
   const returnUrl = params.get('returnUrl') ?? '/';
   const servers = useApi<Server[]>('/v1/auth/servers');
-  const [serverId, setServerId] = useState('');
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState<string | null>(errorKey ? (t.has(`errors.${errorKey}` as any) ? t(`errors.${errorKey}` as any) : t('failed')) : null);
   const [busy, setBusy] = useState(false);
   const navigate = useNavigate();
-  const { mode } = useThemePref();
-  useEffect(() => { if (!serverId && servers.data?.length) setServerId((servers.data.find((s) => s.isDefault) ?? servers.data[0]).id); }, [servers.data, serverId]);
-  const server = servers.data?.find((s) => s.id === serverId);
+  // The organization's Git server is fixed by its configuration: the default one, never chosen here.
+  const server = servers.data?.find((s) => s.isDefault) ?? servers.data?.[0];
   const canLogin = server?.capabilities.login ?? false;
+  const keep = returnUrl !== '/' ? `?returnUrl=${encodeURIComponent(returnUrl)}` : '';
 
-  const github = () => { window.location.assign(api.url(`/v1/auth/github/start?serverId=${serverId}&returnUrl=${encodeURIComponent(returnUrl)}`)); };
+  const github = () => { if (server) window.location.assign(api.url(`/v1/auth/github/start?serverId=${server.id}&returnUrl=${encodeURIComponent(returnUrl)}`)); };
   const submit = async (e: FormEvent) => {
     e.preventDefault(); setBusy(true); setError(null);
     try { await api.post('/v1/auth/manager/login', { username, password }); navigate(returnUrl, { replace: true }); window.location.reload(); }
     catch (err: any) { setError(tErr.has(`messages.${err.code}` as any) ? tErr(`messages.${err.code}` as any) : err.message); } finally { setBusy(false); }
   };
+  const go = (to: string) => (e: React.MouseEvent) => { e.preventDefault(); navigate(to); };
 
   return (
-    <Box sx={{ minHeight: '100vh', bgcolor: 'background.default', p: { xs: 1.75, sm: 3 } }} data-screen={manager ? 'ACC-03' : 'ACC-01'}>
-      <Box sx={{ maxWidth: 880, mx: 'auto' }}>
-        <Box sx={(t) => ({ ...glass(t), borderRadius: 1, px: 2, py: 1.25, mb: 2, display: 'flex', justifyContent: 'space-between' })}>
-          <Typography variant="subtitle1" color="primary">{t('notSignedIn')}</Typography>
-          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-            <Button size="small" data-testid="locale-switch" onClick={() => setLocale(locales[(locales.indexOf(locale) + 1) % locales.length])}>{locale === 'vi' ? 'English' : 'Tiếng Việt'}</Button>
-            <Typography variant="body2" color="text.secondary">{mode === 'light' ? tShell('light') : tShell('dark')}</Typography>
-          </Box>
-        </Box>
-        <PageHeader title={manager ? t('managerTitle') : t('title')} subtitle={manager ? undefined : t('subtitle')} />
-        {error && <Alert severity="error" sx={{ mb: 2, borderRadius: 1 }}>{error}</Alert>}
-        <Card sx={{ p: { xs: 1.75, sm: 2.25 }, mb: 2 }}>
-          <Typography variant="h3" component="h2" sx={{ mb: 1.5 }}>GitHub</Typography>
-          <FormControl fullWidth size="small" sx={{ mb: 1 }}>
-            <InputLabel id="server-label">{t('server')}</InputLabel>
-            <Select labelId="server-label" label={t('server')} value={serverId} onChange={(e) => setServerId(e.target.value)} data-testid="server-select">
-              {(servers.data ?? []).map((s) => <MenuItem key={s.id} value={s.id}>{s.name}</MenuItem>)}
-            </Select>
-          </FormControl>
-          <Typography variant="body2" color="text.secondary" sx={{ mb: 1 }}>{t('serverHint')}</Typography>
-          {server && (
-            <Stack direction="row" spacing={0.75} useFlexGap flexWrap="wrap" sx={{ mb: 1.5 }} aria-label={t('capabilities')}>
-              {CAPS.map((k) => <StatusChip key={k} tone={server.capabilities[k] ? 'success' : 'neutral'} label={t(server.capabilities[k] ? 'capYes' : 'capNo', { label: t(`cap.${k}` as any) })} />)}
-            </Stack>
-          )}
-          {server && !canLogin && <Alert severity="info" sx={{ mb: 1.5, borderRadius: 1 }}>{t('loginDisabled')}</Alert>}
-          <GlassButton onClick={github} disabled={!canLogin} startIcon={<GitHub />} data-testid="github-login">{t('continueGitHub')}</GlassButton>
-        </Card>
-        {manager ? (
-          <Card component="form" onSubmit={submit} sx={{ p: { xs: 1.75, sm: 2.25 } }} aria-label={t('orManager')}>
-            <Typography variant="h3" component="h2" sx={{ mb: 1.5 }}>{t('orManager')}</Typography>
-            <Stack spacing={1.25}>
+    <Box sx={{ minHeight: '100vh', bgcolor: 'background.default', display: 'flex', flexDirection: 'column', px: 2, py: { xs: 2, sm: 3 } }} data-screen={manager ? 'ACC-03' : 'ACC-01'}>
+      <Box sx={{ display: 'flex', justifyContent: 'flex-end' }}>
+        <Button size="small" data-testid="locale-switch" onClick={() => setLocale(locales[(locales.indexOf(locale) + 1) % locales.length])}>{locale === 'vi' ? 'English' : 'Tiếng Việt'}</Button>
+      </Box>
+      <Box sx={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+        <Card sx={{ width: '100%', maxWidth: 400, p: { xs: 2.5, sm: 3.5 }, textAlign: 'center' }}>
+          <Typography variant="overline" color="primary" sx={{ letterSpacing: 2, fontWeight: 700 }}>PR Quality</Typography>
+          <Typography variant="h2" component="h1" sx={{ mt: 0.5, mb: 1 }}>{manager ? t('managerTitle') : t('title')}</Typography>
+          <Typography variant="body2" color="text.secondary" sx={{ mb: 3 }}>{manager ? t('managerSubtitle') : t('subtitle')}</Typography>
+          {error && <Alert severity="error" sx={{ mb: 2, borderRadius: 1, textAlign: 'left' }}>{error}</Alert>}
+          {manager ? (
+            <Stack component="form" onSubmit={submit} spacing={1.5} sx={{ textAlign: 'left' }} aria-label={t('managerTitle')}>
               <TextField label={t('username')} autoComplete="username" value={username} onChange={(e) => setUsername(e.target.value)} required inputProps={{ 'data-testid': 'manager-username' }} />
               <TextField label={t('password')} type="password" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} required inputProps={{ 'data-testid': 'manager-password' }} />
-              <Box><GlassButton type="submit" disabled={busy} data-testid="manager-submit">{t('passwordSubmit')}</GlassButton></Box>
-              <Typography variant="caption" color="text.secondary">{t('passwordNote')}</Typography>
+              <GlassButton type="submit" disabled={busy} data-testid="manager-submit" sx={{ width: '100%', justifyContent: 'center' }}>{t('passwordSubmit')}</GlassButton>
             </Stack>
-          </Card>
-        ) : (
-          <Stack direction="row" spacing={1} alignItems="center">
-            <Chip label={t('managerQuestion')} variant="outlined" />
-            <Button href="/login/manager" onClick={(e) => { e.preventDefault(); navigate(`/login/manager${returnUrl !== '/' ? `?returnUrl=${encodeURIComponent(returnUrl)}` : ''}`); }}>{t('managerLink')}</Button>
-          </Stack>
-        )}
+          ) : (
+            <>
+              {server && !canLogin && <Alert severity="info" sx={{ mb: 2, borderRadius: 1, textAlign: 'left' }}>{t('loginDisabled')}</Alert>}
+              <GlassButton onClick={github} disabled={!canLogin} startIcon={<GitHub />} arrow={false} data-testid="github-login" sx={{ width: '100%', justifyContent: 'center' }}>{t('continueGitHub')}</GlassButton>
+            </>
+          )}
+        </Card>
+      </Box>
+      <Box component="footer" sx={{ textAlign: 'center', pt: 2 }}>
+        {manager
+          ? <Link href={`/login${keep}`} onClick={go(`/login${keep}`)} variant="caption" color="text.secondary" underline="hover" data-testid="github-login-link">{t('backToGitHub')}</Link>
+          : <Link href={`/login/manager${keep}`} onClick={go(`/login/manager${keep}`)} variant="caption" color="text.secondary" underline="hover" data-testid="manager-link">{t('managerLink')}</Link>}
       </Box>
     </Box>
   );
