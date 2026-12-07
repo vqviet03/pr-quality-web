@@ -1,7 +1,17 @@
 {
   "visualEvidence": {
     "ready": "Image checked",
-    "issues": "Visual issues found",
+    "issues": "Visual observations",
+    "confirmed": "Confirmed",
+    "suspected": "Suspected",
+    "passed": "Passed",
+    "failed": "Failed",
+    "inconclusive": "Inconclusive",
+    "noReason": "No reason was recorded for this result.",
+    "openImage": "Open full-size screenshot",
+    "noImage": "No verified screenshot is available for this result.",
+    "passedSteps": "Passed steps",
+    "diagnosticFiles": "Diagnostic files",
     "unusable": "Not captured yet",
     "unverified": "Image not verified",
     "legacy": "Earlier image without a review",

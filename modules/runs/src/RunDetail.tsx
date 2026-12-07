@@ -1,6 +1,6 @@
-import { Alert, Box, Button, Dialog, DialogActions, DialogContent, DialogTitle, Stack, Typography } from '@mui/material';
+import { Alert, Box, Button, Dialog, DialogActions, DialogContent, DialogTitle, Typography } from '@mui/material';
 import { Link as RouterLink, useNavigate, useParams } from 'react-router-dom';
-import { AgentTrace, ErrorState, GlassButton, KeyValue, LoadingState, PageHeader, RunStatusChip, Section, StatusChip, VisualEvidenceDetails, VmTerminal, formatTime, shortSha, terminalFromRunLogs } from '@prq/ui';
+import { AgentTrace, ErrorState, EvidenceResult, GlassButton, KeyValue, LoadingState, PageHeader, RunStatusChip, Section, StatusChip, VisualEvidenceDetails, VmTerminal, formatTime, shortSha, terminalFromRunLogs } from '@prq/ui';
 import { api, ApiError, useAction, useApi, useTz } from '@prq/api';
 import { useTranslations } from '@prq/i18n';
 import { useEffect, useMemo, useRef, useState } from 'react';
@@ -22,6 +22,8 @@ export function RunDetail() {
   if (q.isLoading) return <LoadingState />;
   if (q.error) return <><PageHeader code="RUN-03" title={t('title')} /><ErrorState error={q.error} /></>;
   const { run, artifacts, job, dataModes, mocks } = q.data;
+  const diagnosticArtifacts = artifacts.filter((a: any) => a.kind !== 'screenshot' ||
+    !run.results.some((r: any) => r.evidenceIds?.includes(a.id)));
   const waiting = run.status === 'WaitingInput';
   const deciding = run.status === 'WaitingDecision';
   const rerun = (dataMode: 'mock' | 'configured') => retry.mutate({ dataMode, confirm: dataMode === 'configured' }, {
@@ -63,11 +65,12 @@ export function RunDetail() {
       <Section title={t('results')} busy={running(run.status)}>
         {run.results.length === 0 && !running(run.status) && <Typography color="text.secondary">{t('noResults')}</Typography>}
         {run.results.map((r: any) => (
-          <Box key={r.scenarioId} sx={(t) => ({ border: `1px solid ${t.palette.prq.line}`, borderRadius: 1, p: 1.5, mb: 1 })}>
-            <Stack direction="row" spacing={1} alignItems="center" useFlexGap flexWrap="wrap"><Typography variant="subtitle1">{r.name}</Typography><StatusChip tone="neutral" label={r.kind} /><RunStatusChip value={r.status} /><Typography variant="caption" color="text.secondary">{r.durationMs} ms</Typography></Stack>
-            {r.visual && <VisualEvidenceDetails visual={r.visual} />}
-            {r.steps.map((s: any, i: number) => <Typography key={i} variant="body2" sx={{ color: s.status === 'passed' ? 'success.main' : 'error.main' }}>{s.status === 'passed' ? '✓' : '✗'} {s.name}{s.error ? ` — ${s.error}` : ''}</Typography>)}
-          </Box>
+          <EvidenceResult key={r.scenarioId} {...r} images={artifacts
+            .filter((artifact: any) => artifact.kind === 'screenshot' && r.evidenceIds?.includes(artifact.id))
+            .map((image: any) => ({ ...image, url: image.url ? api.url(image.url) : undefined }))}>
+            <StatusChip tone="neutral" label={r.kind} />
+            <Typography variant="caption" color="text.secondary">{r.durationMs} ms</Typography>
+          </EvidenceResult>
         ))}
       </Section>
       {mocks?.length > 0 && <Section title={t('mocks')}>
@@ -79,9 +82,9 @@ export function RunDetail() {
           </Box>)}
       </Section>}
       <Section title={t('artifacts')}>
-        {artifacts.length === 0 ? <Typography color="text.secondary">{t('noArtifacts')}</Typography> : (
+        {diagnosticArtifacts.length === 0 ? <Typography color="text.secondary">{t('noArtifacts')}</Typography> : (
           <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: 'repeat(auto-fill, minmax(260px, 1fr))' }, gap: 1.5 }}>
-            {artifacts.map((a: any) => (
+            {diagnosticArtifacts.map((a: any) => (
               <Box key={a.id} sx={{ minWidth: 0 }}>
                 {a.kind === 'screenshot' && a.url && <Box component="img" src={api.url(a.url)} alt={a.name} loading="lazy" sx={(t) => ({ width: '100%', border: `1px solid ${t.palette.prq.line}`, borderRadius: 1 })} />}
                 {a.kind === 'screenshot' && <VisualEvidenceDetails visual={a.visual} legacy />}
