@@ -17,7 +17,18 @@
     "unverified": "Image not verified",
     "legacy": "Earlier image without a review",
     "purpose": "What this checks · {purpose}",
-    "attempts": "The agent captured {count} times"
+    "attempts": "The agent captured {count} times",
+    "unreadable": "Not assessed (image not clear enough)",
+    "signals": "Problems measured on the page (numbered on the “marked” image)",
+    "signal": {
+      "page_overflow_x": "Horizontal overflow",
+      "offscreen": "Cut by edge",
+      "clipped_text": "Text cut off",
+      "broken_image": "Broken image",
+      "overlap": "Overlap",
+      "unlabeled_control": "No label",
+      "low_contrast": "Low contrast"
+    }
   },
   "status": {
     "severity": {

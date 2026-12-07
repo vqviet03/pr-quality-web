@@ -1,7 +1,7 @@
 import { Alert, Box, Button, Chip, Link, Stack, TextField, Typography } from '@mui/material';
 import { useEffect, useRef, useState } from 'react';
 import { Link as RouterLink, useNavigate, useParams, useSearchParams } from 'react-router-dom';
-import { AgentIdentity, AiContent, AgentTrace, SecurityPanel, CriterionChip, DiffView, EmptyState, ErrorState, ExternalLink, GlassButton, KeyValue, LoadingState, VmTerminal, terminalFromRunLogs, NavTabs, RunStatusChip, Section, SeverityChip, StatusChip, VerificationChip, VisualEvidenceDetails, formatTime, shortSha } from '@prq/ui';
+import { AgentIdentity, AiContent, AgentTrace, SecurityPanel, CriterionChip, DiffView, EmptyState, ErrorState, ExternalLink, GlassButton, KeyValue, LoadingState, VmTerminal, terminalFromRunLogs, NavTabs, RunStatusChip, Section, SeverityChip, StatusChip, VerificationChip, VisualEvidenceDetails, formatTime, shortSha, ArtifactMedia } from '@prq/ui';
 import { api, ApiError, useAction, useApi, useTz, useLiveText } from '@prq/api';
 import { useTranslations } from '@prq/i18n';
 import { usePr } from './PrLayout';
@@ -93,11 +93,11 @@ export function ArtifactGrid({ artifacts, base }: { artifacts: any[]; base: stri
     <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: 'repeat(auto-fill, minmax(240px, 1fr))' }, gap: 1.5, alignItems: 'start' }}>
       {artifacts.map((a) => (
         <Box key={a.id} sx={(t) => ({ border: `1px solid ${t.palette.prq.line}`, borderRadius: 1, p: 1, minWidth: 0 })}>
-          {a.kind === 'screenshot' && a.url && <Box component="img" src={api.url(a.url)} alt={a.name} loading="lazy" onClick={() => navigate(`${base}/evidence/${a.id}`)} sx={{ width: '100%', borderRadius: 1, cursor: 'zoom-in', display: 'block' }} />}
+          {a.url && !a.expired && <ArtifactMedia kind={a.kind} src={api.url(a.url)} name={a.name} onClick={a.kind === 'video' ? undefined : () => navigate(`${base}/evidence/${a.id}`)} />}
           <Typography variant="body2" sx={{ fontWeight: 600, mt: 0.5, overflowWrap: 'anywhere' }}>{a.name}</Typography>
           <Typography variant="caption" color="text.secondary">{t('artifactMeta', { kind: a.kind, version: a.versionLabel, size: Math.round(a.size / 1024) })}</Typography>
           {a.kind === 'screenshot' && <VisualEvidenceDetails visual={a.visual} legacy />}
-          <Box>{a.expired ? <StatusChip tone="neutral" label={t('expired')} /> : a.kind === 'screenshot' ? <Link component={RouterLink} to={`${base}/evidence/${a.id}`}>{t('viewImage')}</Link> : <Link href={api.url(a.url)} target="_blank" rel="noopener">{a.kind === 'trace' ? t('downloadTrace') : tc('open')}</Link>}</Box>
+          <Box>{a.expired ? <StatusChip tone="neutral" label={t('expired')} /> : a.kind === 'screenshot' || a.kind === 'annotated' ? <Link component={RouterLink} to={`${base}/evidence/${a.id}`}>{t('viewImage')}</Link> : <Link href={api.url(a.url)} target="_blank" rel="noopener">{a.kind === 'trace' ? t('downloadTrace') : tc('open')}</Link>}</Box>
         </Box>
       ))}
     </Box>
