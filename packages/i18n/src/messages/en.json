@@ -1063,7 +1063,8 @@
         "evidence": "Evidence",
         "solutions": "Solutions",
         "agent": "Explainer",
-        "publish": "Git write"
+        "publish": "Git write",
+        "testcases": "Test cases"
       },
       "staleAt": "Stale · PR is now at {sha}",
       "overview": "Overview",
@@ -1340,6 +1341,44 @@
         "running": "the review has not finished",
         "runFailed": "the review stopped on a system error"
       }
+    },
+    "testCases": {
+      "none": "No test cases yet",
+      "noneBody": "This finding has no reproduction test the AI ran on the app.",
+      "rerun": "Run again",
+      "rerunQueued": "The test case will run again on the pull request's current commit. Its result will appear here.",
+      "why": "Why this test",
+      "noReason": "(older test, no reason recorded)",
+      "where": "Screen / data",
+      "mockData": "mock data: {list}",
+      "expected": "Expected",
+      "actual": "Actual",
+      "version": "Version",
+      "confidence": "Confidence",
+      "reproduced": "Failed {failed}/{total} runs",
+      "baseline": {
+        "passes": "Caused by this PR",
+        "fails_same": "Already before this PR",
+        "fails_other": "Base fails differently",
+        "unavailable": "Not compared with base"
+      },
+      "steps": "Steps",
+      "repairs": "AI corrected the test ({count} times)",
+      "attempt": "Attempt {n}",
+      "cause": {
+        "test": "Test problem",
+        "environment": "Environment",
+        "product": "Product bug",
+        "unclear": "Unclear"
+      },
+      "rejected": "Correction refused",
+      "error": "Error",
+      "change": "Changed",
+      "expectationChange": "Expectation changed because",
+      "before": "Before",
+      "after": "After",
+      "expired": "Expired",
+      "viewRun": "View run"
     }
   },
   "fix": {

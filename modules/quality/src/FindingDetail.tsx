@@ -5,12 +5,13 @@ import { AgentIdentity, AiContent, AgentTrace, SecurityPanel, CriterionChip, Dif
 import { api, ApiError, useAction, useApi, useTz, useLiveText } from '@prq/api';
 import { useTranslations } from '@prq/i18n';
 import { usePr } from './PrLayout';
+import { TestCasesTab } from './TestCases';
 import { RegenerateSolution, SolutionBody } from './SolutionBody';
 import { FindingStatusControl, FindingStatusHistory } from './FindingStatus';
 import { useOpenRunbox, useRunboxEligible } from './runbox';
 import { FindingDiagram, SolutionDiagram } from './Diagram';
 
-const TABS = [['overview'], ['code'], ['evidence'], ['solutions'], ['agent'], ['publish']] as const;
+const TABS = [['overview'], ['code'], ['evidence'], ['testcases'], ['solutions'], ['agent'], ['publish']] as const;
 
 /** REV-06 · /quality/:id/findings/:finding?tab= */
 export function FindingDetail() {
@@ -42,6 +43,7 @@ export function FindingDetail() {
       {tab === 'overview' && <OverviewTab d={d} />}
       {tab === 'code' && <CodeTab d={d} />}
       {tab === 'evidence' && <EvidenceTab d={d} />}
+      {tab === 'testcases' && <TestCasesTab findingId={f.id} canRun={pr.access.actions.includes('trigger')} />}
       {tab === 'solutions' && <SolutionsTab d={d} />}
       {tab === 'agent' && <AgentTab d={d} />}
       {tab === 'publish' && <PublishTab d={d} />}
